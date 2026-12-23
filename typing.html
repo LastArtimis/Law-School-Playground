@@ -1,0 +1,755 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Black Letter Typing</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Atkinson+Hyperlegible+Mono:wght@400;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<style>
+#hid{position:absolute;left:0;top:0;width:100%;height:60px;opacity:0;border:0;font-size:16px;pointer-events:none;resize:none}
+@media(max-width:700px){.brand{display:none!important}.hd{padding-block:8px!important}}@media(pointer:coarse){.acts kbd{display:none}.kbtools,.nudge{display:none!important}}
+/* VOICE everyday study tool, calm and warm, built for long sessions
+   IDEA a legal pad on a sand-coloured desk: the passage is the page, the keyboard sits below it
+   PICTURE the live typing passage itself, large, with the Mac keyboard and its heat map beneath
+   COLOUR sand ground, paper card, walnut ink, terracotta accent, sage for correct, brick for errors
+   TYPE Newsreader for headings + Atkinson Hyperlegible for UI + Atkinson Hyperlegible Mono for typing
+   LAYOUT header with tabs; toolbar, passage card and keyboard stacked in one centred column; phone stacks the toolbar */
+:root{color-scheme:light dark;
+--bg:light-dark(#efe5d6,#1c1714);
+--paper:light-dark(#fbf7f0,#27201b);
+--paper2:light-dark(#f5ede1,#2f2721);
+--ink:light-dark(#2d231b,#f0e6da);
+--muted:light-dark(#6e5e4f,#b8a897);
+--faint:light-dark(#a8988a,#7d6e61);
+--line:light-dark(#ddcfbd,#3f352d);
+--accent:light-dark(#b0532f,#e48b63);
+--accent-ink:light-dark(#fff8f2,#24170f);
+--accent-soft:light-dark(#f2dccd,#4a2e22);
+--ok:light-dark(#4f7350,#9cc196);
+--ok-soft:light-dark(#dde8d7,#2c3a2a);
+--err:light-dark(#a8281e,#ff8f80);
+--err-soft:light-dark(#f7d3cb,#58251f);
+--key:light-dark(#fffaf4,#342b24);
+--keyline:light-dark(#d6c6b2,#4a3f36);
+--f1:light-dark(#efd9cf,#4b3129);--f2:light-dark(#efe3c8,#463b26);--f3:light-dark(#dfe6cf,#333d29);--f4:light-dark(#d8e2e3,#2b393b);
+--display:"Newsreader",Georgia,serif;--ui:"Atkinson Hyperlegible",-apple-system,system-ui,sans-serif;--mono:"Atkinson Hyperlegible Mono",ui-monospace,Menlo,monospace;
+--tsize:30px}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 var(--ui);overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{border-bottom:1px solid var(--line);background:var(--paper2)}
+.hd{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding-block:14px}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.seal{width:38px;height:38px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font:600 22px var(--display)}
+.brand h1{font:600 26px/1.05 var(--display);letter-spacing:-.01em;margin:0}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{border:0;background:none;padding:9px 14px;border-radius:10px;cursor:pointer;color:var(--muted);font-weight:700}
+nav button:hover{background:var(--paper);color:var(--ink)}
+nav button[aria-current=true]{background:var(--ink);color:var(--paper)}
+.today{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted);white-space:nowrap}
+.today svg{width:34px;height:34px}
+.today b{color:var(--ink)}
+main{padding-block:22px 56px}
+.view[hidden]{display:none}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:16px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;padding:14px 16px;margin-bottom:14px}
+.ctl{display:flex;flex-direction:column;gap:5px}
+.ctl>span{font-size:13px;color:var(--muted);font-weight:700}
+select,input[type=text],input[type=search],textarea{background:var(--key);border:1px solid var(--keyline);border-radius:10px;padding:8px 10px;font-size:16px}
+select{padding-right:28px}
+textarea{width:100%;resize:vertical;line-height:1.5}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seg{display:inline-flex;background:var(--paper2);border:1px solid var(--line);border-radius:10px;padding:3px;flex-wrap:wrap}
+.seg button{border:0;background:none;padding:6px 11px;border-radius:7px;cursor:pointer;font-size:15px;color:var(--muted);white-space:nowrap}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--paper);color:var(--ink);font-weight:700;box-shadow:0 1px 2px rgb(0 0 0/.12)}
+.btn{border:1px solid var(--keyline);background:var(--key);padding:9px 16px;border-radius:10px;cursor:pointer;font-weight:700;font-size:15px}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.pri:hover{filter:brightness(1.06)}
+.btn.sm{padding:6px 11px;font-size:14px}
+.btn.warn{color:var(--err)}
+.nudge{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:var(--accent-soft);font-size:15px}
+.nudge[hidden]{display:none}
+.card{padding:18px clamp(16px,3vw,34px) 16px;position:relative}
+.stats{display:flex;gap:clamp(14px,4vw,44px);flex-wrap:wrap;align-items:baseline;margin-bottom:10px}
+.stat{display:flex;flex-direction:column}
+.stat b{font:600 30px/1 var(--display);font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--muted)}
+.stat.goal b{color:var(--ok)}
+.stat.below b{color:var(--err)}
+.ruleTitle{margin-left:auto;font:600 18px var(--display);color:var(--muted);text-align:right;max-width:46%}
+.pass{height:calc(var(--tsize)*1.7*3);overflow:hidden;position:relative;cursor:text;outline:none}
+.inner{position:relative;font:400 var(--tsize)/1.7 var(--mono);color:var(--faint);transition:transform .18s ease;overflow-wrap:break-word;letter-spacing:.01em}
+.inner span{border-radius:3px}
+.inner .ok{color:var(--ink)}
+.inner .er{color:var(--err);background:var(--err-soft)}
+.inner .hn{color:var(--accent);text-decoration:underline dotted}
+.inner .hid{color:transparent;box-shadow:inset 0 -2px 0 var(--line)}
+.inner .gone{display:none}
+.inner .cur{background:linear-gradient(var(--accent),var(--accent)) left center/2px 100% no-repeat;animation:blink 1.05s step-end infinite}
+.inner .miss{background:var(--err-soft)!important}
+.running .inner .cur{animation:none}
+@keyframes blink{50%{background-size:0 100%}}
+.veil{position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--paper) 78%,transparent);font-weight:700;color:var(--muted);cursor:pointer;border-radius:16px;font-size:18px}
+.veil[hidden]{display:none}
+.foot{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;align-items:center;margin-top:10px;font-size:14px;color:var(--muted)}
+kbd{font:600 12px var(--ui);border:1px solid var(--keyline);border-bottom-width:2px;border-radius:5px;padding:1px 5px;background:var(--key);color:var(--ink)}
+.res{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px 28px;padding-block:6px}
+.res[hidden]{display:none}
+.big{display:flex;gap:28px;align-items:end;flex-wrap:wrap}
+.big div b{display:block;font:600 64px/1 var(--display);font-variant-numeric:tabular-nums}
+.big div span{color:var(--muted);font-size:14px}
+.verdict{margin:14px 0 0;font-size:16px}
+.verdict.good{color:var(--ok)}
+.verdict.bad{color:var(--err)}
+.small{display:grid;grid-template-columns:repeat(auto-fit,minmax(7em,1fr));gap:10px;margin:0 0 12px}
+.small div{background:var(--paper2);border-radius:10px;padding:8px 10px}
+.small b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.small span{font-size:13px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--err-soft);color:var(--ink);border-radius:999px;padding:2px 10px;font-size:14px}
+.chip.ck{font-family:var(--mono);min-width:30px;text-align:center}
+.lbl{font-size:13px;font-weight:700;color:var(--muted);margin:8px 0 6px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.kbtools{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between;margin:18px 0 10px}
+.toggles{display:flex;flex-wrap:wrap;gap:6px 16px}
+.tg{display:flex;align-items:center;gap:7px;font-size:15px;cursor:pointer;user-select:none}
+.tg input{width:18px;height:18px;accent-color:var(--accent);margin:0}
+.next{font-size:15px;color:var(--muted)}
+.next b{color:var(--ink)}
+.kb{max-width:900px;margin:0 auto;padding:12px;background:var(--paper2);border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;gap:6px}
+.kb[hidden]{display:none}
+.row{display:flex;gap:6px}
+.k{flex:1 1 0;height:clamp(30px,5.2vw,50px);border-radius:8px;background:var(--key);border:1px solid var(--keyline);border-bottom-width:3px;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:clamp(10px,1.5vw,15px);line-height:1.05;color:var(--ink);position:relative;transition:transform .06s,background .15s}
+.k small{font-size:.75em;color:var(--muted)}
+.k.mod{font-size:clamp(8px,1.1vw,12px);color:var(--muted);align-items:flex-start;justify-content:flex-end;padding:0 0 5px 8px}
+.k.bump::after{content:"";position:absolute;bottom:6px;width:10px;height:2px;border-radius:2px;background:var(--muted)}
+.fingers .k[data-f=P]{background:var(--f1)}.fingers .k[data-f=R]{background:var(--f2)}.fingers .k[data-f=M]{background:var(--f3)}.fingers .k[data-f=I]{background:var(--f4)}
+.k.hot{background:var(--accent)!important;color:var(--accent-ink);border-color:var(--accent)}
+.k.hot small{color:var(--accent-ink)}
+.k.press{transform:translateY(2px)}
+.legend{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--muted);justify-content:flex-end;margin-top:8px}
+.ramp{width:120px;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--key),var(--err))}
+.nolook-msg{max-width:900px;margin:0 auto;text-align:center;padding:26px 16px;border:1px dashed var(--keyline);border-radius:16px;color:var(--muted)}
+.nolook-msg b{display:block;font:600 22px var(--display);color:var(--ink);margin-bottom:4px}
+.nolook-msg[hidden]{display:none}
+h2{font:600 clamp(28px,4vw,40px)/1.08 var(--display);letter-spacing:-.015em;margin:4px 0 6px}
+h3{font:600 22px/1.2 var(--display);margin:0 0 10px}
+.sub{color:var(--muted);margin:0 0 18px;max-width:68ch}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:12px}
+.rule{padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.rule h4{font:600 19px/1.25 var(--display);margin:0}
+.rule p{margin:0;font-size:16px;line-height:1.55}
+.rmeta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.tag{background:var(--paper2);border:1px solid var(--line);border-radius:999px;padding:1px 9px;font-weight:700}
+.tag.mine{background:var(--accent-soft);border-color:transparent}
+.pips{display:inline-flex;gap:3px;align-items:center}
+.pips i{width:16px;height:6px;border-radius:3px;background:var(--line)}
+.pips i.on{background:var(--ok)}
+.racts{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
+.add{margin-bottom:18px;padding:16px 18px}
+.add summary{cursor:pointer;font:600 20px var(--display)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:14px}
+.fld{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}
+.fld>span{font-size:14px;font-weight:700;color:var(--muted)}
+.note{font-size:14px;color:var(--muted);margin:6px 0 0}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.tile{padding:14px 16px}
+.tile b{display:block;font:600 34px/1.05 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tile span{font-size:14px;color:var(--muted)}
+.charts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-bottom:14px}
+.chart{padding:16px 18px}
+.chart p{margin:-4px 0 8px;font-size:14px;color:var(--muted)}
+.fig{position:relative;height:230px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig svg text{font:13px var(--ui);fill:var(--muted)}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--paper);font-size:13px;padding:5px 9px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-115%)}
+.tip[hidden]{display:none}
+.days{display:flex;align-items:flex-end;gap:6px;height:170px;position:relative;padding-top:10px}
+.day{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.day i{display:block;width:100%;max-width:34px;background:var(--accent);border-radius:5px 5px 0 0;min-height:2px}
+.day.met i{background:var(--ok)}
+.day span{font-size:12px;color:var(--muted)}
+.goalline{position:absolute;left:0;right:0;border-top:2px dashed var(--faint)}
+.goalline span{position:absolute;right:0;top:-20px;font-size:12px;color:var(--muted);background:var(--paper);padding:0 4px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-bottom:14px;align-items:start}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--muted)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mw{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+.mw b{font-variant-numeric:tabular-nums;color:var(--err)}
+.set{padding:18px 20px;margin-bottom:14px}
+.setrow{display:flex;justify-content:space-between;align-items:center;gap:12px 20px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line)}
+.setrow:last-child{border-bottom:0}
+.setrow div:first-child{flex:1 1 260px}
+.setrow p{margin:2px 0 0;font-size:14px;color:var(--muted)}
+.guide{columns:2 320px;column-gap:28px}
+.guide p{margin:0 0 12px;break-inside:avoid}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:10px;font-size:15px;z-index:9}
+.toast[hidden]{display:none}
+.tile b{font-size:clamp(24px,3vw,34px)}
+@media(max-width:900px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.res,.charts,.two,.grid2{grid-template-columns:minmax(0,1fr)}.ruleTitle{max-width:100%;margin-left:0;text-align:left;width:100%}.big div b{font-size:48px}:root{--tsize:24px}}
+@media(max-width:600px){.hd{gap:10px}.today{order:3}nav{order:2;width:100%}nav button{flex:1;padding:8px 6px}.k.mod{padding-left:4px}table{font-size:13px}th,td{padding:6px 4px}}
+@media(prefers-reduced-motion:reduce){.inner{transition:none}.inner .cur{animation:none}}
+</style>
+
+<header><div class="wrap hd">
+  <div class="brand"><div class="seal" aria-hidden="true">§</div><h1>Black Letter Typing</h1></div>
+  <nav aria-label="Sections">
+    <button data-view="type" aria-current="true">Type</button>
+    <button data-view="rules">Rules</button>
+    <button data-view="progress">Progress</button>
+    <button data-view="settings">Settings</button>
+  </nav>
+  <div class="today" title="Today's practice"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--line)" stroke-width="4"/><circle id="ring" cx="18" cy="18" r="15" fill="none" stroke="var(--ok)" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 95" transform="rotate(-90 18 18)"/></svg><div><b id="todayMin">0</b> of <span id="todayGoal">15</span> min today<br><span id="streak">No streak yet</span></div></div>
+</div></header>
+
+<main class="wrap">
+<!-- TYPE -->
+<section class="view" id="v-type">
+  <div class="panel bar" id="toolbar">
+    <label class="ctl"><span>Drill</span><select id="src"></select></label>
+    <div class="ctl" id="lenCtl"><span>Length</span><div class="seg" id="len"></div></div>
+    <div class="ctl" id="modeCtl"><span>Mistakes</span><div class="seg" id="mode"></div></div>
+    <label class="ctl" id="ruleCtl" hidden><span>Rule</span><select id="rulePick"></select></label>
+    <div class="ctl" id="lvlCtl" hidden><span>Memory level</span><div class="seg" id="lvl"></div></div>
+  </div>
+  <p class="nudge" id="nudge" hidden></p>
+  <div class="panel card" id="card">
+    <div class="stats" id="liveStats">
+      <div class="stat"><b id="sWpm">0</b><span>words / min</span></div>
+      <div class="stat" id="accStat"><b id="sAcc">100%</b><span>accuracy</span></div>
+      <div class="stat"><b id="sTime">0:00</b><span id="sTimeL">time</span></div>
+      <div class="stat"><b id="sProg">0/0</b><span id="sProgL">words</span></div>
+      <div class="ruleTitle" id="ruleTitle"></div>
+    </div>
+    <div class="pass" id="pass" tabindex="0" aria-label="Typing area. Start typing."><div class="inner" id="inner"></div></div>
+    <div class="res" id="res" hidden></div>
+    <textarea id="hid" aria-label="Typing input" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false"></textarea><div class="veil" id="veil" hidden>Click here, then start typing</div>
+    <div class="foot" id="foot"><span id="hintline"><kbd>esc</kbd> restart &nbsp; <kbd>tab</kbd> new text &nbsp; <kbd>option</kbd>+<kbd>delete</kbd> erase word</span><span id="srcNote"></span></div>
+  </div>
+  <div class="kbtools">
+    <div class="toggles">
+      <label class="tg"><input type="checkbox" id="tNolook"> No-look mode</label>
+      <label class="tg"><input type="checkbox" id="tKb"> Keyboard</label>
+      <label class="tg"><input type="checkbox" id="tFing"> Finger colors</label>
+      <label class="tg"><input type="checkbox" id="tHeat"> Heat map</label>
+    </div>
+    <div class="next" id="nextKey"></div>
+  </div>
+  <div class="kb" id="kb"></div>
+  <div class="legend" id="heatLegend" hidden>Fewer misses <span class="ramp"></span> More misses</div>
+  <div class="nolook-msg" id="nolookMsg" hidden><b>Eyes on the words</b>Keyboard and key hints are hidden. Keep your index fingers on the bumps of F and J and trust your hands.</div>
+</section>
+
+<!-- RULES -->
+<section class="view" id="v-rules" hidden>
+  <h2>Rule statements</h2>
+  <p class="sub">Type a rule to learn the wording, then work it into memory in four levels: full text, first letters, blanks, and from memory. Built-in rules are general black-letter versions; add your professors' exact wording below.</p>
+  <details class="panel add" id="addBox">
+    <summary id="addSum">Add your own rules</summary>
+    <div class="grid2">
+      <form id="ruleForm">
+        <h3 id="formH">One rule</h3>
+        <label class="fld"><span>Title</span><input type="text" id="fTitle" placeholder="Negligence: elements" autocomplete="off"></label>
+        <label class="fld"><span>Class</span><select id="fSubj"></select></label>
+        <label class="fld"><span>Rule statement</span><textarea id="fText" rows="5" placeholder="Paste or type the rule exactly as your professor states it."></textarea></label>
+        <div class="acts" style="margin-top:4px"><button class="btn pri" type="submit" id="fSave">Save rule</button><button class="btn" type="button" id="fCancel" hidden>Cancel edit</button></div>
+      </form>
+      <form id="bulkForm">
+        <h3>Many at once</h3>
+        <label class="fld"><span>Class for all of these</span><select id="bSubj"></select></label>
+        <label class="fld"><span>Paste rules, one per paragraph</span><textarea id="bText" rows="7" placeholder="Battery: A battery is an intentional act that causes harmful or offensive contact.&#10;&#10;Assault: An assault is an intentional act that causes reasonable apprehension of an imminent battery."></textarea></label>
+        <p class="note">Leave a blank line between rules. Text before the first colon becomes the title. Curly quotes and long dashes are converted so every character can be typed.</p>
+        <div class="acts" style="margin-top:8px"><button class="btn pri" type="submit">Import rules</button></div>
+      </form>
+    </div>
+  </details>
+  <div class="filters"><input type="search" id="rSearch" placeholder="Search rules" aria-label="Search rules" style="flex:1 1 220px;max-width:320px"><div class="seg" id="rFilter"></div></div>
+  <div class="rules" id="ruleList"></div>
+</section>
+
+<!-- PROGRESS -->
+<section class="view" id="v-progress" hidden>
+  <h2 id="progH">Your progress</h2>
+  <p class="sub" id="progSub">Speed only counts once accuracy is at your goal. Best speed below is your fastest test at or above your accuracy goal.</p>
+  <div id="progBody"></div>
+</section>
+
+<!-- SETTINGS -->
+<section class="view" id="v-settings" hidden>
+  <h2>Settings</h2>
+  <p class="sub">Everything here saves automatically in this browser.</p>
+  <div class="panel set">
+    <div class="setrow"><div><b>Accuracy goal</b><p>Tests below this are marked as misses, and the trainer nudges you to slow down.</p></div><div class="seg" id="gAcc"></div></div>
+    <div class="setrow"><div><b>Daily practice goal</b><p>Fills the ring at the top of the page.</p></div><div class="seg" id="gMin"></div></div>
+    <div class="setrow"><div><b>Text size</b><p>Size of the passage you type.</p></div><div class="seg" id="gSize"></div></div>
+    <div class="setrow"><div><b>Theme</b><p>Warm light or warm dark.</p></div><div class="seg" id="gTheme"></div></div>
+    <div class="setrow"><div><b>Next-key highlight</b><p>Lights up the next key on the on-screen keyboard. Turn off to wean yourself off looking.</p></div><label class="tg"><input type="checkbox" id="gHint"> On</label></div>
+    <div class="setrow"><div><b>Error sound</b><p>A soft low tone on each wrong key.</p></div><label class="tg"><input type="checkbox" id="gSound"> On</label></div>
+  </div>
+  <div class="panel set">
+    <h3>How to train for exams</h3>
+    <div class="guide">
+      <p><b>Accuracy first.</b> On an exam, a typo in a rule statement costs more than a slow sentence. Hold 97% or better before you try to go faster. Use <b>Fix errors</b> mode until it feels easy, then <b>Perfect</b> mode on rules you must get word for word.</p>
+      <p><b>Never look down.</b> Rest your index fingers on the bumps of F and J. Turn on <b>No-look mode</b> as soon as you can, and use <b>Finger colors</b> on the keyboard to learn which finger owns each key.</p>
+      <p><b>Use your misses.</b> Every wrong key and word is tracked. The <b>My weak keys</b> and <b>My missed words</b> drills build practice text from your own mistakes.</p>
+      <p><b>Memorize while you type.</b> Pick a rule in <b>Memorize a rule</b> and climb from full text to first letters, blanks, and finally from memory. Press <kbd>tab</kbd> for the next word when stuck. A level counts as passed at your accuracy goal with no hints.</p>
+      <p><b>Shortcuts.</b> <kbd>esc</kbd> restarts the same text. <kbd>tab</kbd> loads new text. After a test, <kbd>return</kbd> starts the next one and <kbd>shift</kbd>+<kbd>return</kbd> retries the same one. <kbd>option</kbd>+<kbd>delete</kbd> erases a word. On a Mac, <kbd>option</kbd>+<kbd>6</kbd> types the section sign §.</p>
+      <p><b>Ten minutes a day</b> beats an hour once a week. Short, daily sessions build the muscle memory that holds up under exam pressure.</p>
+    </div>
+  </div>
+  <div class="panel set">
+    <h3>Your data</h3>
+    <p class="note" style="margin:0 0 12px">Your rules, history and stats live only in this browser on this Mac. Copy a backup now and then, and paste it back to restore it on another browser or after clearing site data.</p>
+    <div class="grid2" style="margin-top:0">
+      <div><div class="acts" style="margin:0 0 8px"><button class="btn" id="bkMake">Show backup</button><button class="btn" id="bkCopy">Copy backup</button></div><textarea id="bkOut" rows="4" readonly placeholder="Your backup text appears here."></textarea></div>
+      <div><textarea id="bkIn" rows="4" placeholder="Paste a backup here to restore it."></textarea><div class="acts" style="margin-top:8px"><button class="btn" id="bkRestore">Restore backup</button><button class="btn warn" id="wipe">Erase all my data</button></div></div>
+    </div>
+  </div>
+</section>
+</main>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+{
+/* ---------- content ---------- */
+const VOCAB={
+torts:["negligence","duty of care","breach","actual cause","but-for cause","proximate cause","foreseeability","reasonable person","damages","battery","assault","false imprisonment","intentional infliction of emotional distress","trespass to land","trespass to chattels","conversion","res ipsa loquitur","negligence per se","strict liability","abnormally dangerous activity","products liability","manufacturing defect","design defect","failure to warn","contributory negligence","comparative fault","assumption of the risk","superseding cause","intervening cause","eggshell plaintiff","vicarious liability","respondeat superior","joint and several liability","Learned Hand formula","transferred intent","consent","self-defense","necessity","private nuisance","defamation","invitee","licensee","trespasser","attractive nuisance","duty to rescue","special relationship","Palsgraf","zone of danger","bystander recovery","loss of consortium","punitive damages","compensatory damages","substantial factor","scope of the risk","standard of care","emotional distress"],
+civpro:["personal jurisdiction","subject matter jurisdiction","diversity jurisdiction","federal question","amount in controversy","minimum contacts","purposeful availment","fair play and substantial justice","general jurisdiction","specific jurisdiction","long-arm statute","venue","transfer","forum non conveniens","service of process","notice","complaint","answer","motion to dismiss","failure to state a claim","plausibility","Twombly","Iqbal","supplemental jurisdiction","removal","remand","Erie doctrine","joinder","impleader","intervention","class action","discovery","interrogatories","deposition","request for production","work product","summary judgment","genuine dispute of material fact","judgment as a matter of law","directed verdict","res judicata","claim preclusion","issue preclusion","collateral estoppel","sanctions","amendment","relation back","pleading","affirmative defense","burden of proof","preponderance of the evidence","well-pleaded complaint","International Shoe","complete diversity","domicile"],
+contracts:["offer","acceptance","consideration","mutual assent","mirror image rule","mailbox rule","promissory estoppel","detrimental reliance","statute of frauds","parol evidence rule","condition precedent","material breach","substantial performance","anticipatory repudiation","expectation damages","reliance damages","restitution","mitigation","specific performance","liquidated damages","unconscionability","duress","mutual mistake","misrepresentation","impracticability","frustration of purpose","merchant","firm offer","battle of the forms","implied warranty of merchantability","good faith and fair dealing","third-party beneficiary","assignment","delegation","Hadley v. Baxendale","consequential damages","bargained-for exchange","revocation","counteroffer"],
+crim:["actus reus","mens rea","purposely","knowingly","recklessly","criminal negligence","strict liability offense","causation","murder","malice aforethought","premeditation and deliberation","felony murder","voluntary manslaughter","heat of passion","involuntary manslaughter","attempt","substantial step","conspiracy","overt act","accomplice liability","solicitation","larceny","robbery","burglary","embezzlement","false pretenses","duress","insanity","M'Naghten","voluntary intoxication","mistake of fact","Model Penal Code","beyond a reasonable doubt","Pinkerton liability","merger","Wharton's rule","specific intent","general intent"],
+pr:["Model Rules of Professional Conduct","competence","diligence","communication","confidentiality","informed consent","confirmed in writing","conflict of interest","concurrent conflict","former client","substantially related matter","materially adverse","imputation","screening","candor toward the tribunal","fairness to opposing party","meritorious claims","frivolous","scope of representation","reasonable fee","contingent fee","trust account","commingling","safekeeping property","declining representation","withdrawal","unauthorized practice of law","advertising","solicitation","misconduct","reporting misconduct","crime-fraud exception","attorney-client privilege","work product doctrine","prospective client","organization as client","supervisory lawyer","malpractice","disqualification","reasonably believes"],
+irac:["Issue","Rule","Application","Conclusion","However,","Nevertheless,","Therefore,","Accordingly,","Moreover,","Furthermore,","In contrast,","On the other hand,","Similarly,","Consequently,","Here,","Thus,","Arguably,","likely","because","Although","whether","Under the majority rule,","Under the minority approach,","The court will likely find","The plaintiff will argue","The defendant will counter","The element is satisfied.","The element is likely not met.","By analogy,","Unlike","In addition,","As a result,","Even if","To the extent that","A court could reasonably conclude","On balance,","In sum,","The issue is whether","The better argument is","Applying the rule,"]
+};
+const SENT=["The issue is whether the defendant owed the plaintiff a duty of care.","Under the majority rule, a defendant owes a duty to all foreseeable plaintiffs.","Here, the defendant likely breached the duty because a reasonable person would have taken precautions.","However, the defendant will argue that the harm was not foreseeable.","Nevertheless, a court will likely find that the injury was within the scope of the risk.","Therefore, the plaintiff can likely establish proximate cause.","The plaintiff must prove each element by a preponderance of the evidence.","The court has personal jurisdiction only if the defendant has minimum contacts with the forum state.","Here, the defendant purposefully availed itself of the privilege of conducting business in the state.","Because the parties are completely diverse and the amount in controversy exceeds $75,000, diversity jurisdiction exists.","The defendant should move to dismiss under Rule 12(b)(6) for failure to state a claim.","To survive a motion to dismiss, the complaint must state a plausible claim for relief.","Summary judgment is proper when there is no genuine dispute as to any material fact.","On the other hand, the plaintiff may argue that the defendant assumed the risk.","Accordingly, the plaintiff's recovery will be reduced by the plaintiff's own percentage of fault.","A lawyer shall not reveal information relating to the representation of a client unless the client gives informed consent.","Thus, the lawyer has a concurrent conflict of interest under Model Rule 1.7.","Even if the element is satisfied, the defendant may raise an affirmative defense.","In contrast to the facts in Palsgraf, the plaintiff here was within the zone of danger.","The better argument is that the defendant's conduct was a substantial factor in causing the harm.","Arguably, the intervening act was a superseding cause that breaks the chain of causation.","In sum, the plaintiff will likely prevail on the negligence claim.","An offer is a manifestation of willingness to enter into a bargain.","The prosecution must prove each element of the offense beyond a reasonable doubt.","Res ipsa loquitur allows the jury to infer negligence from the circumstances.","Moreover, the defendant had actual knowledge of the dangerous condition.","Although the statute was violated, it was not designed to prevent this type of harm.","The plaintiff will likely recover compensatory damages but not punitive damages.","Furthermore, the lawyer must withdraw if the representation will result in a violation of the rules.","Consequently, claim preclusion bars the second action because it arises from the same transaction."];
+const FOUND={
+home:["as","ask","all","fall","dad","sad","lad","glad","flask","flag","hall","gash","dash","lash","salsa","alas","shall","sash","half","flash","gaffs","jag","lass","fad","has","had","shad","daff","skald","halls","asks","glass"],
+top:["the","trial","writ","quite","tort","duty","reply","party","witness","appeal","equity","dispute","prior","request","waiver","statute","quiet","sheriff","jury","proper","state","prosper","award","yield","hearsay","tried","outright","affirm","prejudice","equities","property","rule","issue","art","you"],
+bottom:["civil","bench","venue","motion","manner","zone","maxim","vexatious","common","examine","verdict","contract","judgment","conviction","bona fide","minimum","next","vacate","cause","injunction","clerk","evidence","mandamus","complex","blame","cabinet","bound","exchange","vicarious","remand"],
+nums:["Rule 12(b)(6)","Rule 56(a)","Rule 15(c)","Rule 26(b)(1)","Rule 4(k)(1)(A)","Rule 23(b)(3)","Rule 50(a)","Rule 13(a)","Rule 14(a)","Rule 11(b)","Model Rule 1.6","Model Rule 1.7(b)","Model Rule 1.9","Model Rule 3.3","28 U.S.C. § 1332","28 U.S.C. § 1331","28 U.S.C. § 1367","28 U.S.C. § 1391","28 U.S.C. § 1441","$75,000","50%","51%","1/3","Restatement (Second) of Torts § 46","§ 402A","100 + 25 = 125","B < PL","#1","pp. 214-19","(a)-(d)"],
+cites:["Palsgraf v. Long Island R.R. Co., 248 N.Y. 339 (1928).","Int'l Shoe Co. v. Washington, 326 U.S. 310 (1945).","Pennoyer v. Neff, 95 U.S. 714 (1878).","Bell Atl. Corp. v. Twombly, 550 U.S. 544 (2007).","Ashcroft v. Iqbal, 556 U.S. 662 (2009).","Erie R.R. Co. v. Tompkins, 304 U.S. 64 (1938).","Celotex Corp. v. Catrett, 477 U.S. 317 (1986).","Hadley v. Baxendale (1854) 156 Eng. Rep. 145.","United States v. Carroll Towing Co., 159 F.2d 169 (2d Cir. 1947).","World-Wide Volkswagen Corp. v. Woodson, 444 U.S. 286 (1980).","Burger King Corp. v. Rudzewicz, 471 U.S. 462 (1985).","Daimler AG v. Bauman, 571 U.S. 117 (2014)."]
+};
+const RULES=[
+["t1","Torts","Negligence: elements","To establish negligence, the plaintiff must prove (1) a duty of care, (2) breach of that duty, (3) actual and proximate causation, and (4) damages."],
+["t2","Torts","Standard of care","A defendant must act as a reasonably prudent person would under the same or similar circumstances."],
+["t3","Torts","Learned Hand formula","A defendant breaches the duty of care when the burden of taking precautions is less than the probability of harm multiplied by the gravity of the resulting injury."],
+["t4","Torts","Actual cause","Conduct is an actual cause of harm if the harm would not have occurred but for the conduct; when multiple causes each could have produced the harm, the substantial factor test applies."],
+["t5","Torts","Proximate cause","A defendant is liable only for harms that are a foreseeable result of the risks that made the conduct negligent; an unforeseeable superseding cause breaks the chain of causation."],
+["t6","Torts","Res ipsa loquitur","Res ipsa loquitur permits an inference of negligence when the event ordinarily does not occur absent negligence, the instrumentality was within the defendant's exclusive control, and the plaintiff did not contribute to the harm."],
+["t7","Torts","Negligence per se","A defendant who violates a statute is negligent per se if the statute was designed to protect the class of persons that includes the plaintiff against the type of harm that occurred."],
+["t8","Torts","Battery","Battery is an intentional act that causes a harmful or offensive contact with the person of another."],
+["t9","Torts","Assault","Assault is an intentional act that causes the plaintiff reasonable apprehension of an imminent harmful or offensive contact."],
+["t10","Torts","False imprisonment","False imprisonment is an intentional act that confines or restrains the plaintiff within boundaries fixed by the defendant, where the plaintiff is aware of the confinement or harmed by it."],
+["t11","Torts","Intentional infliction of emotional distress","Intentional infliction of emotional distress requires extreme and outrageous conduct that intentionally or recklessly causes severe emotional distress."],
+["t12","Torts","Trespass to land","Trespass to land is an intentional physical entry onto the land of another without permission."],
+["t13","Torts","Abnormally dangerous activities","A defendant engaged in an abnormally dangerous activity is strictly liable for harm resulting from the risk that makes the activity abnormally dangerous, even if the defendant exercised the utmost care."],
+["t14","Torts","Products liability","A commercial seller is strictly liable for injuries caused by a product that was defective when it left the seller's control, whether by a manufacturing defect, a design defect, or inadequate warnings."],
+["t15","Torts","Comparative fault","Under pure comparative negligence, the plaintiff's recovery is reduced by the plaintiff's percentage of fault; under modified comparative negligence, recovery is barred if the plaintiff's fault exceeds, or in some states equals, the defendant's fault."],
+["t16","Torts","Assumption of the risk","A plaintiff who knowingly and voluntarily assumes a known risk of harm may be barred from recovery, although most comparative fault jurisdictions treat implied assumption of the risk as a factor in apportioning fault."],
+["t17","Torts","Duty to rescue","There is generally no affirmative duty to rescue unless the defendant has a special relationship with the plaintiff, created the peril, or voluntarily undertook to help."],
+["t18","Torts","Landowner duties (traditional)","A landowner owes trespassers a duty to refrain from willful or wanton harm, owes licensees a duty to warn of known dangers, and owes invitees a duty of reasonable care to inspect and make the premises safe."],
+["t19","Torts","Bystander emotional distress","A bystander may recover for negligent infliction of emotional distress if the bystander is closely related to the victim, was present at the scene, and contemporaneously perceived the injury."],
+["t20","Torts","Defamation","Defamation requires a false and defamatory statement of fact concerning the plaintiff, published to a third party, with the requisite degree of fault, causing damage to the plaintiff's reputation."],
+["c1","Civ Pro","Personal jurisdiction: minimum contacts","A court may exercise personal jurisdiction over a nonresident defendant who has such minimum contacts with the forum state that the suit does not offend traditional notions of fair play and substantial justice."],
+["c2","Civ Pro","Specific jurisdiction","Specific jurisdiction exists when the defendant purposefully availed itself of the forum, the claim arises out of or relates to the defendant's forum contacts, and the exercise of jurisdiction is reasonable."],
+["c3","Civ Pro","General jurisdiction","A court has general jurisdiction over a corporation where it is essentially at home, ordinarily its state of incorporation and its principal place of business."],
+["c4","Civ Pro","Diversity jurisdiction","Under 28 U.S.C. § 1332, federal courts have diversity jurisdiction when the parties are completely diverse in citizenship and the amount in controversy exceeds $75,000, exclusive of interest and costs."],
+["c5","Civ Pro","Federal question jurisdiction","Under 28 U.S.C. § 1331, federal courts have jurisdiction over civil actions arising under federal law, as determined by the well-pleaded complaint rule."],
+["c6","Civ Pro","Supplemental jurisdiction","Under 28 U.S.C. § 1367, a federal court may hear related claims that form part of the same case or controversy as a claim within its original jurisdiction."],
+["c7","Civ Pro","Pleading standard","A complaint must contain a short and plain statement of the claim showing that the pleader is entitled to relief, with enough factual matter, accepted as true, to state a claim that is plausible on its face."],
+["c8","Civ Pro","Summary judgment","Under Rule 56(a), the court shall grant summary judgment if the movant shows that there is no genuine dispute as to any material fact and the movant is entitled to judgment as a matter of law."],
+["c9","Civ Pro","Rule 11 certification","By presenting a pleading to the court, an attorney certifies that it is not presented for any improper purpose, that its legal contentions are warranted by existing law or a nonfrivolous argument, and that its factual contentions have or will likely have evidentiary support."],
+["c10","Civ Pro","Relation back","Under Rule 15(c), an amendment relates back to the date of the original pleading when it asserts a claim or defense that arose out of the conduct, transaction, or occurrence set out in the original pleading."],
+["c11","Civ Pro","Erie doctrine","Under the Erie doctrine, a federal court sitting in diversity applies state substantive law and federal procedural law."],
+["c12","Civ Pro","Claim preclusion","Claim preclusion bars a later suit when a prior action between the same parties or their privies ended in a final judgment on the merits of the same claim."],
+["c13","Civ Pro","Issue preclusion","Issue preclusion bars relitigation of an issue that was actually litigated and determined in a prior action and was essential to a valid and final judgment."],
+["c14","Civ Pro","Venue","Under 28 U.S.C. § 1391(b), venue is proper in a district where any defendant resides if all defendants reside in the same state, or in a district where a substantial part of the events or omissions giving rise to the claim occurred."],
+["c15","Civ Pro","Scope of discovery","Under Rule 26(b)(1), parties may obtain discovery regarding any nonprivileged matter that is relevant to any party's claim or defense and proportional to the needs of the case."],
+["c16","Civ Pro","Removal","Under 28 U.S.C. § 1441(a), a defendant may remove a civil action from state court to the federal district court for the place where the action is pending if the federal court would have had original jurisdiction."],
+["k1","Contracts","Contract formation","A contract is formed when there is an offer, an acceptance, and consideration."],
+["k2","Contracts","Consideration","Consideration is a bargained-for exchange in which each party gives a promise or performance in exchange for the promise or performance of the other."],
+["k3","Contracts","Promissory estoppel","A promise is binding without consideration if the promisor should reasonably expect it to induce action or forbearance, it does induce such action or forbearance, and injustice can be avoided only by enforcement."],
+["k4","Contracts","Mailbox rule","Under the mailbox rule, an acceptance is effective upon dispatch, while a revocation is effective upon receipt."],
+["k5","Contracts","Expectation damages","Expectation damages put the non-breaching party in the position it would have been in had the contract been performed."],
+["k6","Contracts","Consequential damages","Consequential damages are recoverable only if they were reasonably foreseeable to the breaching party at the time of contracting."],
+["k7","Contracts","Statute of frauds","Contracts for the sale of an interest in land, contracts that cannot be performed within one year, and contracts for the sale of goods for $500 or more must be evidenced by a writing signed by the party to be charged."],
+["k8","Contracts","Parol evidence rule","When a writing is a final and complete integration of the parties' agreement, evidence of prior or contemporaneous agreements may not be offered to contradict or add to its terms."],
+["r1","Crim","Elements of a crime","A crime generally requires a voluntary act, accompanied by a culpable mental state, that causes the prohibited result."],
+["r2","Crim","Murder","Murder is the unlawful killing of another human being with malice aforethought."],
+["r3","Crim","Felony murder","Under the felony murder rule, a killing committed during the commission or attempted commission of an inherently dangerous felony is murder."],
+["r4","Crim","Voluntary manslaughter","Voluntary manslaughter is an intentional killing committed in the heat of passion upon adequate provocation, without a reasonable opportunity to cool off."],
+["r5","Crim","Attempt (MPC)","Under the Model Penal Code, a person is guilty of attempt if, acting with the required intent, the person takes a substantial step strongly corroborative of the criminal purpose."],
+["r6","Crim","Conspiracy","Conspiracy is an agreement between two or more persons to commit an unlawful act, with the intent to achieve that objective, and in most jurisdictions an overt act in furtherance of the agreement."],
+["r7","Crim","Self-defense","A person may use reasonable, non-deadly force when the person reasonably believes it is necessary to protect against the imminent use of unlawful force."],
+["p1","Prof. Resp.","Competence (Model Rule 1.1)","A lawyer shall provide competent representation to a client. Competent representation requires the legal knowledge, skill, thoroughness and preparation reasonably necessary for the representation."],
+["p2","Prof. Resp.","Diligence (Model Rule 1.3)","A lawyer shall act with reasonable diligence and promptness in representing a client."],
+["p3","Prof. Resp.","Allocation of authority (Model Rule 1.2(a))","A lawyer shall abide by a client's decisions concerning the objectives of representation, and shall abide by a client's decision whether to settle a matter."],
+["p4","Prof. Resp.","Confidentiality (Model Rule 1.6(a))","A lawyer shall not reveal information relating to the representation of a client unless the client gives informed consent, the disclosure is impliedly authorized in order to carry out the representation, or the disclosure is permitted by paragraph (b)."],
+["p5","Prof. Resp.","Concurrent conflicts (Model Rule 1.7(a))","A concurrent conflict of interest exists if the representation of one client will be directly adverse to another client, or if there is a significant risk that the representation will be materially limited by the lawyer's responsibilities to another client, a former client, a third person, or by a personal interest of the lawyer."],
+["p6","Prof. Resp.","Consent to a conflict (Model Rule 1.7(b))","Despite a concurrent conflict, a lawyer may represent a client if the lawyer reasonably believes the lawyer can provide competent and diligent representation, the representation is not prohibited by law, it does not involve a claim by one client against another in the same litigation, and each affected client gives informed consent, confirmed in writing."],
+["p7","Prof. Resp.","Former clients (Model Rule 1.9(a))","A lawyer who has formerly represented a client in a matter shall not thereafter represent another person in the same or a substantially related matter in which that person's interests are materially adverse to the interests of the former client unless the former client gives informed consent, confirmed in writing."],
+["p8","Prof. Resp.","Reasonable fees (Model Rule 1.5(a))","A lawyer shall not make an agreement for, charge, or collect an unreasonable fee or an unreasonable amount for expenses."],
+["p9","Prof. Resp.","Candor toward the tribunal (Model Rule 3.3(a)(1))","A lawyer shall not knowingly make a false statement of fact or law to a tribunal or fail to correct a false statement of material fact or law previously made to the tribunal by the lawyer."],
+["p10","Prof. Resp.","Misconduct (Model Rule 8.4(c))","It is professional misconduct for a lawyer to engage in conduct involving dishonesty, fraud, deceit or misrepresentation."],
+["p11","Prof. Resp.","Attorney-client privilege","The attorney-client privilege protects confidential communications between a lawyer and a client made for the purpose of obtaining or providing legal advice."]
+].map(([id,subj,title,text])=>({id:"b-"+id,subj,title,text,builtin:true}));
+const SUBJ=["Torts","Civ Pro","Contracts","Crim","Prof. Resp."];
+const MYCLASSES=["Torts","Rules & Reasoning: Advanced Torts","Civ Pro I","Professional Responsibility","Contracts","Criminal Law","Other"];
+const SOURCES=[
+["Law terms",[["mix","All law terms"],["torts","Torts terms"],["civpro","Civ Pro terms"],["contracts","Contracts terms"],["crim","Criminal law terms"],["pr","Professional Responsibility terms"],["irac","IRAC words and transitions"]]],
+["Exam writing",[["sent","Exam sentences"],["rules","Rule statements"],["mem","Memorize a rule"]]],
+["Foundations",[["home","Home row"],["top","Home and top rows"],["bottom","Bottom row"],["nums","Numbers, rule cites and symbols"],["cites","Case citations"]]],
+["From your mistakes",[["weakkeys","My weak keys"],["weakwords","My missed words"]]]];
+const SRCLABEL=Object.fromEntries(SOURCES.flatMap(g=>g[1]));
+const LEVELS=[[1,"Full text"],[2,"First letters"],[3,"Blanks"],[4,"From memory"]];
+const LENS=[["w25","25 words"],["w50","50 words"],["w100","100 words"],["t30","30 sec"],["t60","1 min"],["t120","2 min"],["t300","5 min"]];
+const MODES=[["free","Free"],["stop","Fix errors"],["death","Perfect"]];
+
+/* ---------- storage ---------- */
+const KEY="blacklettertyping.v1";
+const DEF={settings:{src:"mix",len:"w25",mode:"stop",nolook:false,kb:true,fing:false,heat:false,hint:true,goalAcc:97,goalMin:15,size:"l",theme:"auto",sound:false,rule:"",lvl:1},history:[],keys:{},words:{},mine:[],mastery:{},days:{}};
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function loadState(){let s=null;try{s=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}const d=clone(DEF);if(!s||typeof s!=="object")return d;return{...d,...s,settings:{...d.settings,...(s.settings||{})}}}
+const FRAMED=parent!==window,TOUCH=matchMedia("(pointer:coarse)").matches;let S=loadState();let saveT=0;
+function save(){clearTimeout(saveT);S.ts=Date.now();saveT=setTimeout(()=>{if(FRAMED)parent.postMessage({blt:"save",state:S},"*");try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},250)}
+const st=S.settings;
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const dayKey=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const fmtT=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const clean=t=>String(t).replace(/[‘’‛′]/g,"'").replace(/[“”″]/g,'"').replace(/[–—−]/g,"-").replace(/…/g,"...").replace(/[   ]/g," ").replace(/\s+/g," ").trim();
+function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,2400)}
+function seg(el,opts,get,set){el.innerHTML=opts.map(([v,l])=>`<button type="button" data-v="${esc(v)}">${esc(l)}</button>`).join("");const paint=()=>el.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===String(get()))));el.onclick=e=>{const b=e.target.closest("button");if(!b)return;set(b.dataset.v);paint()};paint();return paint}
+const allRules=()=>[...S.mine,...RULES];
+const ruleById=id=>allRules().find(r=>r.id===id);
+
+/* ---------- keyboard ---------- */
+const KB=[
+[["`","~"],["1","!"],["2","@"],["3","#"],["4","$"],["5","%"],["6","^"],["7","&"],["8","*"],["9","("],["0",")"],["-","_"],["=","+"],{id:"del",t:"delete",w:1.5}],
+[{id:"tab",t:"tab",w:1.5},"q","w","e","r","t","y","u","i","o","p",["[","{"],["]","}"],["\\","|"]],
+[{id:"caps",t:"caps lock",w:1.75},"a","s","d","f","g","h","j","k","l",[";",":"],["'",'"'],{id:"ret",t:"return",w:1.75}],
+[{id:"shl",t:"shift",w:2.25},"z","x","c","v","b","n","m",[",","<"],[".",">"],["/","?"],{id:"shr",t:"shift",w:2.25}],
+[{id:"fn",t:"fn"},{id:"ctl",t:"control"},{id:"opl",t:"option"},{id:"cml",t:"command",w:1.3},{id:"sp",t:"",w:7.9},{id:"cmr",t:"command",w:1.3},{id:"opr",t:"option"}]];
+const FING={};
+[["LP","`1qaz",["tab","caps","shl"]],["LR","2wsx"],["LM","3edc"],["LI","456rtfgvb"],["RI","7yuhjnm"],["RM","8ik,"],["RR","9ol."],["RP","0-=p[]\\;'/",["del","ret","shr"]],["T","",["sp"]]].forEach(([f,keys,extra])=>{[...keys].forEach(k=>FING[k]=f);(extra||[]).forEach(k=>FING[k]=f)});
+const FNAME={LP:"left pinky",LR:"left ring",LM:"left middle",LI:"left index",RI:"right index",RM:"right middle",RR:"right ring",RP:"right pinky",T:"thumb"};
+const CH={};
+KB.forEach(r=>r.forEach(k=>{if(typeof k==="string"){CH[k]={k};CH[k.toUpperCase()]={k,sh:1}}else if(Array.isArray(k)){CH[k[0]]={k:k[0]};CH[k[1]]={k:k[0],sh:1}}}));
+CH[" "]={k:"sp"};CH["§"]={k:"6",opt:1};
+const keyOf=c=>CH[c]||null;
+function drawKb(el,heat){el.innerHTML=KB.map(r=>`<div class="row">${r.map(k=>{if(typeof k==="string")return `<div class="k${k==="f"||k==="j"?" bump":""}" data-k="${esc(k)}" data-f="${(FING[k]||"").slice(1)}" style="flex-grow:1">${esc(k.toUpperCase())}</div>`;if(Array.isArray(k))return `<div class="k" data-k="${esc(k[0])}" data-f="${(FING[k[0]]||"").slice(1)}" style="flex-grow:1"><small>${esc(k[1])}</small>${esc(k[0])}</div>`;return `<div class="k mod" data-k="${k.id}" data-f="${(FING[k.id]||"").slice(1)}" style="flex-grow:${k.w||1}">${esc(k.t)}</div>`}).join("")}</div>`).join("");if(heat)paintHeat(el)}
+function keyRate(k){let a=0,m=0;for(const[c,v]of Object.entries(S.keys)){const ko=keyOf(c);if(ko&&ko.k===k){a+=v[0];m+=v[1]}}return a>=5?m/a:null}
+function paintHeat(el){el.querySelectorAll(".k").forEach(d=>{const r=keyRate(d.dataset.k);if(r===null){d.style.background="";return}const p=Math.min(100,Math.round(r/0.15*100));d.style.background=`color-mix(in oklab, var(--err) ${Math.round(p*0.85)}%, var(--key))`;d.style.color=p>55?"var(--accent-ink)":""})}
+
+/* ---------- text building ---------- */
+function weakKeyList(){const arr=Object.entries(S.keys).filter(([c,v])=>v[0]>=8&&/[a-z]/.test(c)).map(([c,v])=>[c,v[1]/v[0]]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);return arr.slice(0,5).map(x=>x[0])}
+function wordsFrom(list,n){const out=[];let c=0;let pool=[];while(c<n){if(!pool.length)pool=shuffle(list);const t=pool.pop();out.push(t);c+=t.split(" ").length}return out.join(" ")}
+function build(src,n){
+  const note=[];let text="",title="";
+  if(VOCAB[src])text=wordsFrom(VOCAB[src],n);
+  else if(src==="mix")text=wordsFrom(Object.values(VOCAB).flat(),n);
+  else if(src==="sent")text=wordsFrom(SENT,n);
+  else if(FOUND[src])text=wordsFrom(FOUND[src],n);
+  else if(src==="rules"){if(n>=200){text=wordsFrom(allRules().map(r=>r.text),n)}else{const r=rnd(allRules());text=r.text;title=r.title}}
+  else if(src==="weakkeys"){const wk=weakKeyList();if(wk.length<2){note.push("Not enough mistakes tracked yet, so this is a mixed drill. Keep practicing and it will focus on your weak keys.");text=wordsFrom(Object.values(VOCAB).flat(),n)}else{const pool=[...new Set(Object.values(VOCAB).flat().join(" ").replace(/[^A-Za-z' -]/g," ").split(/\s+/).filter(w=>w.length>2))];const scored=pool.map(w=>[w,[...w.toLowerCase()].filter(c=>wk.includes(c)).length]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,60).map(x=>x[0]);text=wordsFrom(scored,n);note.push("Focusing on: "+wk.map(k=>k.toUpperCase()).join(" "))}}
+  else if(src==="weakwords"){const ww=Object.entries(S.words).sort((a,b)=>b[1]-a[1]).slice(0,25).map(x=>x[0]);if(ww.length<3){note.push("You have fewer than 3 missed words so far, so this is a mixed drill.");text=wordsFrom(Object.values(VOCAB).flat(),n)}else{text=wordsFrom(ww.flatMap(w=>[w,w]),n);note.push("Your "+ww.length+" most-missed words")}}
+  return{text:clean(text),title,note:note.join(" ")}
+}
+
+/* ---------- typing engine ---------- */
+const inner=$("#inner"),pass=$("#pass"),hid=$("#hid");
+let T=null,spans=[],tick=0,lastCfg=null;
+function cfg(){return{src:st.src,len:st.len,mode:st.src==="mem"?"stop":st.mode,rule:st.rule,lvl:+st.lvl}}
+function newTest(retry,custom){
+  stopTick();
+  let c=cfg(),text,title="",note="",ruleId=null,lvl=0;
+  if(retry&&lastCfg&&T){c=lastCfg;text=T.orig;title=T.title;note=T.note;ruleId=T.ruleId;lvl=T.lvl}
+  else if(custom){c={...c,src:"custom",len:"w0",mode:c.mode==="death"?"stop":c.mode};text=custom.text;title=custom.title;}
+  else if(c.src==="mem"){let r=ruleById(c.rule);if(!r){r=allRules()[0];st.rule=r.id}text=clean(r.text);title=r.title;ruleId=r.id;lvl=c.lvl}
+  else{const timed=c.len[0]==="t";const n=timed?Math.ceil(+c.len.slice(1)/60*90)+40:+c.len.slice(1);const b=build(c.src,c.src==="rules"&&timed?999:n);text=b.text;title=b.title;note=b.note;if(c.src==="rules"&&!timed){const r=allRules().find(r=>clean(r.text)===text);if(r)ruleId=r.id}}
+  lastCfg=c;
+  const timed=c.len&&c.len[0]==="t"&&c.src!=="mem"&&c.src!=="custom"&&!(c.src==="rules"&&false);
+  T={orig:text,text,title,note,ruleId,lvl,mode:c.mode,src:c.src,timed:timed?+c.len.slice(1):0,pos:0,st:new Uint8Array(text.length+4000),started:0,end:0,keys:0,errs:0,hints:0,missK:{},missW:new Set(),done:false};
+  renderPassage();showResults(false);updateLive();
+  $("#ruleTitle").textContent=title?title+(lvl?" · "+LEVELS[lvl-1][1]:""):"";
+  $("#srcNote").textContent=note;
+  if(TOUCH)$("#hintline").innerHTML=(T.src==="mem"&&lvl>1?'<button class="btn" data-hn="1">Reveal next word</button> ':"")+'<button class="btn" data-hn="2">Restart</button> <button class="btn" data-hn="3">New text</button>';
+  else $("#hintline").innerHTML=T.src==="mem"&&lvl>1?'<kbd>tab</kbd> reveal next word &nbsp; <kbd>esc</kbd> restart':'<kbd>esc</kbd> restart &nbsp; <kbd>tab</kbd> new text &nbsp; <kbd>option</kbd>+<kbd>delete</kbd> erase word';
+  showNext();focusTyper();
+}
+function maskFor(i){if(!T.lvl||T.lvl===1)return 0;const t=T.text,c=t[i];if(!/[A-Za-z0-9]/.test(c))return 0;let s=i;while(s>0&&/[A-Za-z0-9'-]/.test(t[s-1]))s--;if(T.lvl===2)return i===s?0:1;if(T.lvl===3){let e=i;while(e<t.length&&/[A-Za-z0-9'-]/.test(t[e]))e++;return e-s>=5?1:0}return 2}
+function spanHtml(i){const c=T.text[i];return `<span>${c===" "?" ":esc(c)}</span>`}
+function renderPassage(){inner.innerHTML=Array.from(T.text,(c,i)=>spanHtml(i)).join("");spans=[...inner.children];for(let i=0;i<spans.length;i++)paint(i);inner.style.transform="";scrollCaret()}
+function paint(i){const s=spans[i];if(!s)return;const v=T.st[i];let cl="";if(v===1)cl="ok";else if(v===2)cl="er";else if(v===3)cl="hn";else{const m=maskFor(i);if(T.lvl===4&&i>T.pos)cl="gone";else if(m||T.lvl===4)cl="hid"}if(i===T.pos&&!T.done)cl+=" cur";s.className=cl}
+function scrollCaret(){const s=spans[Math.min(T.pos,spans.length-1)];if(!s)return;const lh=parseFloat(getComputedStyle(inner).lineHeight)||48;const top=s.offsetTop;const off=Math.max(0,Math.floor(top/lh)-1)*lh;inner.style.transform=`translateY(${-off}px)`}
+function extend(){const add=" "+clean(build(T.src,80).text);const from=T.text.length;T.text+=add;inner.insertAdjacentHTML("beforeend",Array.from(add,(c,k)=>spanHtml(from+k)).join(""));spans=[...inner.children];for(let i=from;i<spans.length;i++)paint(i)}
+function wordAt(i){const t=T.text;let s=i,e=i;if(t[i]===" ")return null;while(s>0&&t[s-1]!==" ")s--;while(e<t.length&&t[e]!==" ")e++;return t.slice(s,e).replace(/^[^A-Za-z0-9$§]+|[^A-Za-z0-9%)]+$/g,"")}
+function elapsed(){return T.started?((T.end||performance.now())-T.started)/1000:0}
+function correctChars(){let n=0;for(let i=0;i<T.pos;i++)if(T.st[i]===1)n++;return n}
+function wpm(){const e=elapsed();return e<1?0:Math.round(correctChars()/5/(e/60))}
+function acc(){return T.keys?Math.max(0,(T.keys-T.errs)/T.keys*100):100}
+function updateLive(){
+  $("#sWpm").textContent=wpm();const a=acc();$("#sAcc").textContent=(a===100?"100":a.toFixed(1))+"%";
+  const as=$("#accStat");as.className="stat"+(T.keys>=10?(a>=st.goalAcc?" goal":" below"):"");
+  if(T.timed){$("#sTime").textContent=fmtT(T.timed-elapsed());$("#sTimeL").textContent="left"}else{$("#sTime").textContent=fmtT(elapsed());$("#sTimeL").textContent="time"}
+  const words=T.text.split(" ").length;const done=(T.text.slice(0,T.pos).match(/ /g)||[]).length+(T.pos>=T.text.length?1:0);
+  if(T.timed){$("#sProg").textContent=String((T.text.slice(0,T.pos).match(/ /g)||[]).length);$("#sProgL").textContent="words typed"}
+  else if(T.src==="mem"){$("#sProg").textContent=String(T.hints);$("#sProgL").textContent="hints used"}
+  else{$("#sProg").textContent=Math.max(0,done)+"/"+words;$("#sProgL").textContent="words"}
+}
+function startTick(){if(tick)return;tick=setInterval(()=>{if(!T||T.done)return stopTick();if(T.timed&&elapsed()>=T.timed){T.end=T.started+T.timed*1000;finish()}updateLive()},200)}
+function stopTick(){clearInterval(tick);tick=0}
+let actx=null;
+function beep(){if(!st.sound)return;try{actx=actx||new AudioContext();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=180;o.type="sine";g.gain.setValueAtTime(.08,actx.currentTime);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+.12);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.13)}catch(e){}}
+function keyStat(c,miss){const k=/[A-Z]/.test(c)?c.toLowerCase():c;const v=S.keys[k]||(S.keys[k]=[0,0]);v[0]++;if(miss)v[1]++}
+function typeChar(ch){
+  if(T.done)return;
+  if(!T.started){T.started=performance.now();pass.parentElement.classList.add("running");startTick()}
+  let exp=T.text[T.pos];if(exp===undefined)return;
+  const okc=ch===exp||(exp==="'"&&ch==="’")||(exp==='"'&&/[“”]/.test(ch));
+  T.keys++;keyStat(exp,!okc);
+  if(okc){T.st[T.pos]=1;T.pos++;paint(T.pos-1);paint(T.pos)}
+  else{T.errs++;T.missK[exp]=(T.missK[exp]||0)+1;const w=wordAt(T.pos)||wordAt(Math.max(0,T.pos-1));if(w)T.missW.add(w);beep();
+    if(T.mode==="free"){T.st[T.pos]=2;T.pos++;paint(T.pos-1);paint(T.pos)}
+    else{const s=spans[T.pos];if(s){s.classList.add("miss");setTimeout(()=>s.classList.remove("miss"),180)}if(T.mode==="death"){T.end=performance.now();return finish(true)}}}
+  pressKey(exp);
+  if(T.timed&&T.text.length-T.pos<160)extend();
+  scrollCaret();updateLive();showNext();
+  if(T.pos>=T.text.length&&!T.timed)finish();
+}
+function back(word){if(T.done||T.mode!=="free"||!T.pos)return;let n=1;if(word){let i=T.pos;while(i>0&&T.text[i-1]===" ")i--;while(i>0&&T.text[i-1]!==" ")i--;n=Math.max(1,T.pos-i)}for(let k=0;k<n;k++){T.pos--;T.st[T.pos]=0;paint(T.pos+1);paint(T.pos)}scrollCaret();updateLive();showNext()}
+function hint(){if(T.done||T.src!=="mem"||T.lvl<2)return;if(!T.started){T.started=performance.now();pass.parentElement.classList.add("running");startTick()}T.hints++;const t=T.text;let i=T.pos;while(i<t.length&&t[i]===" "){T.st[i]=1;i++}while(i<t.length&&t[i]!==" "){T.st[i]=3;i++}if(i<t.length&&t[i]===" "){T.st[i]=1;i++}const from=T.pos;T.pos=i;for(let k=from;k<=i;k++)paint(k);scrollCaret();updateLive();showNext();if(T.pos>=t.length)finish()}
+function pressKey(c){const ko=keyOf(c);if(!ko||kbHidden())return;const d=$("#kb").querySelector(`[data-k="${CSS.escape(ko.k)}"]`);if(d){d.classList.add("press");setTimeout(()=>d.classList.remove("press"),90)}}
+function kbHidden(){return TOUCH||st.nolook||!st.kb}
+function showNext(){
+  const kb=$("#kb");kb.querySelectorAll(".hot").forEach(d=>d.classList.remove("hot"));
+  const nk=$("#nextKey");if(!T||T.done||st.nolook||!st.hint||(T.src==="mem"&&T.lvl>1)){nk.textContent="";return}
+  const c=T.text[T.pos];const ko=keyOf(c);if(!ko){nk.textContent="";return}
+  const f=FING[ko.k];const hand=f&&f[0];const parts=[];
+  if(ko.sh){const sid=hand==="L"?"shr":"shl";parts.push((hand==="L"?"right":"left")+" shift");if(st.kb){const s=kb.querySelector(`[data-k="${sid}"]`);s&&s.classList.add("hot")}}
+  if(ko.opt){parts.push("option");if(st.kb){const s=kb.querySelector('[data-k="opl"]');s&&s.classList.add("hot")}}
+  if(st.kb){const d=kb.querySelector(`[data-k="${CSS.escape(ko.k)}"]`);d&&d.classList.add("hot")}
+  const name=c===" "?"space":c==="§"?"§ (option + 6)":c;
+  nk.innerHTML=`Next: <b>${esc(name)}</b> with your ${esc(FNAME[f]||"finger")}${parts.length?" + "+esc(parts.join(" + ")):""}`;
+}
+function finish(failed){
+  if(T.done)return;T.done=true;if(!T.end)T.end=performance.now();stopTick();pass.parentElement.classList.remove("running");
+  updateLive();paint(T.pos);
+  const e=Math.min(elapsed(),T.timed||Infinity),a=acc(),w=wpm();
+  for(const word of T.missW)S.words[word]=(S.words[word]||0)+1;
+  let passed=null;
+  if(!failed&&T.keys>=10){
+    const label=T.src==="mem"?"Memorize: "+T.title:T.src==="custom"?T.title:(SRCLABEL[T.src]||"Drill")+(T.title?": "+T.title:"");
+    S.history.push({t:Date.now(),src:T.src,label,wpm:w,acc:+a.toFixed(1),dur:Math.round(e),err:T.errs,hints:T.hints,lvl:T.lvl||0,rule:T.ruleId||""});
+    if(S.history.length>1000)S.history=S.history.slice(-1000);
+    const dk=dayKey();S.days[dk]=(S.days[dk]||0)+Math.round(e);
+    if(T.src==="mem"){passed=a>=st.goalAcc&&T.hints===0;if(passed)S.mastery[T.ruleId]=Math.max(S.mastery[T.ruleId]||0,T.lvl)}
+    else if(T.ruleId&&a>=st.goalAcc&&!T.timed){S.mastery[T.ruleId]=Math.max(S.mastery[T.ruleId]||0,1)}
+  }
+  save();renderToday();renderNudge();showNext();
+  renderResults(failed,w,a,e,passed);
+}
+function prevStats(){const h=S.history.slice(0,-1).filter(x=>x.src!=="mem");const ok=h.filter(x=>x.acc>=st.goalAcc);return{best:ok.length?Math.max(...ok.map(x=>x.wpm)):0,avg:h.length?Math.round(h.slice(-10).reduce((s,x)=>s+x.wpm,0)/Math.min(10,h.length)):0}}
+function renderResults(failed,w,a,e,passed){
+  const r=$("#res");const missK=Object.entries(T.missK).sort((x,y)=>y[1]-x[1]).slice(0,8);const missW=[...T.missW].slice(0,12);
+  const p=prevStats();const goal=st.goalAcc;let verdict,vc;
+  if(failed){verdict="One mistake ends a Perfect run. Slow down and try again.";vc="bad"}
+  else if(T.keys<10){verdict="Too short to count. Type a little more next time.";vc=""}
+  else if(T.src==="mem"){if(passed){verdict=T.lvl<4?`Level passed. Move on to ${LEVELS[T.lvl][1].toLowerCase()} when you are ready.`:"Rule mastered from memory. Come back tomorrow to lock it in.";vc="good"}else{verdict=T.hints?`You used ${T.hints} hint${T.hints>1?"s":""}. Pass this level with no hints and ${goal}% accuracy.`:`Below your ${goal}% goal. Repeat this level once more.`;vc="bad"}}
+  else if(a<goal){verdict=`Below your ${goal}% accuracy goal. Slow down until the mistakes stop; speed follows.`;vc="bad"}
+  else if(p.best&&w>p.best){verdict=`New best at ${goal}%+ accuracy. Previous best was ${p.best} wpm.`;vc="good"}
+  else{verdict=`Accuracy goal met.${p.avg?` Your recent average is ${p.avg} wpm.`:""}`;vc="good"}
+  r.innerHTML=`<div><div class="big"><div><b>${failed?"-":w}</b><span>words per minute</span></div><div><b>${a.toFixed(a===100?0:1)}%</b><span>accuracy</span></div></div><p class="verdict ${vc}">${esc(verdict)}</p>
+  <div class="acts">${T.src==="mem"&&passed&&T.lvl<4?'<button class="btn pri" data-a="lvlup">Next level</button>':""}<button class="btn ${T.src==="mem"&&passed&&T.lvl<4?"":"pri"}" data-a="next">Next text <kbd>return</kbd></button><button class="btn" data-a="retry">Try again <kbd>shift + return</kbd></button>${missW.length?'<button class="btn" data-a="drill">Drill missed words</button>':""}</div></div>
+  <div><div class="small"><div><b>${fmtT(e)}</b><span>time</span></div><div><b>${T.errs}</b><span>mistakes</span></div><div><b>${T.keys}</b><span>keystrokes</span></div>${T.src==="mem"?`<div><b>${T.hints}</b><span>hints</span></div>`:""}</div>
+  <div class="lbl">Missed keys</div><div class="chips">${missK.length?missK.map(([k,n])=>`<span class="chip ck">${k===" "?"space":esc(k)} ×${n}</span>`).join(""):'<span class="note" style="margin:0">None. Clean run.</span>'}</div>
+  <div class="lbl">Missed words</div><div class="chips">${missW.length?missW.map(w=>`<span class="chip">${esc(w)}</span>`).join(""):'<span class="note" style="margin:0">None.</span>'}</div></div>`;
+  r.onclick=ev=>{const b=ev.target.closest("button");if(!b)return;const act=b.dataset.a;if(act==="next")newTest();else if(act==="retry")newTest(true);else if(act==="lvlup"){st.lvl=Math.min(4,T.lvl+1);save();paintLvl();newTest()}else if(act==="drill"){const ws=[...T.missW];newTest(false,{text:clean(wordsFrom(ws.flatMap(w=>[w,w,w]),Math.max(15,ws.length*3))),title:"Missed words drill"})}};
+  showResults(true);
+}
+function showResults(on){$("#res").hidden=!on;pass.hidden=on;$("#liveStats").style.display=on?"none":"";$("#foot").style.display=on?"none":""}
+function focusTyper(){if(TOUCH){if(!pass.hidden)hid.focus({preventScroll:true});return}if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();if(!pass.hidden)pass.focus({preventScroll:true})}
+
+document.addEventListener("keydown",e=>{
+  if(view!=="type"||!T)return;
+  const a=document.activeElement;if(a&&a.matches("input,textarea,select"))return;
+  if(e.metaKey||e.ctrlKey)return;
+  if(T.done){if(e.key==="Enter"){e.preventDefault();newTest(e.shiftKey)}else if(e.key==="Escape"){e.preventDefault();newTest(true)}else if(e.key==="Tab"){e.preventDefault();newTest()}return}
+  if(e.key==="Escape"){e.preventDefault();newTest(true);return}
+  if(e.key==="Tab"){e.preventDefault();if(T.src==="mem"&&T.lvl>1)hint();else newTest();return}
+  if(e.key==="Backspace"){e.preventDefault();back(e.altKey);return}
+  if(e.key.length===1){e.preventDefault();typeChar(e.key)}
+});
+pass.addEventListener("mousedown",()=>setTimeout(focusTyper));
+const veil=$("#veil");
+function focusState(){veil.hidden=(TOUCH?document.activeElement===hid:document.hasFocus())||view!=="type"||(T&&T.done)}
+window.addEventListener("blur",focusState);window.addEventListener("focus",focusState);
+veil.onclick=()=>{window.focus();focusTyper();veil.hidden=true};
+
+/* phone keyboard: a hidden field takes the letters. It always holds one spare character, so a delete can be seen too. */
+if(TOUCH){
+  const reset=()=>{hid.value="x";hid.setSelectionRange(1,1)};reset();veil.textContent="Tap here to start typing";
+  hid.addEventListener("input",()=>{const v=hid.value;reset();if(!T||T.done)return;if(!v.length)back();else for(const c of v.replace(/^x/,""))if(c!=="\n")typeChar(c);if(T.done)hid.blur()});
+  hid.addEventListener("focus",()=>{reset();focusState();$("#card").scrollIntoView({block:"start"})});hid.addEventListener("blur",()=>setTimeout(focusState,80));
+  $("#card").addEventListener("click",e=>{const b=e.target.closest("[data-hn]");if(b){const k=b.dataset.hn;k==="1"?hint():newTest(k==="2");focusTyper();return}if(e.target.closest("#pass"))focusTyper()});
+}else hid.hidden=true;
+if(FRAMED){
+  window.addEventListener("message",e=>{if(e.source!==parent||!e.data||e.data.blt!=="load")return;
+    (e.data.rules||[]).forEach(r=>{if(!RULES.some(x=>x.id===r.id)){RULES.push({...r,builtin:true});if(!SUBJ.includes(r.subj))SUBJ.push(r.subj)}});
+    const o=e.data.state;if(o&&Array.isArray(o.history)&&(o.ts||0)>(S.ts||0)&&!(T&&T.started&&!T.done)){Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,{...clone(DEF),...o,settings:{...clone(DEF).settings,...(o.settings||{})}});Object.assign(st,S.settings);S.settings=st;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(x){}boot()}
+    else if(S.history.length&&(!o||(S.ts||0)>(o.ts||0)))parent.postMessage({blt:"save",state:S},"*");
+    seg($("#rFilter"),[["All","All"],["Mine","Mine"],...SUBJ.map(s=>[s,s])],()=>rFilter,v=>{rFilter=v;renderRules()});fillRulePick();if(view==="rules")renderRules()});
+}
+
+/* ---------- toolbar ---------- */
+const srcSel=$("#src");
+srcSel.innerHTML=SOURCES.map(([g,items])=>`<optgroup label="${esc(g)}">${items.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join("")}</optgroup>`).join("");
+let paintLen,paintMode,paintLvl;
+function fillRulePick(){const sel=$("#rulePick");const groups=[["My rules",S.mine],...SUBJ.map(s=>[s,RULES.filter(r=>r.subj===s)])].filter(g=>g[1].length);sel.innerHTML=groups.map(([g,rs])=>`<optgroup label="${esc(g)}">${rs.map(r=>`<option value="${esc(r.id)}">${esc(r.title)}${S.mastery[r.id]?" ("+S.mastery[r.id]+"/4)":""}</option>`).join("")}</optgroup>`).join("");if(!ruleById(st.rule))st.rule=allRules()[0].id;sel.value=st.rule}
+function syncToolbar(){srcSel.value=st.src;const mem=st.src==="mem";$("#lenCtl").hidden=mem||(st.src==="rules"&&false);$("#modeCtl").hidden=mem;$("#ruleCtl").hidden=!mem;$("#lvlCtl").hidden=!mem;if(mem)fillRulePick();paintLen&&paintLen();paintMode&&paintMode();paintLvl&&paintLvl()}
+srcSel.onchange=()=>{st.src=srcSel.value;save();syncToolbar();newTest()};
+paintLen=seg($("#len"),LENS,()=>st.len,v=>{st.len=v;save();newTest()});
+paintMode=seg($("#mode"),MODES,()=>st.mode,v=>{st.mode=v;save();newTest()});
+paintLvl=seg($("#lvl"),LEVELS.map(([n,l])=>[String(n),l]),()=>String(st.lvl),v=>{st.lvl=+v;save();newTest()});
+$("#rulePick").onchange=e=>{st.rule=e.target.value;save();newTest()};
+$("#mode").title="Free: mistakes advance and can be fixed with delete. Fix errors: the wrong key is rejected until you type the right one. Perfect: one mistake ends the run.";
+
+/* toggles */
+const tg=[["#tNolook","nolook"],["#tKb","kb"],["#tFing","fing"],["#tHeat","heat"]];
+tg.forEach(([id,k])=>{const el=$(id);el.checked=!!st[k];el.onchange=()=>{st[k]=el.checked;save();applyKb();focusTyper()}});
+function applyKb(){const kb=$("#kb");const hide=kbHidden();kb.hidden=hide;kb.classList.toggle("fingers",!!st.fing&&!st.heat);$("#tKb").disabled=$("#tFing").disabled=$("#tHeat").disabled=!!st.nolook;$("#nolookMsg").hidden=!st.nolook;drawKb(kb,st.heat);$("#heatLegend").hidden=hide||!st.heat;showNext()}
+
+/* nudge */
+function renderNudge(){const n=$("#nudge");const h=S.history.filter(x=>x.src!=="mem").slice(-5);if(h.length<3){n.hidden=!!S.history.length;n.textContent="Accuracy comes first here. Type steadily and aim for "+st.goalAcc+"% or better; your speed will rise on its own.";return}const a=h.reduce((s,x)=>s+x.acc,0)/h.length;if(a<st.goalAcc){n.hidden=false;n.textContent=`Your last ${h.length} tests averaged ${a.toFixed(1)}% accuracy, under your ${st.goalAcc}% goal. Slow down a little, or switch Mistakes to "Fix errors".`}else n.hidden=true}
+
+/* today ring */
+function streak(){let n=0;const d=new Date();if(!S.days[dayKey(d)])d.setDate(d.getDate()-1);while(S.days[dayKey(d)]){n++;d.setDate(d.getDate()-1)}return n}
+function renderToday(){const m=Math.floor((S.days[dayKey()]||0)/60);$("#todayMin").textContent=m;$("#todayGoal").textContent=st.goalMin;const p=Math.min(1,m/st.goalMin);$("#ring").setAttribute("stroke-dasharray",(p*94.25).toFixed(1)+" 95");const s=streak();$("#streak").textContent=s?`${s}-day streak`:"No streak yet"}
+
+/* ---------- views ---------- */
+let view="type";
+function go(v){view=v;document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-current",String(b.dataset.view===v)));document.querySelectorAll(".view").forEach(s=>s.hidden=s.id!=="v-"+v);if(v==="rules")renderRules();if(v==="progress")renderProgress();if(v==="type"){focusTyper();scrollCaret&&T&&scrollCaret()}focusState();try{history.replaceState(null,"","#"+v)}catch(e){}}
+document.querySelector("nav").onclick=e=>{const b=e.target.closest("button");if(b)go(b.dataset.view)};
+
+/* ---------- rules view ---------- */
+let rFilter="All";
+const subjOpts=MYCLASSES.map(c=>`<option>${esc(c)}</option>`).join("");$("#fSubj").innerHTML=subjOpts;$("#bSubj").innerHTML=subjOpts;
+seg($("#rFilter"),[["All","All"],["Mine","Mine"],...SUBJ.map(s=>[s,s])],()=>rFilter,v=>{rFilter=v;renderRules()});
+$("#rSearch").oninput=()=>renderRules();
+let editing=null,delArm=null;
+function renderRules(){
+  const q=$("#rSearch").value.trim().toLowerCase();
+  let rs=allRules();if(rFilter==="Mine")rs=S.mine;else if(rFilter!=="All")rs=rs.filter(r=>!r.builtin?false:r.subj===rFilter);
+  if(q)rs=rs.filter(r=>(r.title+" "+r.text+" "+r.subj).toLowerCase().includes(q));
+  $("#addSum").textContent=S.mine.length?`Add your own rules (${S.mine.length} saved)`:"Add your own rules";
+  const list=$("#ruleList");
+  if(!rs.length){list.innerHTML=`<div class="panel empty" style="grid-column:1/-1">${rFilter==="Mine"&&!q?"You have not added any rules yet. Open “Add your own rules” above and paste your professors' rule statements.":"No rules match that search."}</div>`;return}
+  list.innerHTML=rs.map(r=>{const m=S.mastery[r.id]||0;return `<article class="panel rule" data-id="${esc(r.id)}"><div class="rmeta"><span class="tag${r.builtin?"":" mine"}">${esc(r.subj)}</span><span class="pips" title="Memory level ${m} of 4">${[1,2,3,4].map(i=>`<i class="${i<=m?"on":""}"></i>`).join("")}</span><span>${m?["","Typed","First letters","Blanks","From memory"][m]:"Not started"}</span></div><h4>${esc(r.title)}</h4><p>${esc(r.text)}</p><div class="racts"><button class="btn sm pri" data-a="mem">Memorize${m&&m<4?" (level "+(m+1)+")":""}</button><button class="btn sm" data-a="type">Type it</button>${r.builtin?"":`<button class="btn sm" data-a="edit">Edit</button><button class="btn sm warn" data-a="del">${delArm===r.id?"Confirm delete":"Delete"}</button>`}</div></article>`}).join("");
+}
+$("#ruleList").onclick=e=>{const b=e.target.closest("button");if(!b)return;const id=b.closest(".rule").dataset.id;const r=ruleById(id);if(!r)return;const a=b.dataset.a;
+  if(a==="mem"||a==="type"){st.src="mem";st.rule=id;st.lvl=a==="type"?1:Math.min(4,(S.mastery[id]||0)+1);save();syncToolbar();go("type");newTest()}
+  else if(a==="edit"){editing=id;$("#fTitle").value=r.title;$("#fSubj").value=r.subj;$("#fText").value=r.text;$("#formH").textContent="Edit rule";$("#fSave").textContent="Save changes";$("#fCancel").hidden=false;$("#addBox").open=true;$("#addBox").scrollIntoView({behavior:"smooth",block:"start"});$("#fTitle").focus()}
+  else if(a==="del"){if(delArm===id){S.mine=S.mine.filter(x=>x.id!==id);delete S.mastery[id];delArm=null;save();toast("Rule deleted");}else{delArm=id;setTimeout(()=>{if(delArm===id){delArm=null;renderRules()}},4000)}renderRules()}};
+function resetForm(){editing=null;$("#ruleForm").reset();$("#formH").textContent="One rule";$("#fSave").textContent="Save rule";$("#fCancel").hidden=true}
+$("#fCancel").onclick=resetForm;
+$("#ruleForm").onsubmit=e=>{e.preventDefault();const title=clean($("#fTitle").value),text=clean($("#fText").value),subj=$("#fSubj").value;if(!text){toast("Add the rule statement first");return}const t=title||text.split(" ").slice(0,6).join(" ");if(editing){const r=S.mine.find(x=>x.id===editing);if(r){if(r.text!==text)delete S.mastery[r.id];Object.assign(r,{title:t,text,subj})}toast("Rule updated")}else{S.mine.unshift({id:"m-"+Date.now().toString(36),title:t,text,subj});toast("Rule saved")}save();resetForm();rFilter="Mine";renderRules();document.querySelector('#rFilter [data-v="Mine"]').click()};
+$("#bulkForm").onsubmit=e=>{e.preventDefault();const raw=$("#bText").value;const subj=$("#bSubj").value;const parts=raw.split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean);let n=0;parts.forEach((p,i)=>{let title,text;const m=p.match(/^([^:\n]{2,90}):\s*([\s\S]+)$/);if(m&&!/[.;]/.test(m[1])){title=clean(m[1]);text=clean(m[2])}else{text=clean(p);title=text.split(" ").slice(0,6).join(" ")}if(text.length>3){S.mine.unshift({id:"m-"+Date.now().toString(36)+i,title,text,subj});n++}});if(!n){toast("Nothing to import yet");return}save();$("#bText").value="";toast(`Imported ${n} rule${n>1?"s":""}`);document.querySelector('#rFilter [data-v="Mine"]').click()};
+
+/* ---------- progress view ---------- */
+let charts=[];
+function renderProgress(){
+  charts.forEach(o=>o.disconnect());charts=[];
+  const H=S.history,body=$("#progBody");
+  if(!H.length){body.innerHTML=`<div class="panel empty"><h3>No tests yet</h3><p class="note">Finish your first test on the Type page and your speed, accuracy, daily practice and weak keys show up here.</p><div class="acts" style="justify-content:center"><button class="btn pri" id="goType">Start typing</button></div></div>`;$("#goType").onclick=()=>go("type");return}
+  const goal=st.goalAcc,ok=H.filter(x=>x.acc>=goal&&x.src!=="mem"),last=H.slice(-10);
+  const best=ok.length?Math.max(...ok.map(x=>x.wpm)):0;const aw=Math.round(last.reduce((s,x)=>s+x.wpm,0)/last.length);const aa=last.reduce((s,x)=>s+x.acc,0)/last.length;
+  const tot=Object.values(S.days).reduce((s,x)=>s+x,0);const mastered=Object.values(S.mastery).filter(x=>x>=4).length;
+  const first=H.slice(0,10),fw=Math.round(first.reduce((s,x)=>s+x.wpm,0)/first.length);
+  $("#progH").textContent=H.length>=15&&aw>fw?`Up ${aw-fw} wpm since your first tests`:"Your progress";
+  const days=[];for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push([d,Math.round((S.days[dayKey(d)]||0)/60)])}
+  const dmax=Math.max(st.goalMin*1.25,...days.map(x=>x[1]));
+  const missW=Object.entries(S.words).sort((a,b)=>b[1]-a[1]).slice(0,12);
+  const keysR=Object.keys(CH).map(c=>c).filter(c=>c===c.toLowerCase());const kr=[...new Set(KB.flat().map(k=>typeof k==="string"?k:Array.isArray(k)?k[0]:null).filter(Boolean))].map(k=>[k,keyRate(k)]).filter(x=>x[1]!==null&&x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  body.innerHTML=`<div class="tiles">
+   <div class="panel tile"><b>${best||"-"}</b><span>best wpm at ${goal}%+</span></div>
+   <div class="panel tile"><b>${aw}</b><span>avg wpm, last ${last.length}</span></div>
+   <div class="panel tile"><b style="color:${aa>=goal?"var(--ok)":"var(--err)"}">${aa.toFixed(1)}%</b><span>avg accuracy, last ${last.length}</span></div>
+   <div class="panel tile"><b>${streak()}</b><span>day streak</span></div>
+   <div class="panel tile"><b>${tot>=3600?(tot/3600).toFixed(1)+"h":Math.round(tot/60)+"m"}</b><span>total practice, ${H.length} tests</span></div>
+   <div class="panel tile"><b>${mastered}</b><span>rules memorized</span></div></div>
+  <div class="charts">
+   <div class="panel chart"><h3>Speed by test</h3><p>Dots are tests, filled when accuracy met ${goal}%. The line is your 5-test average.</p><div class="fig" id="cW"><svg></svg><div class="tip" hidden></div></div></div>
+   <div class="panel chart"><h3>Accuracy by test</h3><p>The dashed line is your ${goal}% goal.</p><div class="fig" id="cA"><svg></svg><div class="tip" hidden></div></div></div></div>
+  <div class="two">
+   <div class="panel chart"><h3>Minutes practiced, last 14 days</h3><p>Green days met your ${st.goalMin}-minute goal.</p><div class="days">${days.map(([d,m])=>`<div class="day${m>=st.goalMin?" met":""}" title="${d.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})}: ${m} min"><i style="height:${(m/dmax*100*0.82).toFixed(1)}%"></i><span>${"SMTWTFS"[d.getDay()]}</span></div>`).join("")}<div class="goalline" style="bottom:calc(${(st.goalMin/dmax*82).toFixed(1)}% + 22px)"><span>${st.goalMin} min</span></div></div></div>
+   <div class="panel chart"><h3>Most-missed words</h3><p>Counted once per test.</p>${missW.length?missW.map(([w,n])=>`<div class="mw"><span>${esc(w)}</span><b>${n}</b></div>`).join("")+`<div class="acts"><button class="btn pri" id="drillWords">Drill these words</button></div>`:'<p class="note">No missed words yet.</p>'}</div></div>
+  <div class="panel chart" style="margin-bottom:14px"><h3>Where your fingers slip</h3><p>Each key is shaded by how often you miss it${kr.length?". Worst: "+kr.map(([k,r])=>`${k.toUpperCase()} ${(r*100).toFixed(0)}%`).join(", "):""}.</p><div class="kb" id="heatKb" style="background:transparent;border:0;padding:0"></div><div class="legend">Fewer misses <span class="ramp"></span> More misses</div>${kr.length?`<div class="acts"><button class="btn" id="drillKeys">Drill my weak keys</button></div>`:""}</div>
+  <div class="panel chart"><h3>Recent tests</h3><div class="scroll"><table><thead><tr><th>When</th><th>Drill</th><th class="n">WPM</th><th class="n">Accuracy</th><th class="n">Time</th></tr></thead><tbody>${H.slice(-15).reverse().map(x=>`<tr><td style="white-space:nowrap">${new Date(x.t).toLocaleDateString(undefined,{month:"short",day:"numeric"})} ${new Date(x.t).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"})}</td><td>${esc(x.label)}</td><td class="n">${x.wpm}</td><td class="n" style="color:${x.acc>=goal?"var(--ok)":"var(--err)"}">${x.acc}%</td><td class="n">${fmtT(x.dur)}</td></tr>`).join("")}</tbody></table></div></div>`;
+  drawKb($("#heatKb"),true);
+  const dw=$("#drillWords");if(dw)dw.onclick=()=>{st.src="weakwords";save();syncToolbar();go("type");newTest()};
+  const dk=$("#drillKeys");if(dk)dk.onclick=()=>{st.src="weakkeys";save();syncToolbar();go("type");newTest()};
+  const pts=H.slice(-60);const n0=H.length-pts.length;
+  const roll=pts.map((p,i)=>{const s=pts.slice(Math.max(0,i-4),i+1);return s.reduce((a,x)=>a+x.wpm,0)/s.length});
+  charts.push(chart($("#cW"),pts,{y:p=>p.wpm,lo:0,hi:Math.max(20,Math.ceil(Math.max(...pts.map(p=>p.wpm))/10)*10),line:roll,n0,fmt:v=>v+" wpm"}));
+  const amin=Math.min(goal,...pts.map(p=>p.acc));
+  charts.push(chart($("#cA"),pts,{y:p=>p.acc,lo:Math.max(0,Math.floor((amin-2)/5)*5),hi:100,goal,n0,fmt:v=>v+"%"}));
+}
+function chart(box,pts,o){
+  const svg=box.querySelector("svg"),tip=box.querySelector(".tip");let geo=null;
+  const draw=()=>{const W=box.clientWidth,H=box.clientHeight;if(!W)return;const m={l:44,r:14,t:12,b:26};const iw=W-m.l-m.r,ih=H-m.t-m.b;
+    const X=i=>m.l+(pts.length<2?iw/2:i/(pts.length-1)*iw),Y=v=>m.t+ih-(v-o.lo)/(o.hi-o.lo)*ih;
+    const ticks=[0,1,2,3,4].map(k=>o.lo+(o.hi-o.lo)*k/4);let s=ticks.map(t=>`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${m.l-8}" y="${Y(t)+4}" text-anchor="end">${Math.round(t)}</text>`).join("");
+    const every=Math.max(1,Math.ceil(pts.length/(W<520?4:8)));
+    pts.forEach((p,i)=>{if(i%every===0||i===pts.length-1)s+=`<text x="${X(i)}" y="${H-6}" text-anchor="middle">${o.n0+i+1}</text>`});
+    if(o.goal!=null)s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(o.goal)}" y2="${Y(o.goal)}" stroke="var(--ok)" stroke-width="2" stroke-dasharray="6 5"/>`;
+    if(o.line&&pts.length>1)s+=`<path d="${o.line.map((v,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1)).join("")}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>`;
+    else if(pts.length>1)s+=`<path d="${pts.map((p,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(o.y(p)).toFixed(1)).join("")}" fill="none" stroke="var(--faint)" stroke-width="1.5"/>`;
+    const goalAcc=st.goalAcc;
+    s+=pts.map((p,i)=>{const met=p.acc>=goalAcc;const col=o.line?"var(--muted)":(met?"var(--ok)":"var(--err)");return `<circle cx="${X(i)}" cy="${Y(o.y(p))}" r="4.5" fill="${met?col:"var(--paper)"}" stroke="${col}" stroke-width="2"/>`}).join("");
+    s+=`<circle id="hl" r="8" fill="none" stroke="var(--ink)" stroke-width="2" visibility="hidden"/>`;
+    svg.innerHTML=s;geo={X,Y,m,iw}};
+  const ro=new ResizeObserver(draw);ro.observe(box);draw();
+  box.onmousemove=e=>{if(!geo)return;const r=box.getBoundingClientRect();const x=e.clientX-r.left;const i=pts.length<2?0:Math.max(0,Math.min(pts.length-1,Math.round((x-geo.m.l)/geo.iw*(pts.length-1))));const p=pts[i];const cx=geo.X(i),cy=geo.Y(o.y(p));const hl=svg.querySelector("#hl");hl.setAttribute("cx",cx);hl.setAttribute("cy",cy);hl.setAttribute("visibility","visible");tip.hidden=false;tip.style.left=Math.max(70,Math.min(box.clientWidth-70,cx))+"px";tip.style.top=cy+"px";tip.textContent=`Test ${o.n0+i+1}: ${o.fmt(o.y(p))} · ${p.label}`};
+  box.onmouseleave=()=>{tip.hidden=true;const hl=svg.querySelector("#hl");hl&&hl.setAttribute("visibility","hidden")};
+  return ro;
+}
+
+/* ---------- settings ---------- */
+const hostTheme=document.documentElement.getAttribute("data-theme");
+function applyTheme(){const r=document.documentElement;if(st.theme==="auto"){hostTheme?r.setAttribute("data-theme",hostTheme):r.removeAttribute("data-theme")}else r.setAttribute("data-theme",st.theme)}
+function applySize(){document.documentElement.style.setProperty("--tsize",{m:"24px",l:"30px",xl:"36px"}[st.size]||"30px");if(window.matchMedia("(max-width:760px)").matches)document.documentElement.style.setProperty("--tsize",{m:"20px",l:"24px",xl:"28px"}[st.size]);if(T)setTimeout(scrollCaret,30)}
+seg($("#gAcc"),[["95","95%"],["97","97%"],["98","98%"],["99","99%"]],()=>String(st.goalAcc),v=>{st.goalAcc=+v;save();renderNudge()});
+seg($("#gMin"),[["5","5 min"],["10","10 min"],["15","15 min"],["20","20 min"],["30","30 min"]],()=>String(st.goalMin),v=>{st.goalMin=+v;save();renderToday()});
+seg($("#gSize"),[["m","Large"],["l","Larger"],["xl","Largest"]],()=>st.size,v=>{st.size=v;save();applySize()});
+seg($("#gTheme"),[["auto","Match system"],["light","Light"],["dark","Dark"]],()=>st.theme,v=>{st.theme=v;save();applyTheme()});
+$("#gHint").checked=st.hint;$("#gHint").onchange=e=>{st.hint=e.target.checked;save();showNext()};
+$("#gSound").checked=st.sound;$("#gSound").onchange=e=>{st.sound=e.target.checked;save()};
+$("#bkMake").onclick=()=>{$("#bkOut").value=JSON.stringify(S)};
+$("#bkCopy").onclick=async()=>{const t=JSON.stringify(S);$("#bkOut").value=t;try{await navigator.clipboard.writeText(t);toast("Backup copied. Paste it into a note or email to yourself.")}catch(e){$("#bkOut").select();toast("Select the text and press command + C to copy")}};
+$("#bkRestore").onclick=()=>{try{const o=JSON.parse($("#bkIn").value);if(!o||!Array.isArray(o.history))throw 0;Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,{...clone(DEF),...o,settings:{...clone(DEF).settings,...(o.settings||{})}});Object.assign(st,S.settings);S.settings=st;save();$("#bkIn").value="";toast("Backup restored");boot()}catch(e){toast("That does not look like a backup from this site")}};
+let wipeArm=false;$("#wipe").onclick=()=>{if(!wipeArm){wipeArm=true;$("#wipe").textContent="Click again to erase everything";setTimeout(()=>{wipeArm=false;$("#wipe").textContent="Erase all my data"},4000);return}const keep={...st};Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,clone(DEF));Object.assign(st,keep);S.settings=st;save();wipeArm=false;$("#wipe").textContent="Erase all my data";toast("All history, stats and your rules were erased");boot()};
+
+/* ---------- boot ---------- */
+function boot(){applyTheme();applySize();syncToolbar();tg.forEach(([id,k])=>$(id).checked=!!st[k]);applyKb();renderToday();renderNudge();newTest();const h=(location.hash||"").slice(1);go(["rules","progress","settings"].includes(h)?h:"type")}
+window.matchMedia("(max-width:760px)").addEventListener("change",applySize);
+boot();
+if(FRAMED)parent.postMessage({blt:"ready"},"*");
+}
+</script>
+
+</body></html>

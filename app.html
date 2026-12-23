@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study Desk</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Besley:wght@500;600;700&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css?v=my0rl8co">
+
+</head>
+<body>
+<nav id="side" aria-label="Main"></nav>
+<div id="content">
+<section class="view" id="v-today"></section>
+<section class="view" id="v-practice" hidden><div id="practice">
+  <div class="vh"><div><h2>Practice</h2><p>Every quiz, problem set, midterm and final question, with answers and explanations.</p></div>
+  <div class="row" style="margin:0"><button class="pri" id="startQuiz">Start a quiz</button><button id="history">Past runs</button></div></div>
+  <div id="classes"></div>
+  <div class="runbar" id="runbar"></div>
+  <div class="bar" id="bar">
+    <input id="search" placeholder="Search questions" aria-label="Search questions">
+    <select id="topic" aria-label="Set"><option value="all">All sets</option></select>
+    <select id="filter" aria-label="Show"><option value="all">All</option><option value="missed">Missed</option><option value="new">Not tried</option><option value="got">Got it</option></select>
+    <button id="shuffle">Shuffle</button>
+    <details class="manage"><summary>Add or edit questions</summary><div class="row"><button id="add">Add question</button>
+    <button id="bulk">Paste many</button>
+    <button id="addClass">New class</button>
+    <button id="loadSeed">Restore deleted questions</button></div></details>
+  </div>
+  <div class="count" id="count"></div>
+  <div id="list"></div>
+  <button id="moreQ" style="margin-top:6px" hidden>Show more</button>
+</div></section>
+<section class="view" id="v-cards" hidden></section>
+<section class="view" id="v-calendar" hidden></section>
+<section class="view" id="v-games" hidden></section>
+<section class="view" id="v-progress" hidden></section>
+<section class="view" id="v-settings" hidden></section>
+</div>
+<nav id="tabs" aria-label="Main"></nav>
+<div id="over"></div>
+<dialog id="dlg"></dialog>
+<div id="toast2" role="status" hidden></div>
+
+<div class="modal" id="mq"><div class="box">
+  <h3 id="mqTitle">Add question</h3>
+  <label>Class</label><input id="fClass" list="classList" placeholder="e.g. Torts">
+  <datalist id="classList"></datalist>
+  <label>Set / topic (optional)</label><input id="fTopic" placeholder="e.g. Final – Practice multiple choice">
+  <label>Question</label><textarea id="fQ"></textarea>
+  <label>Answer</label><textarea id="fA"></textarea>
+  <div class="row"><button class="pri" id="save">Save</button><button id="cancel">Cancel</button></div>
+</div></div>
+
+<div class="modal" id="mb"><div class="box">
+  <h3>Paste many questions</h3>
+  <p class="note" style="margin-top:0">Put each question on a line starting with <b>Q:</b> and its answer on lines starting with <b>A:</b>. Leave a blank line between questions.</p>
+  <label>Class</label><input id="bClass" list="classList" placeholder="e.g. Contracts">
+  <label>Set / topic (optional)</label><input id="bTopic">
+  <label>Text</label><textarea id="bText" style="min-height:200px" placeholder="Q: What are the elements of negligence?&#10;A: Duty, breach, causation, damages.&#10;&#10;Q: ...&#10;A: ..."></textarea>
+  <div class="row"><button class="pri" id="bSave">Import</button><button id="bCancel">Cancel</button></div>
+</div></div>
+
+<div class="modal" id="mr"><div class="box">
+  <h3>Start a new quiz</h3>
+  <div class="note" id="rWarn" style="margin-top:0"></div>
+  <label>Class</label><select id="rClass"></select>
+  <label>Set</label><select id="rTopic"></select>
+  <label>Which questions</label>
+  <select id="rWhich"><option value="all">All of them</option><option value="missed">Only the ones I missed</option><option value="new">Only the ones I haven’t tried</option></select>
+  <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="rShuffle" style="width:auto"> Shuffle the order</label>
+  <label>Score mode</label>
+  <select id="rScoreMode">
+    <option value="live">Show score as I go</option>
+    <option value="hidden">Hide score until I finish</option>
+  </select>
+  <label>Name (optional)</label><input id="rName" placeholder="e.g. Midterm drill">
+  <div class="note" id="rCount"></div>
+  <div class="row"><button class="pri" id="rGo">Start fresh quiz</button><button id="rCancel">Cancel</button></div>
+</div></div>
+
+<div class="modal" id="mh"><div class="box wide">
+  <div id="mhBody"></div>
+  <div class="row"><button id="mhClose">Close</button></div>
+</div></div>
+
+
+<div class="modal" id="mgame"><div class="box game-box">
+  <div id="gameBody"></div>
+</div></div>
+
+
+
+
+
+<div class="ws" id="ws">
+  <div class="wshead">
+    <button class="sm" id="wsBack">←</button>
+    <div class="t" id="wsTitle">Writing Hub</div>
+    <div class="wsclock" id="wsClock"></div>
+    <button class="sm" id="wsClose">✕</button>
+  </div>
+  <div class="wsbody" id="wsBody"></div>
+</div>
+
+
+
+
+<div id="rbook">
+  <div class="rbtop">
+    <b>FRCP</b>
+    <select id="rbJump"></select>
+    <input id="rbQ" placeholder="Search the rules (e.g. 21 days, safe harbor, 26(e))">
+    <button id="rbPrev">▲</button><button id="rbNext">▼</button><span class="rbcount" id="rbCount"></span>
+    <label style="display:flex;gap:4px;align-items:center;font-size:13px;color:#ddd;width:auto"><input type="checkbox" id="rbAll" style="width:auto;min-width:0;flex:none"> Whole book</label>
+    <button id="rbClose" class="pri">Back to question</button>
+  </div>
+  <div id="rbbody"></div>
+</div>
+
+
+
+
+<script src="supabase.js?v=my0rl8co"></script><script src="config.js?v=my0rl8co"></script><script src="boot.js?v=my0rl8co"></script>
+</body>
+</html>
