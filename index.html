@@ -3,7 +3,7 @@
 <title>Study Desk for law school</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Besley:wght@500;600;700&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=my0rl8co">
+<link rel="stylesheet" href="app.css?v=my0s5dgl">
 <style>
 body{min-height:100dvh;display:grid;grid-template-columns:1.1fr 1fr}
 .say{background:var(--band);color:#fff;padding:clamp(28px,6vw,80px) clamp(20px,5vw,72px) 0;display:flex;flex-direction:column;justify-content:space-between;gap:34px;overflow:hidden}
@@ -18,9 +18,10 @@ body{min-height:100dvh;display:grid;grid-template-columns:1.1fr 1fr}
 <div class="door"><form id="f" novalidate><h2 id="h"></h2><p class="sub" id="s" style="margin:0"></p>
 <div id="em"><label for="e">Email</label><input id="e" type="email" autocomplete="email" inputmode="email"></div>
 <div id="pw"><label for="p" id="pl">Password</label><input id="p" type="password"></div>
+<div id="cd" hidden><label for="c">Sign-up code</label><input id="c" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
 <p class="err" id="x" role="alert" hidden></p><p class="ok" id="o" role="status" hidden></p>
 <button class="pri" id="go"></button><div class="row" style="justify-content:space-between"><button type="button" class="link" id="a"></button><button type="button" class="link" id="b">Forgot password</button></div></form></div>
-<script src="supabase.js?v=my0rl8co"></script><script src="config.js?v=my0rl8co"></script>
+<script src="supabase.js?v=my0s5dgl"></script><script src="config.js?v=my0s5dgl"></script>
 <script>
 const $=i=>document.getElementById(i);
 if(!DESK.url){$('f').innerHTML='<h2>Opening soon</h2><p class="sub">Sign-ups are being set up. Check back shortly.</p>'}
@@ -28,15 +29,15 @@ const sb=supabase.createClient(DESK.url||'https://example.invalid',DESK.key||'no
 document.querySelector('.books').innerHTML=[['Contracts','#2f6fd0',190],['Torts','#c4551d',166],['Property','#7a4fc4',206],['Evidence','#23804a',178],['Crim','#c23a7e',196],['Con Law','#0b7f78',170]].map(([n,c,h])=>`<div class="book" style="--c:${c};height:${h}px"><i class="a"></i><b>${n}</b></div>`).join('');
 if(DESK.url){
 let m='in',reset=/type=recovery/.test(location.hash);
-const T={in:['Welcome back','','Sign in','Make an account'],up:['Make your account','Free. It starts empty, and other students cannot see what you add.','Make account','I have an account'],forgot:['Reset your password','We will email you a link.','Send the link','Back to sign in'],new:['Choose a new password','','Save password','Back to sign in']};
-function show(k){m=k;const t=T[k];$('h').textContent=t[0];$('s').textContent=t[1];$('go').textContent=t[2];$('a').textContent=t[3];$('b').hidden=k!=='in';$('em').hidden=k==='new';$('pw').hidden=k==='forgot';$('p').autocomplete=k==='in'?'current-password':'new-password';$('pl').textContent=k==='in'?'Password':'Password, 8 characters or more';$('x').hidden=$('o').hidden=true}
+const T={in:['Welcome back','','Sign in','Make an account'],up:['Make your account','This site is private right now, so you need a sign-up code.','Make account','I have an account'],forgot:['Reset your password','We will email you a link.','Send the link','Back to sign in'],new:['Choose a new password','','Save password','Back to sign in']};
+function show(k){m=k;const t=T[k];$('h').textContent=t[0];$('s').textContent=t[1];$('go').textContent=t[2];$('a').textContent=t[3];$('b').hidden=k!=='in';$('cd').hidden=k!=='up';$('em').hidden=k==='new';$('pw').hidden=k==='forgot';$('p').autocomplete=k==='in'?'current-password':'new-password';$('pl').textContent=k==='in'?'Password':'Password, 8 characters or more';$('x').hidden=$('o').hidden=true}
 const bad=t=>{$('x').textContent=t;$('x').hidden=false;$('o').hidden=true},ok=t=>{$('o').textContent=t;$('o').hidden=false;$('x').hidden=true};
-const words=e=>{const c=e.code||'';if(c==='invalid_credentials')return'That email and password do not match.';if(c==='user_already_exists'||c==='email_exists')return'That email already has an account. Sign in instead.';if(c==='weak_password')return'Pick a longer or less common password.';if(c==='email_not_confirmed')return'Open the link we emailed you first, then sign in.';if(/rate_limit/.test(c))return'Too many tries. Wait a few minutes and try again.';if(/email_address/.test(c))return'That email address was not accepted. Check it for typos.';if(!e.status)return'No connection. Check your internet and try again.';return'That did not work. Try again in a minute.'};
+const words=e=>{const c=e.code||'';if(m==='up'&&(c==='unexpected_failure'||/saving new user/i.test(e.message||'')))return'That sign-up code did not work. Check it and try again.';if(c==='invalid_credentials')return'That email and password do not match.';if(c==='user_already_exists'||c==='email_exists')return'That email already has an account. Sign in instead.';if(c==='weak_password')return'Pick a longer or less common password.';if(c==='email_not_confirmed')return'Open the link we emailed you first, then sign in.';if(/rate_limit/.test(c))return'Too many tries. Wait a few minutes and try again.';if(/email_address/.test(c))return'That email address was not accepted. Check it for typos.';if(!e.status)return'No connection. Check your internet and try again.';return'That did not work. Try again in a minute.'};
 $('a').onclick=()=>show(m==='in'?'up':'in');$('b').onclick=()=>show('forgot');
 $('f').onsubmit=async ev=>{ev.preventDefault();const email=$('e').value.trim(),password=$('p').value;
-  if(m!=='new'&&!/^\S+@\S+\.\S+$/.test(email))return bad('Enter your email address.');if(m!=='forgot'&&!password)return bad('Enter a password.');if((m==='up'||m==='new')&&password.length<8)return bad('Use 8 characters or more.');
+  if(m!=='new'&&!/^\S+@\S+\.\S+$/.test(email))return bad('Enter your email address.');if(m!=='forgot'&&!password)return bad('Enter a password.');if((m==='up'||m==='new')&&password.length<8)return bad('Use 8 characters or more.');if(m==='up'&&!$('c').value.trim())return bad('Enter your sign-up code.');
   $('go').disabled=true;let r;
-  try{if(m==='in')r=await sb.auth.signInWithPassword({email,password});else if(m==='up')r=await sb.auth.signUp({email,password,options:{emailRedirectTo:here}});else if(m==='forgot')r=await sb.auth.resetPasswordForEmail(email,{redirectTo:here});else r=await sb.auth.updateUser({password})}catch(e){r={error:e}}
+  try{if(m==='in')r=await sb.auth.signInWithPassword({email,password});else if(m==='up'){r=await sb.auth.signUp({email,password,options:{emailRedirectTo:here,data:{code:$('c').value.trim().toUpperCase()}}});if(!r.error&&!r.data.session){const t=await sb.auth.signInWithPassword({email,password});if(!t.error)r=t}}else if(m==='forgot')r=await sb.auth.resetPasswordForEmail(email,{redirectTo:here});else r=await sb.auth.updateUser({password})}catch(e){r={error:e}}
   $('go').disabled=false;if(r.error)return bad(words(r.error));
   if(m==='forgot')return ok('If that email has an account, a link is on its way.');if(m==='up'&&!r.data.session)return ok('Check your email for a link to finish, then sign in.');location.href='app.html'};
 show(reset?'new':'in');sb.auth.onAuthStateChange(e=>{if(e==='PASSWORD_RECOVERY'){reset=true;show('new')}});
