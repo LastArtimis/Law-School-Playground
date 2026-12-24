@@ -914,12 +914,17 @@ try{var d0=JSON.parse(localStorage.getItem(LSK)||'null');if(d0)for(var k in d0)s
 var col=null,stT=null;
 function lsave(){try{localStorage.setItem(LSK,JSON.stringify(st))}catch(e){}}
 function save(){st.ts=Date.now();lsave();if(col){clearTimeout(stT);stT=setTimeout(function(){try{col.doc('_state').set({id:'_state',edits:st.edits,items:st.items,profiles:st.profiles||[],rb:st.rb||{},rbMode:st.rbMode||'',ts:st.ts})}catch(e){}},600)}}
+var drT={},drSeen={};
+function saveDraft(id,now){var d=st.drafts[id];if(!d)return;clearTimeout(drT[id]);var f=function(){var x=st.drafts[id];if(x&&col){drSeen[id]=1;try{col.doc('d_'+id).set({id:'d_'+id,kind:'draft',d:x,ts:x.ts||Date.now()})}catch(e){}}};if(now)f();else drT[id]=setTimeout(f,1200)}
+function dropDraft(id){clearTimeout(drT[id]);delete st.drafts[id];delete drSeen[id];if(col){try{col.doc('d_'+id).delete()}catch(e){}}}
 function saveAttempt(a){lsave();if(col){try{col.doc(a.id).set(a)}catch(e){}}}
 function delAttempt(id){st.attempts=st.attempts.filter(function(a){return a.id!==id});lsave();if(col){try{col.doc(id).delete()}catch(e){}}}
 col=Sync.sub('ws');
 col.onSnapshot(function(docs,first){
-      var rs=null,atts=[];
-      docs.forEach(function(d){if(!d)return;if(d.id==='_state')rs=d;else if(d.kind==='attempt')atts.push(d)});
+      var rs=null,atts=[],drs=[];
+      docs.forEach(function(d){if(!d)return;if(d.id==='_state')rs=d;else if(d.kind==='attempt')atts.push(d);else if(d.kind==='draft')drs.push(d)});
+      var hv={};drs.forEach(function(x){var id=x.id.slice(2),l=st.drafts[id];hv[id]=1;drSeen[id]=1;if(l&&(l.ts||0)>=(x.ts||0)){if((l.ts||0)>(x.ts||0))saveDraft(id);return}st.drafts[id]=x.d;st.drafts[id].ts=x.ts;if(isOpen()&&view&&view.name==='write'&&view.id===id){var ta=$('wAns'),to=$('wOut');if(ta)ta.value=x.d.answer||'';if(to)to.value=x.d.outline||'';updWc()}});
+      Object.keys(st.drafts).forEach(function(id){if(hv[id])return;if(drSeen[id]&&!first){delete st.drafts[id];delete drSeen[id]}else if(first&&(st.drafts[id].answer||st.drafts[id].outline)){st.drafts[id].ts=st.drafts[id].ts||1;saveDraft(id,true)}});
       if(rs){var a=rs.rb||{},b=st.rb||{},best={};[a,b].forEach(function(m){for(var p in m){best[p]=best[p]||{};for(var r in m[p])best[p][r]=Math.max(best[p][r]||0,m[p][r])}});
         if((rs.ts||0)>=(st.ts||0)){st.edits=rs.edits||{};st.items=rs.items||[];st.profiles=rs.profiles||[];if(rs.rbMode)st.rbMode=rs.rbMode;st.ts=rs.ts||0;st.rb=best}else{st.rb=best;if(first)save()}}
       else if(first&&(st.ts||0)>0)save();
@@ -931,6 +936,8 @@ col.onSnapshot(function(docs,first){
 });
 window.openHub=function(cls){var p=profs().filter(function(x){return x.cls===cls&&x.ready})[0];$('ws').classList.add('on');if(p&&!(view&&view.name==='write')){stack=[{name:'home'}];view={name:'prof',id:p.id,tab:'practice'};render()}else open()};
 window.hubRules=function(){var o=[];(st.profiles||[]).forEach(function(p){(p.rulebook||[]).forEach(function(s){s.rules.forEach(function(r){o.push({id:'h-'+p.id+'-'+r.id,cls:p.cls,sec:s.section,t:r.title,q:'State the rule word for word.',b:rbText(p,r),src:p.prof+' rule book',r:1})})})});return o};
+window.hubEssays=function(){var o=[];function add(a,dr){var it=item(a.itemId);if(!it||dr&&!a.answer&&!a.outline)return;var p=prof(it.prof)||{};o.push({cls:p.cls||'',prof:p.prof||'',title:F(it,'title'),prompt:F(it,'prompt'),answer:a.answer,outline:a.outline,at:a.submittedAt||a.ts,draft:dr,pct:a.grade&&a.grade.pct!=null?Math.round(a.grade.pct):null})}Object.keys(st.drafts).forEach(function(k){add(st.drafts[k],true)});st.attempts.forEach(function(a){add(a,false)});return o};
+window.hubRuleBooks=function(){return profs().filter(function(p){return(p.rulebook||[]).length}).map(function(p){return{cls:p.cls,prof:p.prof,secs:p.rulebook.map(function(s){return{t:s.section,rules:s.rules.map(function(r){return{t:r.title,b:rbText(p,r)}})}})}})};
 window.hasHub=function(cls){return profs().some(function(x){return x.cls===cls&&x.ready})};
 window.hubAttempts=function(){return st.attempts.map(function(a){var it=item(a.itemId);return {title:it?F(it,'title'):'Practice essay',grade:a.grade,submittedAt:a.submittedAt}})};
 window.hubDump=function(){return {edits:st.edits,items:st.items,profiles:st.profiles||[],attempts:st.attempts,rb:st.rb,rbMode:st.rbMode,ts:st.ts}};
@@ -1270,7 +1277,7 @@ startTick();
 function leaveWrite(){if(view&&view.name==='write'){persistDraft();if(view.examId)examAccrue(true)}}
 function persistDraft(){
   if(!view||view.name!=='write')return;var d=st.drafts[view.id];if(!d)return;
-  var a=$('wAns'),o=$('wOut');if(a)d.answer=a.value;if(o)d.outline=o.value;lsave();
+  var a=$('wAns'),o=$('wOut');var nA=a?a.value:d.answer,nO=o?o.value:d.outline,ch=nA!==d.answer||nO!==d.outline;d.answer=nA;d.outline=nO;if(ch){d.ts=Date.now();saveDraft(view.id)}lsave();
 }
 
 // ---------- EXAM ----------
@@ -1318,7 +1325,7 @@ function vExamRes(){
 function makeAttempt(id,examId){
   var it=item(id),d=st.drafts[id]||{answer:'',outline:'',start:Date.now(),paused:0};
   var a={id:uid('w'),kind:'attempt',profId:it.prof,itemId:id,answer:d.answer||'',outline:d.outline||'',secondsUsed:Math.round(examId?(d.examSpent||0):usedSec(d)),submittedAt:Date.now(),ts:Date.now(),examId:examId||null,grade:null};
-  delete st.drafts[id];st.attempts.unshift(a);saveAttempt(a);if(window.logStudy)logStudy({write:1,min:Math.round(Math.min(a.secondsUsed,14400)/60)});return a;
+  dropDraft(id);st.attempts.unshift(a);saveAttempt(a);if(window.logStudy)logStudy({write:1,min:Math.round(Math.min(a.secondsUsed,14400)/60)});return a;
 }
 async function submit(){
   persistDraft();var d=st.drafts[view.id];
@@ -1535,9 +1542,9 @@ $('wsBody').addEventListener('click',function(e){
   if(w==='pause'){var d=st.drafts[view.id];if(d.pausedAt){d.paused+=Date.now()-d.pausedAt;d.pausedAt=null}else d.pausedAt=Date.now();lsave();b.textContent=d.pausedAt?'Resume':'Pause';tickWrite();return}
   if(w==='submit'){submit();return}
   if(w==='savedraft'){persistDraft();back();return}
-  if(w==='discard'){if(confirmBtn(b,'Tap again to discard')){delete st.drafts[view.id];lsave();back()}return}
+  if(w==='discard'){if(confirmBtn(b,'Tap again to discard')){dropDraft(view.id);lsave();back()}return}
   if(w==='openres'){go({name:'result',id:id});return}
-  if(w==='retry'){delete st.drafts[id];lsave();go({name:'write',id:id});return}
+  if(w==='retry'){dropDraft(id);lsave();go({name:'write',id:id});return}
   if(w==='regrade'){var at=st.attempts.filter(function(x){return x.id===id})[0];if(at)runGrade(at);return}
   if(w==='delatt'){if(confirmBtn(b,'Tap again to delete')){delAttempt(id);back()}return}
   if(w==='selfscore'){
@@ -1646,7 +1653,7 @@ Object.keys(D).forEach(k=>{col[k]=Sync.sub(k);col[k].onSnapshot(docs=>{
     if(l&&JSON.stringify(next[r.id])!==JSON.stringify(r)&&(l.ts||0)>(r.ts||0))col[k].doc(r.id).set(next[r.id])});
   for(const id in D[k])if(!next[id]&&!SY[k][id]){next[id]=D[k][id];col[k].doc(id).set(D[k][id])}
   D[k]=next;ls();if(k==='blt')sendTyping();later()})});
-let laterT=0;function later(){clearTimeout(laterT);laterT=setTimeout(()=>{if(!$('dlg').open&&!ST)draw()},120)}
+let laterT=0;function later(){clearTimeout(laterT);laterT=setTimeout(()=>{if($('dlg').open||ST)return;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&$('v-'+view).contains(a)){laterT=setTimeout(later,1500);return}draw()},120)}
 
 /* ---------- preferences and classes ---------- */
 const P0={newDay:10,maxDay:240,planMin:90,goal:45,days:[1,2,3,4,5,6],classes:[],sems:[]};
@@ -1689,18 +1696,23 @@ let view='today';
 function nav(){
   const due=dueCount(),n=due?`<span class="n">${due>99?'99+':due}</span>`:'';
   $('side').innerHTML=(window.WEB?'<div class="brand">Study Desk<small>For law school</small></div>':'<div class="brand">2L_Fall26<small>Law school study desk</small></div>')+NAV.map(([k,l])=>`<button data-v="${k}" aria-current="${view===k}">${ic(k)}${l}${k==='cards'?n:''}</button>`).join('')+'<div class="syncstat">'+esc(Sync.text())+'</div>';
-  const more=['games','progress','settings'].includes(view);
+  const more=['games','progress','settings'].includes(view)||!!PAGE(view);
   $('tabs').innerHTML=[['today','Today'],['calendar','Calendar'],['cards','Cards'],['practice','Practice'],['settings','More']].map(([k,l])=>`<button data-v="${k}" aria-current="${view===k||(k==='settings'&&more)}">${ic(k==='settings'?'more':k)}${l}${k==='cards'?n:''}</button>`).join('');
 }
 function go(v){
   if(v==='write'){openHub();return}if(v==='rules'){openRB();return}
   if(!$('v-'+v))v='today';
-  view=v;document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);draw();scrollTo(0,0);
+  view=v;document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);if(PAGE(v))PAGE(v).open();draw();scrollTo(0,0);
   try{history.replaceState(null,'','#'+(v==='settings'?'more':v))}catch(e){}
 }
 window.goView=go;
 ['side','tabs'].forEach(i=>$(i).onclick=e=>{const b=e.target.closest('[data-v]');if(b)go(b.dataset.v)});
 const DRAW={};
+(window.WEB&&WEB.pages?WEB.pages.views:[]).forEach(p=>{
+  NAV.push([p.k,p.l]);IC[p.k]=p.ic;DRAW[p.k]=p.draw;const s=document.createElement('section');s.className='view';s.id='v-'+p.k;s.hidden=true;$('content').append(s);
+  s.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)WEB.pages.click(b.dataset.m,b)});s.addEventListener('input',WEB.pages.input);s.addEventListener('change',WEB.pages.input);
+});
+const PAGE=k=>((window.WEB&&WEB.pages||{}).views||[]).find(p=>p.k===k);
 function draw(){nav();if(view==='practice'){LB.render();return}const f=DRAW[view];if(f)$('v-'+view).innerHTML=f();if(view==='progress')tipBind()}
 Sync.watch(()=>{document.querySelectorAll('.syncstat').forEach(e=>e.textContent=Sync.text())});
 
@@ -2106,7 +2118,7 @@ $('v-games').addEventListener('click',e=>{const b=e.target.closest('[data-g]');i
 const frame=(t,b,f)=>{$('over').innerHTML=`<div class="full"><div class="fh"><button class="ib" data-x aria-label="Close">×</button><b style="flex:1">${t}</b><span id="gS"></span></div>${b}${f||''}</div>`;$('over').querySelector('[data-x]').onclick=closeGame};
 let gT=0;function closeGame(){clearInterval(gT);$('over').innerHTML='';draw()}
 /* typing: the full Black Letter Typing page, in its own frame. Its history is saved with everything else. */
-function typing(){frame('Black Letter Typing','<iframe id="tyf" src="typing.html?v=my0s5dgl" title="Black Letter Typing"></iframe>')}
+function typing(){frame('Black Letter Typing','<iframe id="tyf" src="typing.html?v=my0t6h38" title="Black Letter Typing"></iframe>')}
 function sendTyping(){const f=$('tyf');if(!f||!f.contentWindow)return;const names={};
   f.contentWindow.postMessage({blt:'load',state:(D.blt.state||{}).s||null,rules:allCards().filter(c=>(c.r||c.mine)&&c.b.length<900).map(c=>({id:'x-'+c.id,subj:names[c.cls]||c.cls,title:c.t.slice(0,90),text:c.b.replace(/\*\*/g,'')}))},'*')}
 addEventListener('message',e=>{const f=$('tyf');if(!f||e.source!==f.contentWindow||!e.data)return;if(e.data.blt==='ready')sendTyping();else if(e.data.blt==='save'){const s=e.data.state,o=((D.blt.state||{}).s||{}).days||{},t=today();const add=((s.days||{})[t]||0)-(o[t]||0);if(add>0)bump({min:add/60,type:1});if(s.history&&s.history.length>600)s.history=s.history.slice(-600);put('blt','state',{s},true)}});
@@ -2166,20 +2178,22 @@ function gradeForm(x){
 /* ====================================================================== SETTINGS */
 DRAW.settings=function(){
   const p=prefs(),num=(k,l,o)=>`<label class="fl" for="s_${k}">${l}</label><select id="s_${k}" data-pf="${k}">${o.map(([v,t])=>`<option value="${v}" ${v===p[k]?'selected':''}>${t}</option>`).join('')}</select>`,th=document.documentElement.dataset.theme0;
-  return `<div class="vh"><div><h2>More</h2></div></div><div class="moregrid">${[['write','Writing hub'],['games','Games'],['progress','Progress'],['rules','Civ Pro rules']].filter(x=>x[0]!=='rules'||RULES).map(([k,l])=>`<button data-m="${k}">${ic(k)}${l}</button>`).join('')}</div>
+  return `<div class="vh"><div><h2>More</h2></div></div><div class="moregrid">${[['write','Writing hub'],['games','Games'],['progress','Progress'],['rules','Civ Pro rules']].filter(x=>x[0]!=='rules'||RULES).concat(window.WEB?WEB.pages.views.map(p=>[p.k,p.l]):[]).map(([k,l])=>`<button data-m="${k}">${ic(k)}${l}</button>`).join('')}</div>
   <div class="g2"><div><div class="panel"><h3>Your classes</h3><p class="sub">Switched-on classes are on your shelf and in the daily cards.</p>${classes().map(c=>`<div class="cl"><input type="color" value="${c.color}" data-co="${esc(c.n)}" aria-label="Color for ${esc(c.n)}"><div><b>${esc(c.n)}</b><small>${esc([c.prof,c.sem].filter(Boolean).join(' · '))}</small></div><div class="row" style="margin:0;align-items:center"><button class="sm" data-ce="${esc(c.n)}">Edit</button><input type="checkbox" data-cn="${esc(c.n)}" ${c.on?'checked':''} aria-label="${esc(c.n)} on"></div></div>`).join('')}<div class="row"><button data-m="cls">Add a class</button></div></div></div>
   <div><div class="panel"><h3>Study habits</h3>${num('newDay','New flash cards a day',[5,10,15,20,30,40].map(n=>[n,n]))}${num('goal','Daily study goal',[15,30,45,60,90,120,180].map(n=>[n,dur(n)]))}${num('maxDay','Most study to plan in one day',[120,180,240,300,360,480].map(n=>[n,dur(n)]))}</div>
-  <div class="panel"><h3>Saving and backup</h3><p class="syncstat">${esc(Sync.text())}</p><div class="row"><button data-m="bk">Save a backup file</button><button data-m="rs">Restore a backup</button></div><input type="file" id="bkf" accept=".json,application/json" hidden></div>${window.WEB?WEB.panel():''}</div></div>`;
+  <div class="panel"><h3>Saving and backup</h3><p class="syncstat">${esc(Sync.text())}</p><div class="row"><button data-m="bk">Save a backup file</button><button data-m="rs">Restore a backup</button></div><input type="file" id="bkf" accept=".json,application/json" hidden></div></div></div>`;
 };
 $('v-settings').addEventListener('change',e=>{const d=e.target.dataset;if(d.pf){setPrefs({[d.pf]:+e.target.value});toast('Saved')}else if(d.co){saveClass(d.co,{color:e.target.value})}else if(d.cn){saveClass(d.cn,{on:e.target.checked});nav()}else if(e.target.id==='bkf'&&e.target.files[0])restore(e.target.files[0])});
-$('v-settings').addEventListener('click',e=>{const b=e.target.closest('[data-m],[data-ce]');if(!b)return;if(b.dataset.ce){classForm(classes().find(c=>c.n===b.dataset.ce));return}const m=b.dataset.m;if(window.WEB&&WEB.click(m,b))return;if(m==='cls')classForm();else if(m==='bk')saveFile('study-backup-'+today()+'.json',JSON.stringify({app:'2L_Fall26',at:Date.now(),D,LB:LB.dump(),WS:window.hubDump()}),'application/json').then(x=>x&&toast('Backup saved'));else if(m==='rs')$('bkf').click();else go(m)});
+$('v-settings').addEventListener('click',e=>{const b=e.target.closest('[data-m],[data-ce]');if(!b)return;if(b.dataset.ce){classForm(classes().find(c=>c.n===b.dataset.ce));return}const m=b.dataset.m;if(m==='cls')classForm();else if(m==='bk')backupFile();else if(m==='rs')$('bkf').click();else go(m)});
 function classForm(c){
   dialog(`<h3>${c?'Edit class':'Add a class'}</h3><label for="kN">Name</label><input id="kN" value="${esc(c?c.n:'')}" ${c?'disabled':''}><label for="kP">Professor</label><input id="kP" value="${esc(c&&c.prof||'')}"><label for="kS">Semester</label><input id="kS" value="${esc(c&&c.sem||'')}" placeholder="Spring 2027"><p class="err" id="cE" hidden></p><div class="row"><button type="button" class="pri" data-ok>Save</button><button type="button" data-no>Cancel</button></div>`);
   $('dlg').querySelector('[data-no]').onclick=shut;$('dlg').querySelector('[data-ok]').onclick=()=>{const n=val('kN');if(!n){$('cE').hidden=false;$('cE').textContent='Give the class a name.';return}saveClass(n,{prof:val('kP'),sem:val('kS'),gone:false});shut();draw();LB.render()};
 }
+const backupFile=()=>saveFile('study-backup-'+today()+'.json',JSON.stringify({app:'2L_Fall26',at:Date.now(),D,LB:LB.dump(),WS:window.hubDump()}),'application/json').then(x=>x&&toast('Backup saved'));
 async function restore(f){try{const o=JSON.parse(await f.text());if(o.pack&&window.WEB){await WEB.savePack(o.pack);return}if(o.app!=='2L_Fall26'||!o.D)throw 0;for(const k in D)for(const id in o.D[k]||{}){const l=D[k][id],r=o.D[k][id];const m=l?mergeIn(k,l,r):r;put(k,id,m)}LB.load(o.LB);window.hubLoad(o.WS);toast('Backup restored. Newer work was kept.');draw()}catch(e){toast('That file is not a backup from this app.')}}
 
 /* ---------- start ---------- */
+window.APP={D,view:()=>view,draw,today,plus,clock,allCards,classes,saveFile,backupFile,addClass:n=>{saveClass(n,{on:true,gone:false});draw()}};if(window.WEB)WEB.pages.watch();
 window.addClassFor=(n,p,d)=>{saveClass(n,{prof:p.replace(/^Prof(s|essor)?\.?\s+/i,'')});if(d&&!Object.values(D.ev).some(e=>e.type==='exam'&&e.cls===n&&e.date===d))put('ev',nid(),{type:'exam',title:n+' final',cls:n,date:d,days:[]})};
 window.LBextra=()=>prefs().classes.filter(c=>!c.gone).map(c=>c.n);
 const hot=typeof claude!=='undefined'&&claude.hot;

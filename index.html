@@ -3,30 +3,71 @@
 <title>Study Desk for law school</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Besley:wght@500;600;700&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=my0s5dgl">
+<link rel="stylesheet" href="app.css?v=my0t6h38">
 <style>
-body{min-height:100dvh;display:grid;grid-template-columns:1.1fr 1fr}
-.say{background:var(--band);color:#fff;padding:clamp(28px,6vw,80px) clamp(20px,5vw,72px) 0;display:flex;flex-direction:column;justify-content:space-between;gap:34px;overflow:hidden}
-.say h1{font-size:clamp(34px,5vw,62px);line-height:1.02;margin:0;text-wrap:balance}.say p{font-size:18px;color:#e2d4f8;max-width:42ch;margin:16px 0 0}
-.say .books{margin:0}.say .plank{margin:0 calc(-1*clamp(20px,5vw,72px))}.say .book{cursor:default}.say .book b{margin-top:48px;max-height:calc(100% - 76px)}
-.door{display:grid;align-items:center;padding:28px clamp(18px,5vw,72px)}.door form{width:100%;max-width:400px}.door h2{font-size:30px;margin:0 0 4px}
+:root{--gold:#e6c87c}
+body{min-height:100dvh;display:grid;grid-template-columns:1.35fr 1fr}
+.say{background:radial-gradient(120% 80% at 50% 100%,#54298f 0,#2f1257 55%,#210b40 100%);color:#fff;padding:clamp(22px,3.4vw,44px) clamp(20px,4.6vw,68px) 0;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.seal{display:flex;align-items:center;gap:13px;font:600 21px/1.1 var(--disp)}.seal svg{width:46px;height:46px;fill:none;stroke:var(--gold);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.seal small{display:block;font:500 13.5px/1.3 var(--ui);color:#d9c6f7;margin-top:3px}
+.mid{flex:1;display:grid;align-items:center;padding:26px 0;min-height:250px}
+.mid button{all:unset;cursor:pointer;display:block;max-width:640px}.mid button:focus-visible{outline:3px solid var(--gold);outline-offset:8px;border-radius:4px}
+.mid q{quotes:none;display:block;font:500 clamp(23px,2.75vw,38px)/1.22 var(--disp);letter-spacing:-.012em;text-wrap:pretty}
+.mid cite{display:block;font:600 16px var(--ui);color:var(--gold);margin-top:18px}.mid span.nx{display:block;font-size:14px;color:#cdb9ec;margin-top:4px}
+.about h3{font-size:clamp(26px,2.9vw,38px);margin:0}.about p{font-size:18px;color:#e6daf9;margin:10px 0 18px;max-width:48ch}.about .row{margin:0;gap:10px}.about .row button{all:revert;font:600 16px var(--ui);cursor:pointer;border-radius:10px;padding:12px 18px;min-height:46px;border:1px solid var(--gold);background:var(--gold);color:#210b40}.about .row button+button{background:none;color:#fff;border-color:#ffffff66}
+.lib{display:flex;align-items:flex-end;gap:4px;padding-top:44px}
+.shelf0{margin:0 calc(-1*clamp(20px,4.6vw,68px));height:15px;background:linear-gradient(#f0d899 0 2px,#8a63bd 2px 6px,#5c3a8c 6px);position:relative;z-index:2;flex:none}
+.vol{all:unset;box-sizing:border-box;cursor:pointer;flex:var(--w) 1 0;height:var(--h);min-width:0;background:linear-gradient(90deg,#0005,#fff3 13%,#fff0 32%,#0000 68%,#0006),var(--c);border-radius:4px 4px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:14px 0;color:#fff;transition:transform .32s cubic-bezier(.2,1.5,.4,1),box-shadow .32s,filter .2s;margin-bottom:-6px;-webkit-tap-highlight-color:transparent}
+.vol i{width:100%;height:10px;border:solid var(--gold);border-width:2px 0;flex:none}
+.vol b{writing-mode:vertical-rl;transform:rotate(180deg);font:600 clamp(17px,1.6vw,22px)/1.14 var(--disp);white-space:nowrap;text-align:center}
+.vol:hover,.vol:focus-visible{transform:translateY(-22px) rotate(-1.2deg);filter:brightness(1.12);box-shadow:0 18px 34px #0008}
+.vol[aria-pressed=true]{transform:translateY(-40px);filter:brightness(1.15);box-shadow:0 0 0 2px var(--gold),0 22px 40px #0009}.vol:active{transform:translateY(-30px) scale(.98)}
+.vol:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.door{display:grid;grid-template-rows:1fr auto;align-items:center;padding:28px clamp(18px,4.6vw,68px) 18px;min-width:0}.door form{width:100%;max-width:400px;justify-self:center}.door h2{font-size:32px;margin:0 0 4px}
 .door label{display:block;font-weight:600;font-size:15px;margin:16px 0 5px}.door .pri{width:100%;min-height:50px;margin-top:20px}.ok{color:var(--ok);font-weight:600}
-@media(max-width:820px){body{display:block}.say{padding-top:30px;gap:22px}.say .book{height:88px!important}.say .book b{font-size:13px;margin-top:20px;max-height:64px}.say .book i{display:none}.door{padding-top:30px}}
+.foot{display:flex;justify-content:center;flex-wrap:wrap;gap:2px 18px;font-size:14px}.foot button{font-size:14.5px;color:var(--mute)}
+#info{border:0;border-radius:16px;padding:24px;max-width:480px;background:var(--card);color:var(--ink)}#info::backdrop{background:#160a28b3}#info h3{font-size:24px;margin:0 0 10px}#info li{margin:7px 0}#info ul{padding-left:20px}
+@media(max-width:900px){body{display:block}.say{padding-top:18px}.mid{padding:20px 0 4px;min-height:206px}.about p{font-size:16.5px;margin:6px 0 12px}
+.lib{flex-direction:column;align-items:center;gap:2px;padding-top:12px}.vol{flex:none;width:var(--m);height:36px;flex-direction:row;padding:0 13px;border-radius:3px;margin:0;background:linear-gradient(#fff3,#fff0 35%,#0005),var(--c)}
+.vol b{writing-mode:horizontal-tb;transform:none;font-size:16px}.vol b br{display:none}.vol i{width:9px;height:100%;border-width:0 2px}
+.vol:hover,.vol:focus-visible{transform:translateX(9px)}.vol,.vol:hover,.vol[aria-pressed=true]{box-shadow:none}.vol[aria-pressed=true]{transform:translateX(12px) scale(1.03);box-shadow:0 0 0 2px var(--gold)}.vol:active{transform:translateX(12px)}.door{padding-top:28px}.foot{margin-top:26px}}
+@media(max-height:760px) and (min-width:901px){.lib{--k:.82}.vol{height:calc(var(--h)*var(--k,1))}.vol b{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.vol{transition:none}}
 </style></head><body>
-<div class="say"><div><h1>Law school, on one desk</h1><p>Flash cards that come back when you are about to forget them, a calendar that builds your study plan, and timed practice for your own classes.</p></div>
-<div><div class="books" aria-hidden="true"></div><div class="plank"></div></div></div>
+<div class="say"><div class="seal"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22.500"/><circle cx="24" cy="24" r="19"/><path d="M24 12v23M18.500 35h11M14 16.500h20M24 12.500v0M14 16.500l-4 9.500h8zM34 16.500l-4 9.500h8zM10 26a4 3 0 0 0 8 0M30 26a4 3 0 0 0 8 0"/></svg><div>Study Desk<small>The student’s hub for law school</small></div></div>
+<div class="mid" id="mid" aria-live="polite"></div>
+<div class="lib" role="group" aria-label="First-year books"></div><div class="shelf0"></div></div>
 <div class="door"><form id="f" novalidate><h2 id="h"></h2><p class="sub" id="s" style="margin:0"></p>
 <div id="em"><label for="e">Email</label><input id="e" type="email" autocomplete="email" inputmode="email"></div>
 <div id="pw"><label for="p" id="pl">Password</label><input id="p" type="password"></div>
 <div id="cd" hidden><label for="c">Sign-up code</label><input id="c" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
 <p class="err" id="x" role="alert" hidden></p><p class="ok" id="o" role="status" hidden></p>
-<button class="pri" id="go"></button><div class="row" style="justify-content:space-between"><button type="button" class="link" id="a"></button><button type="button" class="link" id="b">Forgot password</button></div></form></div>
-<script src="supabase.js?v=my0s5dgl"></script><script src="config.js?v=my0s5dgl"></script>
+<button class="pri" id="go"></button><div class="row" style="justify-content:space-between"><button type="button" class="link" id="a"></button><button type="button" class="link" id="b">Forgot password</button></div></form>
+<div class="foot"><button type="button" class="link" data-i="in">What’s inside</button><button type="button" class="link" data-i="pr">Privacy</button></div></div>
+<dialog id="info"></dialog>
+<script src="supabase.js?v=my0t6h38"></script><script src="config.js?v=my0t6h38"></script>
 <script>
 const $=i=>document.getElementById(i);
 if(!DESK.url){$('f').innerHTML='<h2>Opening soon</h2><p class="sub">Sign-ups are being set up. Check back shortly.</p>'}
 const sb=supabase.createClient(DESK.url||'https://example.invalid',DESK.key||'none'),here=location.href.split(/[?#]/)[0];
-document.querySelector('.books').innerHTML=[['Contracts','#2f6fd0',190],['Torts','#c4551d',166],['Property','#7a4fc4',206],['Evidence','#23804a',178],['Crim','#c23a7e',196],['Con Law','#0b7f78',170]].map(([n,c,h])=>`<div class="book" style="--c:${c};height:${h}px"><i class="a"></i><b>${n}</b></div>`).join('');
+/* Only lines with a source we could check. */
+const Q=[
+['He who is not courageous enough to take risks will accomplish nothing in life.','Muhammad Ali'],
+['I hated every minute of it. But I said to myself, “Suffer now, and live the rest of your life as a champion.”','Muhammad Ali'],
+['We are what we repeatedly do. Excellence, then, is not an act but a habit.','Will Durant'],
+['If there is no struggle, there is no progress.','Frederick Douglass'],
+['Fight for the things that you care about, but do it in a way that will lead others to join you.','Justice Ruth Bader Ginsburg'],
+['Amateurs wait for inspiration, the rest of us get up every day and go to work.','Stephen King, quoting Philip Roth']];
+const B=[['Contracts','#1f4a94',300,10,76,'Which promises will a court make you keep?'],['Torts','#a3361a',268,9,68,'Someone got hurt. Who has to pay for it, and why?'],['Civil Procedure','#1a633f',330,11,86,'How does a lawsuit move from the first filing to the final judgment?'],['Property','#7440b5',284,9,72,'Who owns it, who can use it, and who can keep others out?'],['Constitutional Law','#8b1c30',346,12,93,'What may the government do, and what stops it?'],['Criminal Law','#0c6170',306,10,80,'What makes an act a crime, and what does the state have to prove?'],['Legal Research and Writing','#76470f',322,13,99,'Find the law, then explain it so a judge agrees with you.']];
+let qi=Math.floor(Date.now()/864e5)%Q.length,open=-1;const mid=$('mid'),lib=document.querySelector('.lib');
+const quote=()=>{mid.innerHTML=`<button type="button" aria-label="Show another quote"><q>“${Q[qi][0]}”</q><cite>${Q[qi][1]}</cite><span class="nx">Tap for another</span></button>`;mid.firstChild.onclick=()=>{qi=(qi+1)%Q.length;quote();mid.firstChild.focus({preventScroll:true})}};
+lib.innerHTML=B.map(([n,c,h,w,m],i)=>`<button type="button" class="vol" data-b="${i}" aria-pressed="false" aria-label="${n}" style="--c:${c};--h:${h}px;--w:${w};--m:${m}%"><i></i><b>${n.replace('Research and','Research <br>and')}</b><i></i></button>`).join('');
+const pull=i=>{open=i===open?-1:i;lib.querySelectorAll('.vol').forEach((v,k)=>v.setAttribute('aria-pressed',k===open));if(open<0)return quote();
+  const b=B[open];mid.innerHTML=`<div class="about"><h3>${b[0]}</h3><p>${b[5]}</p><div class="row"><button type="button" id="want">Start with this class</button><button type="button" id="putback">Put it back</button></div></div>`;
+  $('putback').onclick=()=>pull(open);$('want').onclick=()=>{try{localStorage.setItem('desk_want',b[0])}catch(e){}if(DESK.url){show('up');$('s').textContent=b[0]+' will be on your shelf when you get in. '+$('s').textContent}$('e').focus();$('f').scrollIntoView({behavior:'smooth',block:'center'})}};
+lib.onclick=e=>{const v=e.target.closest('.vol');if(v)pull(+v.dataset.b)};quote();
+const INFO={in:'<h3>What’s inside</h3><ul><li>Flash cards that come back when you are about to forget them</li><li>A calendar that turns your exam dates into a study plan</li><li>Timed practice for your own classes and professors</li><li>A writing hub for essays, with your professor’s rules</li><li>Law school games, and a page that shows your progress</li><li>Downloads to Word, PDF and Google Docs</li></ul>',pr:'<h3>Privacy</h3><p>You start with an empty desk. Other students cannot see anything you add.</p><p>The site owner can see your name, email, school and year, which pages you use and for how long, and how many items you have saved. The owner’s page does not show what you write.</p><p>You can download or delete your information at any time from your Account page.</p>'};
+document.querySelector('.foot').onclick=e=>{const k=e.target.dataset.i;if(k){$('info').innerHTML=INFO[k]+'<button class="pri" autofocus>Close</button>';$('info').querySelector('button').onclick=()=>$('info').close();$('info').showModal()}};$('info').onclick=e=>{if(e.target===$('info'))$('info').close()};
 if(DESK.url){
 let m='in',reset=/type=recovery/.test(location.hash);
 const T={in:['Welcome back','','Sign in','Make an account'],up:['Make your account','This site is private right now, so you need a sign-up code.','Make account','I have an account'],forgot:['Reset your password','We will email you a link.','Send the link','Back to sign in'],new:['Choose a new password','','Save password','Back to sign in']};

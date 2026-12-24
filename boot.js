@@ -23,10 +23,14 @@ async function loadPack(){
   for(const h of heads){const {data,error}=await sb.from('docs').select('data').eq('id',h.id).single();if(error)return old?old.pack:{};const d=data.data;if(Array.isArray(d.v))pack[d.k]=(pack[d.k]||[]).concat(d.v);else pack[d.k]=d.v}
   await idb('readwrite',s=>s.put({v,pack},me)).catch(()=>{});return pack;
 }
+// After going back to a backup or erasing work, every device drops its own copy once.
+const EP='desk_epoch',epoch=()=>localStorage.getItem(EP)||'',newer=v=>{if((v||'')===epoch())return false;wipe();localStorage.setItem(EP,v||'');return true};
+const [ep,own]=await Promise.all([sb.from('docs').select('data').eq('id','me-epoch').maybeSingle(),sb.rpc('is_owner').then(r=>r,()=>({}))]);
+if(!ep.error)newer(ep.data&&ep.data.data.v);
 window.PACK=await loadPack();
 
 /* the storage the app expects */
-let docs={},subs=[],mark='',wrote=0,busy=false;
+let backed=false,docs={},subs=[],mark='',wrote=0,busy=false;
 const snap=()=>({metadata:{fromCache:false},docs:Object.keys(docs).map(id=>({id,data:()=>JSON.parse(JSON.stringify(docs[id]))}))});
 const tell=()=>subs.forEach(f=>f(snap()));
 async function pull(){
@@ -36,7 +40,9 @@ async function pull(){
     const m=h.count+'|'+((h.data[0]||{}).updated_at||'');if(m===mark)return;
     const all={};for(let i=0;;i+=500){const r=await sb.from('docs').select('id,data').not('id','like','pack-%').order('id').range(i,i+499);if(r.error)throw r.error;r.data.forEach(d=>all[d.id]=d.data);if(r.data.length<500)break}
     if(w!==wrote)return; // something was saved while this was loading, so it may be out of date
-    docs=all;mark=m;tell();
+    if(((all['me-epoch']||{}).v||'')!==epoch()){locked=true;newer((all['me-epoch']||{}).v);location.reload();return}
+    for(const id in all)if(id.startsWith('me-'))delete all[id];
+    docs=all;mark=m;tell();if(!backed){backed=true;sb.rpc('make_backup').then(()=>{},()=>{})}
   }finally{busy=false}
 }
 const db={collection:()=>({
@@ -47,15 +53,16 @@ const db={collection:()=>({
     setInterval(()=>{if(document.visibilityState==='visible')pull().catch(()=>{})},45000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull().catch(()=>{})})}})};
 window.claude={use:async n=>n==='db'?db:n==='user'?{id:async()=>me}:n==='downloads'?{save:async o=>{const a=document.createElement('a');a.href=URL.createObjectURL(o.data);a.download=o.filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}}:null};
 
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const arm=(b,t)=>{if(b.dataset.arm)return true;const o=b.textContent;b.dataset.arm=1;b.textContent=t;setTimeout(()=>{delete b.dataset.arm;b.textContent=o},5000);return false};
 const pending=()=>{try{return Object.keys(JSON.parse(localStorage.getItem('lb_pending_v1')||'{}')).length}catch(e){return 0}};
 window.WEB={
-  panel:()=>`<div class="panel"><h3>Your account</h3><p class="sub">Signed in as ${esc(session.user.email||'')}. Other students cannot see what you put in here.</p><div class="row"><button data-m="out">Sign out</button><button data-m="bye">Delete my account</button></div></div>`,
+  pages:DeskPages(sb,session.user,own.data===true),
+  settled:async()=>{if(document.activeElement)document.activeElement.blur();for(let i=0;i<12;i++){await new Promise(r=>setTimeout(r,i?500:1600));if(!pending())return true}return false},
+  fresh:()=>{locked=true;wipe();location.reload()},
   click:(m,b)=>{
     if(m==='out'){(async()=>{if(document.activeElement)document.activeElement.blur();for(let i=0;i<12&&pending();i++){b.textContent='Saving…';await new Promise(r=>setTimeout(r,500))}
       if(pending()&&!b.dataset.arm){b.textContent='Sign out';arm(b,'Some work is not saved yet. Sign out anyway?');return}
-      locked=true;wipe();localStorage.removeItem('desk_owner');await sb.auth.signOut({scope:'local'});leave()})();return true}
+      locked=true;wipe();localStorage.removeItem('desk_owner');await WEB.pages.sendUse();await sb.auth.signOut({scope:'local'});leave()})();return true}
     if(m==='bye'){if(arm(b,'Tap again. This erases everything for good.'))(async()=>{const {error}=await sb.rpc('delete_my_account');if(error){toast('That did not work. Check your connection and try again.');return}locked=true;wipe();localStorage.removeItem('desk_owner');indexedDB.deleteDatabase('desk');await sb.auth.signOut({scope:'local'});leave()})();return true}
     return false},
   savePack:async p=>{
