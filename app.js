@@ -936,6 +936,8 @@ col.onSnapshot(function(docs,first){
 });
 window.openHub=function(cls){var p=profs().filter(function(x){return x.cls===cls&&x.ready})[0];$('ws').classList.add('on');if(p&&!(view&&view.name==='write')){stack=[{name:'home'}];view={name:'prof',id:p.id,tab:'practice'};render()}else open()};
 window.hubRules=function(){var o=[];(st.profiles||[]).forEach(function(p){(p.rulebook||[]).forEach(function(s){s.rules.forEach(function(r){o.push({id:'h-'+p.id+'-'+r.id,cls:p.cls,sec:s.section,t:r.title,q:'State the rule word for word.',b:rbText(p,r),src:p.prof+' rule book',r:1})})})});return o};
+window.hubItems=function(){return WS.items.concat(st.items).map(function(it){var p=prof(it.prof)||{};return{id:it.id,cls:p.cls,qtype:it.qtype,prompt:F(it,'prompt'),minutes:F(it,'minutes'),words:F(it,'words'),outline:F(it,'outline'),model:F(it,'model'),modelLabel:F(it,'modelLabel'),rubric:(F(it,'rubric')||[]).filter(function(r){return r&&r.item}),tried:st.attempts.some(function(a){return a.itemId===it.id})}})};
+window.hubExams=function(){return profs().map(function(p){return{id:p.id,cls:p.cls,prof:p.prof,exam:p.exam||{}}})};
 window.hubEssays=function(){var o=[];function add(a,dr){var it=item(a.itemId);if(!it||dr&&!a.answer&&!a.outline)return;var p=prof(it.prof)||{};o.push({cls:p.cls||'',prof:p.prof||'',title:F(it,'title'),prompt:F(it,'prompt'),answer:a.answer,outline:a.outline,at:a.submittedAt||a.ts,draft:dr,pct:a.grade&&a.grade.pct!=null?Math.round(a.grade.pct):null})}Object.keys(st.drafts).forEach(function(k){add(st.drafts[k],true)});st.attempts.forEach(function(a){add(a,false)});return o};
 window.hubRuleBooks=function(){return profs().filter(function(p){return(p.rulebook||[]).length}).map(function(p){return{cls:p.cls,prof:p.prof,secs:p.rulebook.map(function(s){return{t:s.section,rules:s.rules.map(function(r){return{t:r.title,b:rbText(p,r)}})}})}})};
 window.hasHub=function(cls){return profs().some(function(x){return x.cls===cls&&x.ready})};
@@ -1631,7 +1633,7 @@ const DECK=window.PACK?PACK.deck||[]:JSON.parse($('deckData').textContent);
 
 /* ---------- saved data: every kind of record keeps a copy on the device and one in the account ---------- */
 const LSK='lb_app_v2';
-let D={app:{},ev:{},pl:{},fc:{},srs:{},log:{},gr:{},blt:{}},SY={};
+let D={app:{},ev:{},pl:{},fc:{},srs:{},log:{},gr:{},blt:{},ex:{},sit:{}},SY={};
 try{const o=JSON.parse(localStorage.getItem(LSK)||'null');if(o){Object.assign(D,o.D||{});SY=o.SY||{}}}catch(e){}
 let lsT=0;
 function lsNow(){clearTimeout(lsT);try{localStorage.setItem(LSK,JSON.stringify({D,SY}))}catch(e){}}
@@ -1709,8 +1711,8 @@ window.goView=go;
 ['side','tabs'].forEach(i=>$(i).onclick=e=>{const b=e.target.closest('[data-v]');if(b)go(b.dataset.v)});
 const DRAW={};
 (window.WEB&&WEB.pages?WEB.pages.views:[]).forEach(p=>{
-  NAV.push([p.k,p.l]);IC[p.k]=p.ic;DRAW[p.k]=p.draw;const s=document.createElement('section');s.className='view';s.id='v-'+p.k;s.hidden=true;$('content').append(s);
-  s.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)WEB.pages.click(b.dataset.m,b)});s.addEventListener('input',WEB.pages.input);s.addEventListener('change',WEB.pages.input);
+  const af=NAV.findIndex(x=>x[0]===p.after);NAV.splice(af<0?NAV.length:af+1,0,[p.k,p.l]);IC[p.k]=p.ic;DRAW[p.k]=p.draw;const s=document.createElement('section');s.className='view';s.id='v-'+p.k;s.hidden=true;$('content').append(s);
+  s.addEventListener('click',p.click||(e=>{const b=e.target.closest('[data-m]');if(b)WEB.pages.click(b.dataset.m,b)}));s.addEventListener('input',p.input||WEB.pages.input);s.addEventListener('change',p.input||WEB.pages.input);
 });
 const PAGE=k=>((window.WEB&&WEB.pages||{}).views||[]).find(p=>p.k===k);
 function draw(){nav();if(view==='practice'){LB.render();return}const f=DRAW[view];if(f)$('v-'+view).innerHTML=f();if(view==='progress')tipBind()}
@@ -2118,7 +2120,7 @@ $('v-games').addEventListener('click',e=>{const b=e.target.closest('[data-g]');i
 const frame=(t,b,f)=>{$('over').innerHTML=`<div class="full"><div class="fh"><button class="ib" data-x aria-label="Close">×</button><b style="flex:1">${t}</b><span id="gS"></span></div>${b}${f||''}</div>`;$('over').querySelector('[data-x]').onclick=closeGame};
 let gT=0;function closeGame(){clearInterval(gT);$('over').innerHTML='';draw()}
 /* typing: the full Black Letter Typing page, in its own frame. Its history is saved with everything else. */
-function typing(){frame('Black Letter Typing','<iframe id="tyf" src="typing.html?v=my0t6h38" title="Black Letter Typing"></iframe>')}
+function typing(){frame('Black Letter Typing','<iframe id="tyf" src="typing.html?v=my0tjs37" title="Black Letter Typing"></iframe>')}
 function sendTyping(){const f=$('tyf');if(!f||!f.contentWindow)return;const names={};
   f.contentWindow.postMessage({blt:'load',state:(D.blt.state||{}).s||null,rules:allCards().filter(c=>(c.r||c.mine)&&c.b.length<900).map(c=>({id:'x-'+c.id,subj:names[c.cls]||c.cls,title:c.t.slice(0,90),text:c.b.replace(/\*\*/g,'')}))},'*')}
 addEventListener('message',e=>{const f=$('tyf');if(!f||e.source!==f.contentWindow||!e.data)return;if(e.data.blt==='ready')sendTyping();else if(e.data.blt==='save'){const s=e.data.state,o=((D.blt.state||{}).s||{}).days||{},t=today();const add=((s.days||{})[t]||0)-(o[t]||0);if(add>0)bump({min:add/60,type:1});if(s.history&&s.history.length>600)s.history=s.history.slice(-600);put('blt','state',{s},true)}});
@@ -2164,7 +2166,7 @@ DRAW.progress=function(){
   <div class="g2"><div><div class="panel"><h3>By topic, weakest first</h3>${tp.slice(0,14).map(bar).join('')||'<div class="emp">Answer some practice questions and your weak spots show up here.<br><button data-p="prac">Go to Practice</button></div>'}</div><div class="panel"><h3>Tests and grades</h3>${gpa!=null?`<p><b style="font:600 30px var(--disp)">${gpa.toFixed(2)}</b> <span class="sub">GPA from ${pl(cg.length,'course grade')}, ${cr} credits, on a standard 4.0 scale. Check it against your transcript.</span></p>`:''}${gr.length?`<div class="scr"><table class="tb"><tr><th>What</th><th>Date</th><th>Result</th><th></th></tr>${gr.map(x=>`<tr><td><b>${esc(x.name||x.kind)}</b><br><span class="sub">${esc([x.cls,x.name?x.kind:''].filter(Boolean).join(' · '))}${x.fix?'<br>Fix: '+esc(x.fix):''}</span></td><td>${nice(x.date,{month:'short',day:'numeric'})}</td><td><b>${esc(x.letter||'')}</b> ${x.got!=null&&x.max?x.got+'/'+x.max+' ('+Math.round(x.got/x.max*100)+'%)':''}</td><td><button class="sm" data-p="ed" data-id="${esc(x.id)}">Edit</button></td></tr>`).join('')}</table></div>`:'<div class="emp">Log midterms, finals and course grades, with one note on what to fix next time.</div>'}</div></div>
   <div><div class="panel"><h3>Last 12 weeks</h3><div class="heat">${heat}</div><p class="sub" id="tipline">Darker means more study that day.</p></div><div class="panel"><h3>Recent scores in the app</h3>${sc.map(x=>`<div class="li"><div class="tx"><b>${esc(x.n)}</b><small>${esc(nice(iso(new Date(x.t))))}</small></div><b>${x.p}%</b></div>`).join('')||'<div class="emp">Finished quizzes, games and graded essays land here.</div>'}</div></div></div>`;
 };
-function scores(){const o=[];LB.runs().filter(r=>r.endedAt).forEach(r=>{let p;if(r.type==='game')p=(r.summary||{}).pct;else{const s=LB.scoreOf(r),n=s.mcTotal+s.wTotal;if(n)p=Math.round((s.mcOk+s.wGot)/n*100)}if(p!=null)o.push({n:r.name,t:r.endedAt,p})});window.hubAttempts().forEach(a=>{if(a.grade)o.push({n:a.title,t:a.submittedAt,p:Math.round(a.grade.pct)})});return o.sort((a,b)=>b.t-a.t).slice(0,10)}
+function scores(){const o=[];LB.runs().filter(r=>r.endedAt).forEach(r=>{let p;if(r.type==='game')p=(r.summary||{}).pct;else{const s=LB.scoreOf(r),n=s.mcTotal+s.wTotal;if(n)p=Math.round((s.mcOk+s.wGot)/n*100)}if(p!=null)o.push({n:r.name,t:r.endedAt,p})});window.hubAttempts().forEach(a=>{if(a.grade)o.push({n:a.title,t:a.submittedAt,p:Math.round(a.grade.pct)})});if(window.EXAMS)o.push(...EXAMS.scores());return o.sort((a,b)=>b.t-a.t).slice(0,10)}
 function tipBind(){const l=$('tipline');$('v-progress').onmouseover=$('v-progress').onfocusin=e=>{const x=e.target.closest('[data-tip]');if(x&&l&&x.parentNode.className==='heat')l.textContent=x.dataset.tip}}
 $('v-progress').addEventListener('click',e=>{const x=e.target.closest('.heat [data-tip]');if(x){$('tipline').textContent=x.dataset.tip;return}const b=e.target.closest('[data-p],[data-dr]');if(!b)return;if(b.dataset.dr)return drill(b);const p=b.dataset.p;if(p==='add')gradeForm();else if(p==='ed')gradeForm(D.gr[b.dataset.id]);else if(p==='runs')$('history').click();else if(p==='prac')go('practice')});
 function gradeForm(x){
@@ -2193,7 +2195,7 @@ const backupFile=()=>saveFile('study-backup-'+today()+'.json',JSON.stringify({ap
 async function restore(f){try{const o=JSON.parse(await f.text());if(o.pack&&window.WEB){await WEB.savePack(o.pack);return}if(o.app!=='2L_Fall26'||!o.D)throw 0;for(const k in D)for(const id in o.D[k]||{}){const l=D[k][id],r=o.D[k][id];const m=l?mergeIn(k,l,r):r;put(k,id,m)}LB.load(o.LB);window.hubLoad(o.WS);toast('Backup restored. Newer work was kept.');draw()}catch(e){toast('That file is not a backup from this app.')}}
 
 /* ---------- start ---------- */
-window.APP={D,view:()=>view,draw,today,plus,clock,allCards,classes,saveFile,backupFile,addClass:n=>{saveClass(n,{on:true,gone:false});draw()}};if(window.WEB)WEB.pages.watch();
+window.APP={D,put,drop,view:()=>view,draw,today,plus,clock,allCards,classes,saveFile,backupFile,addClass:n=>{saveClass(n,{on:true,gone:false});draw()}};if(window.WEB)WEB.pages.watch();
 window.addClassFor=(n,p,d)=>{saveClass(n,{prof:p.replace(/^Prof(s|essor)?\.?\s+/i,'')});if(d&&!Object.values(D.ev).some(e=>e.type==='exam'&&e.cls===n&&e.date===d))put('ev',nid(),{type:'exam',title:n+' final',cls:n,date:d,days:[]})};
 window.LBextra=()=>prefs().classes.filter(c=>!c.gone).map(c=>c.n);
 const hot=typeof claude!=='undefined'&&claude.hot;

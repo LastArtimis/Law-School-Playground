@@ -3,7 +3,7 @@
 <title>Study Desk for law school</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Besley:wght@500;600;700&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=my0t6h38">
+<link rel="stylesheet" href="app.css?v=my0tjs37">
 <style>
 :root{--gold:#e6c87c}
 body{min-height:100dvh;display:grid;grid-template-columns:1.35fr 1fr}
@@ -45,7 +45,7 @@ body{min-height:100dvh;display:grid;grid-template-columns:1.35fr 1fr}
 <button class="pri" id="go"></button><div class="row" style="justify-content:space-between"><button type="button" class="link" id="a"></button><button type="button" class="link" id="b">Forgot password</button></div></form>
 <div class="foot"><button type="button" class="link" data-i="in">What’s inside</button><button type="button" class="link" data-i="pr">Privacy</button></div></div>
 <dialog id="info"></dialog>
-<script src="supabase.js?v=my0t6h38"></script><script src="config.js?v=my0t6h38"></script>
+<script src="supabase.js?v=my0tjs37"></script><script src="config.js?v=my0tjs37"></script>
 <script>
 const $=i=>document.getElementById(i);
 if(!DESK.url){$('f').innerHTML='<h2>Opening soon</h2><p class="sub">Sign-ups are being set up. Check back shortly.</p>'}
@@ -66,7 +66,7 @@ const pull=i=>{open=i===open?-1:i;lib.querySelectorAll('.vol').forEach((v,k)=>v.
   const b=B[open];mid.innerHTML=`<div class="about"><h3>${b[0]}</h3><p>${b[5]}</p><div class="row"><button type="button" id="want">Start with this class</button><button type="button" id="putback">Put it back</button></div></div>`;
   $('putback').onclick=()=>pull(open);$('want').onclick=()=>{try{localStorage.setItem('desk_want',b[0])}catch(e){}if(DESK.url){show('up');$('s').textContent=b[0]+' will be on your shelf when you get in. '+$('s').textContent}$('e').focus();$('f').scrollIntoView({behavior:'smooth',block:'center'})}};
 lib.onclick=e=>{const v=e.target.closest('.vol');if(v)pull(+v.dataset.b)};quote();
-const INFO={in:'<h3>What’s inside</h3><ul><li>Flash cards that come back when you are about to forget them</li><li>A calendar that turns your exam dates into a study plan</li><li>Timed practice for your own classes and professors</li><li>A writing hub for essays, with your professor’s rules</li><li>Law school games, and a page that shows your progress</li><li>Downloads to Word, PDF and Google Docs</li></ul>',pr:'<h3>Privacy</h3><p>You start with an empty desk. Other students cannot see anything you add.</p><p>The site owner can see your name, email, school and year, which pages you use and for how long, and how many items you have saved. The owner’s page does not show what you write.</p><p>You can download or delete your information at any time from your Account page.</p>'};
+const INFO={in:'<h3>What’s inside</h3><ul><li>Flash cards that come back when you are about to forget them</li><li>A calendar that turns your exam dates into a study plan</li><li>An exam center that runs like the real final, with your extra time built in</li><li>Timed practice for your own classes and professors</li><li>A writing hub for essays, with your professor’s rules</li><li>Law school games, and a page that shows your progress</li><li>Downloads to Word, PDF and Google Docs</li></ul>',pr:'<h3>Privacy</h3><p>You start with an empty desk. Other students cannot see anything you add.</p><p>The site owner can see your name, email, school and year, which pages you use and for how long, and how many items you have saved. The owner’s page does not show what you write.</p><p>You can download or delete your information at any time from your Account page.</p>'};
 document.querySelector('.foot').onclick=e=>{const k=e.target.dataset.i;if(k){$('info').innerHTML=INFO[k]+'<button class="pri" autofocus>Close</button>';$('info').querySelector('button').onclick=()=>$('info').close();$('info').showModal()}};$('info').onclick=e=>{if(e.target===$('info'))$('info').close()};
 if(DESK.url){
 let m='in',reset=/type=recovery/.test(location.hash);
