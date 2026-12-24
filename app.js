@@ -415,7 +415,7 @@ function renderMC(c){
   var parts=c.q.split(/\n\n(?=[A-D]\. )/),stem=parts[0];
   var opts=parts.slice(1).map(function(p){return {l:p.charAt(0),t:p.slice(3)}});
   var correct=c.a.match(/^Correct answer: ([A-D])/)[1],sub=curSub(c.id),pick=curPick(c.id),inRun=!!AR();
-  var h='<div class="q" data-id="'+esc(c.id)+'"><div class="meta"><span class="tag">'+esc(c.cls)+'</span>'+(c.topic?'<span>'+esc(c.topic)+'</span>':'')+(c.akind?'<span class="ak '+c.akind+'">'+esc(AKS[c.akind])+'</span>':'')+
+  var h='<div class="q" data-id="'+esc(c.id)+'"><div class="meta"><span class="tag">'+esc(window.clsName?clsName(c.cls):c.cls)+'</span>'+(c.topic?'<span>'+esc(c.topic)+'</span>':'')+(c.akind?'<span class="ak '+c.akind+'">'+esc(AKS[c.akind])+'</span>':'')+
     (c.status==='got'?'<span class="got">✓ got it</span>':c.status==='missed'?'<span class="missed">✗ missed</span>':'')+'</div><div class="qt">'+esc(stem)+'</div>';
   opts.forEach(function(o){
     var cl='opt';
@@ -511,7 +511,7 @@ function render(){
   $('list').innerHTML=list.slice(0,page).map(function(c,i){
     if(isMC(c))return renderMC(c);
     var open=revealed[c.id];
-    return '<div class="q" data-id="'+esc(c.id)+'"><div class="meta"><span class="tag">'+esc(c.cls)+'</span>'+(c.topic?'<span>'+esc(c.topic)+'</span>':'')+(c.akind?'<span class="ak '+c.akind+'">'+esc(AKS[c.akind])+'</span>':'')+
+    return '<div class="q" data-id="'+esc(c.id)+'"><div class="meta"><span class="tag">'+esc(window.clsName?clsName(c.cls):c.cls)+'</span>'+(c.topic?'<span>'+esc(c.topic)+'</span>':'')+(c.akind?'<span class="ak '+c.akind+'">'+esc(AKS[c.akind])+'</span>':'')+
       (c.status==='got'?'<span class="got">✓ got it</span>':c.status==='missed'?'<span class="missed">✗ missed</span>':'')+'</div>'+
       '<div class="qt">'+esc(c.q)+'</div>'+(c.cls==='Civ Pro I'&&(PACK.rb||[]).length?'<div class="row"><button class="sm rbbtn" data-a="rulebook">Open rule book</button></div>':'')+mineBlock(c,open)+
       (open?'<div class="ans at '+(c.akind||'')+'">'+(c.akind?'<div class="alabel">'+esc(AK[c.akind])+'</div>':'')+esc(c.a||'(no answer saved)')+'</div>'+renderSrcBox(c)+'<div class="row"><button class="sm" data-a="got">Got it</button><button class="sm" data-a="missed">Missed it</button><button class="sm" data-a="hide">Hide</button><button class="sm" data-a="edit">Edit</button>'+(AR()?'':'<button class="sm" data-a="del">Delete</button>')+'</div>'
@@ -2326,7 +2326,7 @@ $('v-games').addEventListener('click',e=>{const b=e.target.closest('[data-g]');i
 const frame=(t,b,f)=>{$('over').innerHTML=`<div class="full"><div class="fh"><button class="ib" data-x aria-label="Close">×</button><b style="flex:1">${t}</b><span id="gS"></span></div>${b}${f||''}</div>`;$('over').querySelector('[data-x]').onclick=closeGame};
 let gT=0;function closeGame(){clearInterval(gT);$('over').innerHTML='';draw()}
 /* typing: the full Black Letter Typing page, in its own frame. Its history is saved with everything else. */
-function typing(){frame('Black Letter Typing','<iframe id="tyf" src="typing.html?v=my0z3wst" title="Black Letter Typing"></iframe>')}
+function typing(){frame('Black Letter Typing','<iframe id="tyf" src="typing.html?v=my0z6knd" title="Black Letter Typing"></iframe>')}
 function sendTyping(){const f=$('tyf');if(!f||!f.contentWindow)return;const names={};
   f.contentWindow.postMessage({blt:'load',state:(D.blt.state||{}).s||null,rules:allCards().filter(c=>(c.r||c.mine)&&c.b.length<900).map(c=>({id:'x-'+c.id,subj:names[c.cls]||c.cls,title:c.t.slice(0,90),text:c.b.replace(/\*\*/g,'')}))},'*')}
 addEventListener('message',e=>{const f=$('tyf');if(!f||e.source!==f.contentWindow||!e.data)return;if(e.data.blt==='ready')sendTyping();else if(e.data.blt==='save'){const s=e.data.state,o=((D.blt.state||{}).s||{}).days||{},t=today();const add=((s.days||{})[t]||0)-(o[t]||0);if(add>0)bump({min:add/60,type:1});if(s.history&&s.history.length>600)s.history=s.history.slice(-600);put('blt','state',{s},true)}});
