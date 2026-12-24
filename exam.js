@@ -176,7 +176,7 @@ function hand(auto){
   if(S.ph==='done')return;S.left=auto?0:Math.max(0,Math.round(left()));S.auto=!!auto;S.ph='done';S.pause=0;S.an.forEach((a,i)=>{a.s=Math.round(a.s||0);if(S.qs[i].t!=='mc'&&!(a.t||'').trim()&&S.qs[i].q)a.sc=0});
   const mc=S.qs.filter((q,i)=>q.t==='mc'&&S.an[i].p).length,wr=S.qs.filter((q,i)=>q.t!=='mc'&&(S.an[i].t||'').trim()).length;logStudy({min:Math.round(S.an.reduce((n,a)=>n+a.s,0)/60),q:mc,write:wr});
   S.qs.forEach((q,i)=>{if(q.t==='mc'&&q.key&&/^c:/.test(q.ref)&&S.an[i].p)LB.mark(q.ref.slice(2),S.an[i].p===q.key?'got':'missed')});
-  look=S.id;const m=auto?'Time. Your exam was handed in.':'Exam handed in';leave();toast(m)}
+  look=S.id;const m=auto?'Time. Your exam was handed in':'Exam handed in';leave();window.cheer?cheer(m):toast(m)}
 const done=i=>{const a=S.an[i];return!!(a.p||(a.t||'').trim())};
 const label=p=>p.name+(p.n>1?', '+p.n+' questions':'');
 function paint(){

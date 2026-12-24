@@ -214,7 +214,7 @@ function startRun(ids,name,scope){
 function finishRun(silent){
   var r=AR();if(!r)return;
   r.endedAt=Date.now();r.summary=scoreOf(r);runSave(r);
-  if(!silent){
+  if(!silent){if(window.cheer&&Object.keys(r.answers||{}).length)setTimeout(function(){cheer('Quiz done')},300);
     render();
     if(r.scoreMode==='hidden'){
       // show score-reveal modal instead of jumping to detail
@@ -1628,7 +1628,7 @@ const pl=(n,w)=>n+' '+w+(n===1?'':'s');
 const mixUp=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const plain=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/“([^”]{12,}?)”/g,'“<mark>$1</mark>”');
 const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-const PAL=['#2f6fd0','#c4551d','#7a4fc4','#23804a','#c23a7e','#94690a','#0b7f78','#b3382c'];
+const PAL=['#2f6fd0','#b8322e','#0a8066','#8a4fd0','#8f5230','#c23a7e','#007e9c','#5f7a12'];
 const DECK=window.PACK?PACK.deck||[]:JSON.parse($('deckData').textContent);
 
 /* ---------- saved data: every kind of record keeps a copy on the device and one in the account ---------- */
@@ -1672,10 +1672,27 @@ function saveClass(n,o){const cs=classes().map(c=>Object.assign({},c));let c=cs.
 const clsOpts=(sel,none)=>(none?`<option value="">${esc(none)}</option>`:'')+classes().map(c=>`<option ${c.n===sel?'selected':''}>${esc(c.n)}</option>`).join('');
 
 /* ---------- activity log ---------- */
-function bump(o){const t=today(),m=t.slice(0,7),l=D.log[m]||{d:{}};l.d[t]=l.d[t]||{};for(const k in o)l.d[t][k]=Math.round(((l.d[t][k]||0)+o[k])*100)/100;put('log',m,l,true)}
+function bump(o){const t=today(),was=active(t),m=t.slice(0,7),l=D.log[m]||{d:{}};l.d[t]=l.d[t]||{};for(const k in o)l.d[t][k]=Math.round(((l.d[t][k]||0)+o[k])*100)/100;put('log',m,l,true);if(!was&&active(t)){newDay=true;if(!busyNow())setTimeout(cheerDay,400)}}
 const dayLog=d=>((D.log[d.slice(0,7)]||{}).d||{})[d]||{};
 const active=d=>{const l=dayLog(d);return(l.cards||0)+(l.q||0)*2+(l.min||0)+(l.task||0)*10+(l.write||0)*20};
-function streak(){let n=0,d=today();if(!active(d))d=plus(d,-1);while(active(d)){n++;d=plus(d,-1)}return n}
+/* a streak survives one missed day in any seven. off is the latest day it forgave */
+function streakInfo(){let n=0,d=today(),off='',last='',held='';if(!active(d))d=plus(d,-1);
+  for(;;){if(active(d)){n++;if(held){off=off||held;last=held;held=''}}else{if(held||(last&&gap(d,last)<7))break;held=d}d=plus(d,-1)}
+  return{n,off,free:!off||gap(off,today())>=7}}
+const streak=()=>streakInfo().n;
+const freeNote=()=>{const s=streakInfo();return!s.n?'':s.free?'1 free day ready':'Free day used. Next one '+nice(plus(s.off,7),{weekday:'short'})};
+/* celebrations: gold bits for a finished set and the first study of the day. Nothing moves when the device asks for less motion */
+let newDay=false;
+const busyNow=()=>!!ST||!!$('xroom')||!!document.querySelector('#ws.on,#mgame.on');
+function burst(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches||$('burst'))return;
+  const c=document.createElement('canvas');c.id='burst';c.setAttribute('aria-hidden','true');document.body.append(c);const r=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;c.width=W*r;c.height=H*r;const x=c.getContext('2d');x.scale(r,r);
+  const C=['#f0b93a','#ffe08a','#f7a52b','#ffffff','#c98a14'],P=Array.from({length:90},(_,i)=>{const a=-Math.PI/2+(Math.random()-.5)*2.3,v=(.45+Math.random()*.75)*Math.min(H,900)*1.35;return{x:W/2,y:H*.55,vx:Math.cos(a)*v,vy:Math.sin(a)*v,s:5+Math.random()*7,c:C[i%5],r:Math.random()*6,w:(Math.random()-.5)*14}});
+  let t0=0,p=0;const f=t=>{t0=t0||t;const dt=Math.min(.04,(t-(p||t))/1000),k=(t-t0)/1700;p=t;x.clearRect(0,0,W,H);if(k>=1){c.remove();return}x.globalAlpha=k>.6?(1-k)/.4:1;P.forEach(o=>{o.vy+=1500*dt;o.vx*=1-1.1*dt;o.x+=o.vx*dt;o.y+=o.vy*dt;o.r+=o.w*dt;x.save();x.translate(o.x,o.y);x.rotate(o.r);x.scale(1,Math.cos(o.r*1.7));x.fillStyle=o.c;x.fillRect(-o.s/2,-o.s/3,o.s,o.s*.66);x.restore()});requestAnimationFrame(f)};requestAnimationFrame(f);setTimeout(()=>c.remove(),4000);
+}
+const dayLine=()=>{const n=streak();return n>1?'Day '+n+' of your streak':'Day 1. Your streak starts now'};
+function cheerDay(){if(!newDay||busyNow())return;newDay=false;burst();toast(dayLine());if(view==='today')later()}
+window.cheer=m=>{burst();const s=newDay?dayLine():'';newDay=false;if(m||s)toast([m,s].filter(Boolean).join('. '))};
 window.logStudy=bump;
 
 /* ---------- small ui ---------- */
@@ -1737,6 +1754,8 @@ function allCards(){
 const deckOf=cls=>allCards().filter(c=>c.cls===cls);
 function examFor(cls){const t=today();const l=Object.values(D.ev).filter(e=>e.type==='exam'&&e.cls===cls&&e.date>=t).sort((a,b)=>a.date<b.date?-1:1);return l[0]||null}
 function tally(cls){const now=Date.now(),o={due:0,neu:0,learn:0,known:0,n:0,trouble:0};deckOf(cls).forEach(c=>{o.n++;const r=rec(cls,c.id);if(!r||!r.x){o.neu++;return}if(r.i>=21)o.known++;else o.learn++;if(r.l>=4)o.trouble++;if(r.d<=now)o.due++});return o}
+/* gold: how much of a class has stuck. A card earns its share as its interval grows to three weeks */
+function gold(cls){const l=deckOf(cls);if(!l.length)return 0;const x=l.reduce((n,c)=>{const r=rec(cls,c.id);return n+(!r||!r.x?0:r.x===1?.1:Math.min(1,.2+.8*r.i/21))},0)/l.length*100;return x>0&&x<1?1:Math.floor(x)}
 const newLeft=()=>Math.max(0,prefs().newDay-(dayLog(today()).fresh||0));
 function dueCount(){let n=0;const now=Date.now();classes().forEach(c=>{const s=(D.srs[slug(c.n)]||{}).c||{};for(const i in s)if(s[i].x&&s[i].d<=now)n++});return n}
 function pace(cls){const e=examFor(cls);if(!e)return null;const d=gap(today(),e.date),t=tally(cls);return{e,d,per:Math.ceil(t.neu/Math.max(1,Math.floor(d*.7))),t}}
@@ -1770,6 +1789,7 @@ function queue(f){
   if(f.sec)pool=pool.filter(c=>c.sec===f.sec);
   if(f.trouble)pool=pool.filter(c=>{const r=rec(c.cls,c.id);return r&&r.l>=4});
   if(f.ids)pool=pool.filter(c=>f.ids.includes(c.id));
+  if(f.any)return mixUp(pool).slice(0,40);
   if(f.cram||f.ids||f.trouble)return mixUp(pool).slice(0,60);
   const due=pool.filter(c=>{const r=rec(c.cls,c.id);return r&&r.x&&r.d<=now});
   due.sort((a,b)=>{const x=rec(a.cls,a.id),y=rec(b.cls,b.id);return(now-y.d)/Math.max(1,y.i)-(now-x.d)/Math.max(1,x.i)});
@@ -1793,6 +1813,7 @@ function pick(){
   ST.sinceAgain=(ST.sinceAgain||0)+1;return ST.q.shift();
 }
 function showCard(){
+  if(!ST.cur&&fiveUp())return doneCards();
   if(!ST.cur){ST.cur=pick();ST.back=false;ST.typed=null;ST.t1=Date.now()}
   const c=ST.cur,o=$('over');if(!c)return doneCards();
   const r=rec(c.cls,c.id),left=ST.q.length+ST.again.length;
@@ -1804,7 +1825,7 @@ function showCard(){
     body=`<div class="fc back" style="--c:${color(c.cls)}"><div class="k"><span>${esc(c.cls)} · ${esc(c.sec||'')}</span><span>${tag}</span></div>${c.long?'':`<h3>${esc(c.t)}</h3>`}${t?`<div><b>${t.pct}% of the words.</b> Red words are the ones you left out.</div><div class="a">${t.html}</div>`:`<div class="a">${plain(c.b)}</div>`}${c.w?`<div class="sub">Use it: ${esc(c.w)}</div>`:''}${(c.c||[]).length?'<ul>'+c.c.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':''}${r&&r.l>=4?'<div class="sub">You keep missing this one. Rewriting it in your own words usually fixes that.</div>':''}<div class="sub">${esc(c.src||(c.mine?'Your card':''))}</div></div>`;
   }
   const g=ST.back?`<div class="gr">${['Missed it','Hard','Got it','Easy'].map((l,i)=>`<button class="${['g0','','g2b',''][i]}" data-g="${i}">${l}<small>${gapText(next(r,i,c.cls))}</small></button>`).join('')}</div>`:`<button class="pri" data-s="flip" style="width:100%;min-height:56px">${ST.type?'Check my answer':'Show answer'}</button>`;
-  o.innerHTML=`<div class="full"><div class="fh"><button class="ib" data-s="x" aria-label="Close">×</button><div class="bar2"><i style="width:${ST.done/(ST.done+left+1)*100}%"></i></div><span>${left+1} left</span></div><div class="stage">${body}</div><div class="fb">${prefs().swipe===0?'':`<p class="swh">${ST.back?'Swipe right if you got it, left if you missed it'+(c.long?'':', up for easy, down for hard'):'Tap or swipe the card to turn it over'}</p>`}${g}<div class="row" style="justify-content:space-between;margin-top:6px"><button class="link" data-s="undo" ${ST.hist.length?'':'disabled'}>Undo</button><button class="link" data-s="type">${ST.type?'Say it instead':'Type it instead'}</button><button class="link" data-s="edit">Edit card</button></div></div></div>`;
+  o.innerHTML=`<div class="full"><div class="fh"><button class="ib" data-s="x" aria-label="Close">×</button><div class="bar2"><i style="width:${ST.f.five?Math.min(100,(Date.now()-ST.t0)/3e3):ST.done/(ST.done+left+1)*100}%"></i></div><span>${ST.f.five?`About ${Math.max(1,Math.ceil(5-(Date.now()-ST.t0)/6e4))} min left`:left+1+' left'}</span></div><div class="stage">${body}</div><div class="fb">${prefs().swipe===0?'':`<p class="swh">${ST.back?'Swipe right if you got it, left if you missed it'+(c.long?'':', up for easy, down for hard'):'Tap or swipe the card to turn it over'}</p>`}${g}<div class="row" style="justify-content:space-between;margin-top:6px"><button class="link" data-s="undo" ${ST.hist.length?'':'disabled'}>Undo</button><button class="link" data-s="type">${ST.type?'Say it instead':'Type it instead'}</button><button class="link" data-s="edit">Edit card</button></div></div></div>`;
   const f=o.querySelector('.fc');if(f&&stageFits())f.classList.add('fits');
 }
 function wordCheck(orig,typed){
@@ -1826,16 +1847,17 @@ function grade(g){
 }
 function undo(){const h=ST.hist.pop();if(!h)return;setRec(h.c.cls,h.c.id,h.old);const n={};for(const k in h.lg)n[k]=-h.lg[k];bump(n);ST.q=h.q;ST.again=h.again;ST.done=h.done;ST.cur=h.c;ST.back=true;ST.seen--;ST.typed=null;showCard()}
 function doneCards(){
-  const s=ST,soon=Object.values(D.srs).flatMap(x=>Object.values(x.c)).filter(r=>r.x&&r.d>Date.now()&&r.d<endOf(1)+DAY/2).length;
-  $('over').innerHTML=`<div class="full"><div class="stage"><div class="fc" style="--c:var(--accent)"><h3>${s.seen?pl(s.done,'card')+' done':'All clear'}</h3><p class="ask">${s.seen?`You remembered ${Math.round(s.ok/s.seen*100)}% of the time, in ${dur(Math.max(1,Math.round((Date.now()-s.t0)/6e4)))}. ${soon?pl(soon,'card')+' will be back tomorrow.':''}`:'Nothing left to study here.'}</p></div></div><div class="fb"><button class="pri" data-s="x" style="width:100%;min-height:56px">Done</button><div class="row"><button class="link" data-s="more">Learn 10 more new cards</button></div></div></div>`;
+  const s=ST,won=s.seen>0,day=newDay&&won?dayLine():'';if(won){newDay=false;if(!s.cheered){s.cheered=1;if(s.f.five)bump({five:1});burst()}}
+  const soon=Object.values(D.srs).flatMap(x=>Object.values(x.c)).filter(r=>r.x&&r.d>Date.now()&&r.d<endOf(1)+DAY/2).length;
+  $('over').innerHTML=`<div class="full"><div class="stage"><div class="fc" style="--c:var(--accent)">${day?`<div class="won">${day}</div>`:''}<h3>${s.seen?(s.f.five?'Today’s 5 minutes, done':pl(s.done,'card')+' done'):'All clear'}</h3><p class="ask">${s.seen?`You remembered ${Math.round(s.ok/s.seen*100)}% of the time, in ${dur(Math.max(1,Math.round((Date.now()-s.t0)/6e4)))}. ${soon?pl(soon,'card')+' will be back tomorrow.':''}`:'Nothing left to study here.'}</p></div></div><div class="fb"><button class="pri" data-s="x" style="width:100%;min-height:56px">Done</button><div class="row">${s.f.five?'<button class="link" data-s="five">Do 5 more minutes</button>':'<button class="link" data-s="more">Learn 10 more new cards</button>'}</div></div></div>`;
 }
-function closeStudy(){ST=null;$('over').innerHTML='';lsNow();draw()}
+function closeStudy(){ST=null;$('over').innerHTML='';lsNow();draw();cheerDay()}
 $('over').addEventListener('click',e=>{
   if(!ST||ST.fly)return;const b=e.target.closest('button');if(!b){if(e.target.closest('#fcard')&&!e.target.closest('textarea'))flip();return}
   if(b.dataset.g){grade(+b.dataset.g);return}
   const s=b.dataset.s;if(s==='x')closeStudy();else if(s==='flip')flip();else if(s==='undo')undo();
   else if(s==='type'){ST.type=ST0.type=!ST.type;ST.back=false;ST.typed=null;showCard()}
-  else if(s==='edit')cardForm(ST.cur);else if(s==='more'){const f=Object.assign({},ST.f,{more:1,cram:0,trouble:0,ids:null});ST=null;$('over').innerHTML='';study(f)}
+  else if(s==='five'){ST=null;$('over').innerHTML='';five()}else if(s==='edit')cardForm(ST.cur);else if(s==='more'){const f=Object.assign({},ST.f,{more:1,cram:0,trouble:0,ids:null});ST=null;$('over').innerHTML='';study(f)}
 });
 addEventListener('keydown',e=>{
   if(!ST||$('dlg').open||/TEXTAREA|INPUT/.test((e.target||{}).tagName))return;
@@ -1845,6 +1867,13 @@ addEventListener('keydown',e=>{
   else if(ST.fly)return;
   else if(ST.back&&'1234'.includes(e.key))grade(+e.key-1);else if(e.key==='u')undo();else if(e.key==='Escape')closeStudy();
 });
+
+/* five minutes: what is due, then a few new ones, then anything at all, and stop at the next card once time is up */
+function five(){
+  let f={five:1};if(!queue(f).length)f={five:1,more:1};if(!queue(f).length)f={five:1,any:1};
+  if(queue(f).length)return study(f);if(LB.cards().length){go('practice');toast('No cards yet. Try a few questions.');return}cardForm();
+}
+const fiveUp=()=>ST.f.five&&Date.now()-ST.t0>=3e5;
 
 /* card library */
 let lib={cls:'',sec:'',q:'',n:40};
@@ -1902,7 +1931,7 @@ function aiForm(cls){
 }
 
 /* ====================================================================== CALENDAR */
-const TYPES={exam:['Exam','#c22f22'],due:['Paper or assignment due','#b04a12'],reading:['Reading','#2f6fd0'],class:['Class','#7a4fc4'],school:['School date','#4b2380'],meet:['Meeting or office hours','#0b7f78'],work:['Work','#23804a'],life:['Personal','#c23a7e'],off:['Day off or travel','#6a5f7d']};
+const TYPES={exam:['Exam','#c22f22'],due:['Paper or assignment due','#b04a12'],reading:['Reading','#2f6fd0'],class:['Class','#7a4fc4'],school:['School date','#1b3a78'],meet:['Meeting or office hours','#0b7f78'],work:['Work','#23804a'],life:['Personal','#c23a7e'],off:['Day off or travel','#6a5f7d']};
 const evColor=e=>e.type==='class'||(e.cls&&['reading','meet'].includes(e.type))?color(e.cls):(TYPES[e.type]||TYPES.life)[1];
 const KEY=e=>['exam','due','school'].includes(e.type);
 let cal={v:'month',d:today(),sem:null};
@@ -2229,18 +2258,18 @@ DRAW.today=function(){
   Object.values(D.pl).forEach(p=>p.tasks.forEach(x=>{if(!x.done&&x.d<t)late.push([p,x])}));
   const lg=dayLog(t),done=Math.round(lg.min||0),goal=prefs().goal,left=ts.filter(x=>!x[1].done).length,run=LB.running(),up=upcoming(4);
   const line=run?'You have a quiz in progress.':late.length?pl(late.length,'task')+' slipped. One tap moves them forward.':left?pl(left,'study task')+' on your plan today.':due?pl(due,'card')+' ready for review.':up.length?'Next big date: '+up[0].title+', '+(gap(t,up[0].date)<=0?'today':'in '+pl(gap(t,up[0].date),'day'))+'.':'Add a date or start a few cards.';
-  const books=act.map((c,i)=>{const k=tally(c.n),p=k.n?Math.round(k.known/k.n*100):0;return `<button class="book" style="--c:${c.color};height:${[214,188,226,200,218,192,208,196][i%8]}px" data-b="${esc(c.n)}" aria-label="${esc(c.n)}: ${pl(k.n,'card')}, ${k.due} due"><i class="a"></i><b>${esc(c.n)}</b><em></em><i class="b"></i><u>${k.n?(k.due||(k.neu&&nl)?`${k.due||Math.min(k.neu,nl)}<small>${k.due?'due':'new'}</small>`:`${p}%<small>known</small>`):'+<small>add</small>'}</u></button>`}).join('');
+  const books=act.map((c,i)=>{const k=tally(c.n),p=gold(c.n);return `<button class="book" style="--c:${c.color};--g:${p/100};height:${[214,188,226,200,218,192,208,196][i%8]}px" data-b="${esc(c.n)}" aria-label="${esc(c.n)}: ${pl(k.n,'card')}, ${k.due} due, ${p}% gold"><span class="g"></span><i class="a"></i><b class="${/\S{12}/.test(c.n)?'lg':''}">${esc(c.n)}</b>${k.n?`<em>${p}%</em>`:'<em style="visibility:hidden"></em>'}<i class="b"></i><u>${k.n?(k.due||(k.neu&&nl)?`${k.due||Math.min(k.neu,nl)}<small>${k.due?'due':'new'}</small>`:'✓<small>done</small>'):'+<small>add</small>'}</u></button>`}).join('');
   if(!cs.length)return firstRun();
-  return `<div class="shelf"><div class="top"><div><h2>${h<12?'Good morning':h<18?'Good afternoon':'Good evening'}</h2><p>${esc(line)}</p></div><div class="stats"><div><b>${streak()}</b><span>day streak</span></div><div><b>${done}</b><span>of ${goal} min</span></div><div><b>${lg.cards||0}</b><span>cards today</span></div></div></div><div class="row">${run?'<button data-t="quiz" class="hotb">Finish your quiz</button>':''}<button data-t="cards">Study ${due+nl?'today’s cards':'cards'}</button><button data-t="timer">${TM.on?'Timer running':'Start a timer'}</button></div><div class="books">${books}</div><div class="plank"></div></div>
+  return `<div class="shelf"><div class="top"><div><h2>${h<12?'Good morning':h<18?'Good afternoon':'Good evening'}</h2><p>${esc(line)}</p></div><div class="stats"><div><b>${streak()}</b><span>day streak</span></div><div><b>${done}</b><span>of ${goal} min</span></div><div><b>${lg.cards||0}</b><span>cards today</span></div></div></div><div class="row"><button data-t="five" class="start">${lg.five?'Do 5 more minutes':'Start today’s 5 minutes'}</button>${run?'<button data-t="quiz">Finish your quiz</button>':''}<button data-t="cards">Study ${due+nl?'today’s cards':'cards'}</button><button data-t="timer">${TM.on?'Timer running':'Start a timer'}</button></div><p class="goldn">${freeNote()?freeNote()+'. ':''}Each book turns gold as you learn its cards.</p><div class="books">${books}</div><div class="plank"></div></div>
   <div class="g2"><div><div class="panel"><div class="vh" style="margin-bottom:4px;align-items:center"><h3 style="margin:0">${nice(t,{weekday:'long',month:'long',day:'numeric'})}</h3><button class="sm" data-k="add" data-d="${t}">Add</button></div>${late.length?`<div class="row" style="margin:6px 0">${[...new Set(late.map(x=>x[0]))].map(p=>`<button class="sm pri" data-k="catch" data-id="${esc(p.id)}">Catch me up: ${esc(p.title)}</button>`).join('')}</div>`:''}${ev.map(e=>evRow(e,t)).join('')}${ts.map(([p,x])=>taskRow(p,x)).join('')}<div class="li"><span class="when">Cards</span><div class="tx"><b>${due?pl(due,'card')+' due':'No reviews due'}</b><small>${nl?'and up to '+nl+' new':'New cards are done for today'}</small></div>${due+nl?'<button class="sm" data-t="cards">Start</button>':''}</div></div>${todoPanel()}${weakPanel()}</div>
   <div><div class="panel"><h3>Coming up</h3>${up.map(cdRow).join('')||'<div class="emp">Put in your exams and due dates, and each one gets a countdown and a study plan.<br><button class="pri" data-k="add">Add a date</button></div>'}</div>${tomorrow()}</div></div>`;
 };
-function firstRun(){return `<div class="shelf" style="padding-bottom:24px"><h2>Set up your desk</h2><p style="color:#e2d4f8">It starts empty. Everything you add is yours, and other students cannot see it.</p></div><div class="panel">${[['fcls','Add your classes','They go on your shelf, each with its own cards and color.'],['fhub','Add a professor','Exam format, writing style and rules. Rules turn into flash cards.'],['fdate','Add an exam or due date','You get a countdown and a study plan built around your life.']].map(([k,t,s])=>`<div class="li"><div class="tx"><b>${t}</b><small>${s}</small></div><button class="pri sm" data-t="${k}">Add</button></div>`).join('')}</div>`}
+function firstRun(){return `<div class="shelf" style="padding-bottom:24px"><h2>Set up your desk</h2><p style="color:#c9d7f3">It starts empty. Everything you add is yours, and other students cannot see it.</p></div><div class="panel">${[['fcls','Add your classes','They go on your shelf, each with its own cards and color.'],['fhub','Add a professor','Exam format, writing style and rules. Rules turn into flash cards.'],['fdate','Add an exam or due date','You get a countdown and a study plan built around your life.']].map(([k,t,s])=>`<div class="li"><div class="tx"><b>${t}</b><small>${s}</small></div><button class="pri sm" data-t="${k}">Add</button></div>`).join('')}</div>`}
 function tomorrow(){const d=plus(today(),1),ev=on(d),ts=tasksOn(d);if(!ev.length&&!ts.length)return'';return `<div class="panel"><h3>Tomorrow</h3>${ev.map(e=>evRow(e,d)).join('')}${ts.map(([p,x])=>`<div class="li"><span class="when">${x.m} min</span><div class="tx">${esc(x.t)}<small>${esc(p.title)}</small></div></div>`).join('')}</div>`}
 $('v-today').addEventListener('click',e=>{const b=e.target.closest('[data-t],[data-b],[data-dr]');if(!b||b.dataset.k)return;
   if(b.dataset.b){const k=tally(b.dataset.b);if(!k.n){cardForm(null,b.dataset.b);return}lib={cls:b.dataset.b,sec:'',q:'',n:40};go('cards');return}
   if(b.dataset.dr){drill(b);return}
-  const t=b.dataset.t;if(t==='cards')study({});else if(t==='quiz')go('practice');else if(t==='timer')timerForm();else if(t==='fcls')classForm();else if(t==='fhub'){openHub('');}else if(t==='fdate')evForm(null,today())});
+  const t=b.dataset.t;if(t==='five')five();else if(t==='cards')study({});else if(t==='quiz')go('practice');else if(t==='timer')timerForm();else if(t==='fcls')classForm();else if(t==='fhub'){openHub('');}else if(t==='fdate')evForm(null,today())});
 
 /* ---------- timer ---------- */
 let TM={};try{TM=JSON.parse(localStorage.getItem('lb_timer')||'{}')||{}}catch(e){}
@@ -2257,7 +2286,7 @@ setInterval(tmTick,1000);
 /* ====================================================================== GAMES */
 let gcls='All';
 DRAW.games=()=>`<div class="vh"><div><h2>Games</h2><p>Same rules, different muscles. Every game counts toward your streak.</p></div><div><label class="fl" for="gameClsSel" style="margin-top:0">Class</label><select id="gameClsSel"><option value="All">All classes</option>${clsOpts(gcls)}</select></div></div><div class="games">
-<button class="game" data-g="type" style="--c:#4b2380"><div class="art"><i>§</i><i>A</i><i>S</i><i>D</i><i>F</i></div><div class="x"><b>Black Letter Typing</b><span>Type rules and legal terms. Speed, accuracy, weak keys, and four levels from full text to memory.</span></div></button>
+<button class="game" data-g="type" style="--c:#1b3a78"><div class="art"><i>§</i><i>A</i><i>S</i><i>D</i><i>F</i></div><div class="x"><b>Black Letter Typing</b><span>Type rules and legal terms. Speed, accuracy, weak keys, and four levels from full text to memory.</span></div></button>
 <button class="game" data-g="match" style="--c:#0b7f78"><div class="art"><i>Duty</i><i class="o">?</i></div><div class="x"><b>Rule Match</b><span>Pair six rules with what they say, against the clock.</span></div></button>
 <button class="game" data-g="fill" style="--c:#c4551d"><div class="art"><i>breach</i><i class="o">click</i></div><div class="x"><b>Fill the Rule</b><span>Key words are missing from a rule. Put them back from the word bank.</span></div></button>
 <button class="game" data-g="speed" style="--c:#b3382c"><div class="art"><i>A</i><i>B</i><i>C</i><i>D</i></div><div class="x"><b>Beat the Clock</b><span>Ten multiple choice questions at exam pace, 1:48 each. Misses become flash cards.</span></div></button></div>`;
@@ -2266,7 +2295,7 @@ $('v-games').addEventListener('click',e=>{const b=e.target.closest('[data-g]');i
 const frame=(t,b,f)=>{$('over').innerHTML=`<div class="full"><div class="fh"><button class="ib" data-x aria-label="Close">×</button><b style="flex:1">${t}</b><span id="gS"></span></div>${b}${f||''}</div>`;$('over').querySelector('[data-x]').onclick=closeGame};
 let gT=0;function closeGame(){clearInterval(gT);$('over').innerHTML='';draw()}
 /* typing: the full Black Letter Typing page, in its own frame. Its history is saved with everything else. */
-function typing(){frame('Black Letter Typing','<iframe id="tyf" src="typing.html?v=my0x9zsi" title="Black Letter Typing"></iframe>')}
+function typing(){frame('Black Letter Typing','<iframe id="tyf" src="typing.html?v=my0xqnd9" title="Black Letter Typing"></iframe>')}
 function sendTyping(){const f=$('tyf');if(!f||!f.contentWindow)return;const names={};
   f.contentWindow.postMessage({blt:'load',state:(D.blt.state||{}).s||null,rules:allCards().filter(c=>(c.r||c.mine)&&c.b.length<900).map(c=>({id:'x-'+c.id,subj:names[c.cls]||c.cls,title:c.t.slice(0,90),text:c.b.replace(/\*\*/g,'')}))},'*')}
 addEventListener('message',e=>{const f=$('tyf');if(!f||e.source!==f.contentWindow||!e.data)return;if(e.data.blt==='ready')sendTyping();else if(e.data.blt==='save'){const s=e.data.state,o=((D.blt.state||{}).s||{}).days||{},t=today();const add=((s.days||{})[t]||0)-(o[t]||0);if(add>0)bump({min:add/60,type:1});if(s.history&&s.history.length>600)s.history=s.history.slice(-600);put('blt','state',{s},true)}});
@@ -2308,7 +2337,7 @@ DRAW.progress=function(){
   const gr=Object.values(D.gr).sort((a,b)=>a.date<b.date?1:-1),cg=gr.filter(x=>x.kind==='Course grade'&&GPA[x.letter]!=null&&x.cr>0),cr=cg.reduce((q,x)=>q+x.cr,0),gpa=cr?cg.reduce((q,x)=>q+x.cr*GPA[x.letter],0)/cr:null;
   const sc=scores();
   return `<div class="vh"><div><h2>Progress</h2><p>What is sticking, what is not, and every score in one place.</p></div><div class="row" style="margin:0"><button class="pri" data-p="add">Log a grade or score</button><button data-p="runs">Past quizzes</button></div></div>
-  <div class="tiles"><div class="tile"><b>${streak()}</b><span>day streak</span></div><div class="tile"><b>${dur(Math.round(wk))}</b><span>studied in 7 days</span></div><div class="tile"><b>${known}</b><span>of ${all} cards locked in</span></div><div class="tile"><b>${n?Math.round(g/n*100)+'%':'–'}</b><span>${n?'right on '+pl(n,'question'):'no questions tried yet'}</span></div></div>
+  <div class="tiles"><div class="tile"><b>${streak()}</b><span>day streak${freeNote()?'. '+freeNote():''}</span></div><div class="tile"><b>${dur(Math.round(wk))}</b><span>studied in 7 days</span></div><div class="tile"><b>${known}</b><span>of ${all} cards locked in</span></div><div class="tile"><b>${n?Math.round(g/n*100)+'%':'–'}</b><span>${n?'right on '+pl(n,'question'):'no questions tried yet'}</span></div></div>
   <div class="g2"><div><div class="panel"><h3>By topic, weakest first</h3>${tp.slice(0,14).map(bar).join('')||'<div class="emp">Answer some practice questions and your weak spots show up here.<br><button data-p="prac">Go to Practice</button></div>'}</div><div class="panel"><h3>Tests and grades</h3>${gpa!=null?`<p><b style="font:600 30px var(--disp)">${gpa.toFixed(2)}</b> <span class="sub">GPA from ${pl(cg.length,'course grade')}, ${cr} credits, on a standard 4.0 scale. Check it against your transcript.</span></p>`:''}${gr.length?`<div class="scr"><table class="tb"><tr><th>What</th><th>Date</th><th>Result</th><th></th></tr>${gr.map(x=>`<tr><td><b>${esc(x.name||x.kind)}</b><br><span class="sub">${esc([x.cls,x.name?x.kind:''].filter(Boolean).join(' · '))}${x.fix?'<br>Fix: '+esc(x.fix):''}</span></td><td>${nice(x.date,{month:'short',day:'numeric'})}</td><td><b>${esc(x.letter||'')}</b> ${x.got!=null&&x.max?x.got+'/'+x.max+' ('+Math.round(x.got/x.max*100)+'%)':''}</td><td><button class="sm" data-p="ed" data-id="${esc(x.id)}">Edit</button></td></tr>`).join('')}</table></div>`:'<div class="emp">Log midterms, finals and course grades, with one note on what to fix next time.</div>'}</div></div>
   <div><div class="panel"><h3>Last 12 weeks</h3><div class="heat">${heat}</div><p class="sub" id="tipline">Darker means more study that day.</p></div><div class="panel"><h3>Recent scores in the app</h3>${sc.map(x=>`<div class="li"><div class="tx"><b>${esc(x.n)}</b><small>${esc(nice(iso(new Date(x.t))))}</small></div><b>${x.p}%</b></div>`).join('')||'<div class="emp">Finished quizzes, games and graded essays land here.</div>'}</div></div></div>`;
 };
@@ -2425,6 +2454,6 @@ addEventListener('hashchange',()=>{const h=location.hash.slice(1),v=h==='more'?'
 let shown=today();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(shown!==today()){shown=today();cal.d=shown}later()}else lsNow()});
 Sync.start();
 if(hot&&hot.ready)hot.ready(boot);else boot();
-if(location.hostname==='localhost')window.__t={readTodo,guess,todos,ring,get ST(){return ST},get cal(){return cal},D,next,build,queue,on,classes,rec,setRec,tally,catchUp,put,plus,today,allCards};
+if(location.hostname==='localhost')window.__t={streakInfo,gold,five,bump,readTodo,guess,todos,ring,get ST(){return ST},get cal(){return cal},D,next,build,queue,on,classes,rec,setRec,tally,catchUp,put,plus,today,allCards};
 })();
 ;

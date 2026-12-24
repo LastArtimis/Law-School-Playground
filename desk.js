@@ -89,9 +89,9 @@ async function pdf(title,sub,blocks){
       while(n>R-x0){let i=w.length;while(i>1&&d.getTextWidth(w.slice(0,i))>R-x)i--;d.text(w.slice(0,i),x,y+sz);w=w.slice(i);n=d.getTextWidth(w);x=x0;y+=lh;if(y+lh>B){d.addPage();y=72}}
       if(x+n>R&&x>x0){x=x0;y+=lh;if(y+lh>B){d.addPage();y=72}}d.text(w,x,y+sz);x+=n}}
     y+=lh+down}
-  const n=pages();d.setFont('times','normal');d.setFontSize(9);d.setTextColor(120,110,135);for(let i=1;i<=n;i++){d.setPage(i);d.text(i+' of '+n,L+(R-L)/2,756,{align:'center'})}
+  const n=pages();d.setFont('times','normal');d.setFontSize(9);d.setTextColor(95,105,125);for(let i=1;i<=n;i++){d.setPage(i);d.text(i+' of '+n,L+(R-L)/2,756,{align:'center'})}
   d.setProperties({title});return d.output('blob')}
-function printIt(title,sub,blocks){const f=document.createElement('iframe');f.style.cssText='position:fixed;width:0;height:0;border:0;right:0;bottom:0';document.body.append(f);const w=f.contentWindow;w.document.write('<!doctype html><title>'+esc(title)+'</title><style>body{font:11pt/1.45 Georgia,serif}h1,h2,h3{color:#3a1868;break-after:avoid}@page{margin:1in}</style>'+html(title,sub,blocks));w.document.close();w.focus();w.print();setTimeout(()=>f.remove(),60000)}
+function printIt(title,sub,blocks){const f=document.createElement('iframe');f.style.cssText='position:fixed;width:0;height:0;border:0;right:0;bottom:0';document.body.append(f);const w=f.contentWindow;w.document.write('<!doctype html><title>'+esc(title)+'</title><style>body{font:11pt/1.45 Georgia,serif}h1,h2,h3{color:#1b3a78;break-after:avoid}@page{margin:1in}</style>'+html(title,sub,blocks));w.document.close();w.focus();w.print();setTimeout(()=>f.remove(),60000)}
 
 let pickd={set:'cards',cls:'',msg:'',doc:false};
 function filesView(){
