@@ -1633,7 +1633,7 @@ const DECK=window.PACK?PACK.deck||[]:JSON.parse($('deckData').textContent);
 
 /* ---------- saved data: every kind of record keeps a copy on the device and one in the account ---------- */
 const LSK='lb_app_v2';
-let D={app:{},ev:{},pl:{},fc:{},srs:{},log:{},gr:{},blt:{},ex:{},sit:{},td:{},nt:{},cb:{},ln:{},fl:{}},SY={};
+let D={app:{},ev:{},pl:{},fc:{},srs:{},log:{},gr:{},blt:{},ex:{},sit:{},td:{},nt:{},cb:{},ln:{},fl:{},pc:{}},SY={};
 try{const o=JSON.parse(localStorage.getItem(LSK)||'null');if(o){Object.assign(D,o.D||{});SY=o.SY||{}}}catch(e){}
 let lsT=0;
 function lsNow(){clearTimeout(lsT);try{localStorage.setItem(LSK,JSON.stringify({D,SY}))}catch(e){}}
@@ -1746,7 +1746,7 @@ const DRAW={};
   const af=NAV.findIndex(x=>x[0]===p.after);if(!p.hid)NAV.splice(af<0?NAV.length:af+1,0,[p.k,p.l]);IC[p.k]=p.ic;DRAW[p.k]=p.draw;const s=document.createElement('section');s.className='view';s.id='v-'+p.k;s.hidden=true;$('content').append(s);
   s.addEventListener('click',p.click||(e=>{const b=e.target.closest('[data-m]');if(b)WEB.pages.click(b.dataset.m,b)}));s.addEventListener('input',p.input||WEB.pages.input);s.addEventListener('change',p.input||WEB.pages.input);
 });
-const GROUPS=[['',['today','calendar']],['Your work',['notes','briefs','cabinet','links']],['Study',['cards','practice','games','progress']],['Test and write',['exam','write','rules']],['You',['files','account','owner','settings']]];
+const GROUPS=[['',['today','calendar','record']],['Your work',['notes','briefs','cabinet','links']],['Study',['cards','practice','games','progress']],['Test and write',['exam','write','rules']],['You',['files','account','owner','settings']]];
 const LIBON=()=>!!PAGE('notes');
 const PAGE=k=>((window.WEB&&WEB.pages||{}).views||[]).find(p=>p.k===k);
 function draw(){look();nav();if(view==='practice'){LB.render();return}const f=DRAW[view];if(f){const el=$('v-'+view),sx=[...el.querySelectorAll('.books')].map(b=>b.scrollLeft);el.innerHTML=f();if(view==='today')el.querySelectorAll('.books').forEach((b,i)=>{const n=b.querySelector('.sem.now');b.scrollLeft=sx[i]!=null?sx[i]:n?n.offsetLeft-b.offsetLeft-16:0});const pg=PAGE(view);if(pg&&pg.after2)pg.after2()}if(view==='progress')tipBind()}
@@ -2326,7 +2326,7 @@ $('v-games').addEventListener('click',e=>{const b=e.target.closest('[data-g]');i
 const frame=(t,b,f)=>{$('over').innerHTML=`<div class="full"><div class="fh"><button class="ib" data-x aria-label="Close">×</button><b style="flex:1">${t}</b><span id="gS"></span></div>${b}${f||''}</div>`;$('over').querySelector('[data-x]').onclick=closeGame};
 let gT=0;function closeGame(){clearInterval(gT);$('over').innerHTML='';draw()}
 /* typing: the full Black Letter Typing page, in its own frame. Its history is saved with everything else. */
-function typing(){frame('Black Letter Typing','<iframe id="tyf" src="typing.html?v=my0z6knd" title="Black Letter Typing"></iframe>')}
+function typing(){frame('Black Letter Typing','<iframe id="tyf" src="typing.html?v=my1qz98z" title="Black Letter Typing"></iframe>')}
 function sendTyping(){const f=$('tyf');if(!f||!f.contentWindow)return;const names={};
   f.contentWindow.postMessage({blt:'load',state:(D.blt.state||{}).s||null,rules:allCards().filter(c=>(c.r||c.mine)&&c.b.length<900).map(c=>({id:'x-'+c.id,subj:names[c.cls]||c.cls,title:c.t.slice(0,90),text:c.b.replace(/\*\*/g,'')}))},'*')}
 addEventListener('message',e=>{const f=$('tyf');if(!f||e.source!==f.contentWindow||!e.data)return;if(e.data.blt==='ready')sendTyping();else if(e.data.blt==='save'){const s=e.data.state,o=((D.blt.state||{}).s||{}).days||{},t=today();const add=((s.days||{})[t]||0)-(o[t]||0);if(add>0)bump({min:add/60,type:1});if(s.history&&s.history.length>600)s.history=s.history.slice(-600);put('blt','state',{s},true)}});
@@ -2485,7 +2485,7 @@ addEventListener('wheel',e=>{
 $('dlg').addEventListener('input',()=>{$('dlg').dataset.dirty=1});
 
 /* ---------- start ---------- */
-window.APP={D,put,drop,view:()=>view,draw,today,plus,clock,allCards,classes,saveFile,backupFile,addClass:n=>{saveClass(n,{on:true,gone:false,sem:nowTerm().name});draw()},nm,ttl,color,past,semL,bySem,term,nowTerm,clsOpts,tally,gold,emb,emSvg,patOf,tdRow,openTd,evRow,cdRow,nice,nid,go,study,dialog,shut,sure,classForm,evForm,on,prefs,setPrefs,openLib:n=>{lib={cls:n,sec:'',q:'',n:40};go('cards')},newCard:(cls,t,b,sec)=>{cardForm(null,cls);$('cT').value=t||'';$('cB').value=b||'';$('cS').value=sec||''}};if(window.WEB)WEB.pages.watch();
+window.APP={get D(){return D},saveClass,sems,spell,put,drop,view:()=>view,draw,today,plus,clock,allCards,classes,saveFile,backupFile,addClass:n=>{saveClass(n,{on:true,gone:false,sem:nowTerm().name});draw()},nm,ttl,color,past,semL,bySem,term,nowTerm,clsOpts,tally,gold,emb,emSvg,patOf,tdRow,openTd,evRow,cdRow,nice,nid,go,study,dialog,shut,sure,classForm,evForm,on,prefs,setPrefs,openLib:n=>{lib={cls:n,sec:'',q:'',n:40};go('cards')},newCard:(cls,t,b,sec)=>{cardForm(null,cls);$('cT').value=t||'';$('cB').value=b||'';$('cS').value=sec||''}};if(window.WEB)WEB.pages.watch();
 window.addClassFor=(n,p,d)=>{saveClass(n,{prof:p.replace(/^Prof(s|essor)?\.?\s+/i,'')});if(d&&!Object.values(D.ev).some(e=>e.type==='exam'&&e.cls===n&&e.date===d))put('ev',nid(),{type:'exam',title:n+' final',cls:n,date:d,days:[]})};
 window.LBextra=()=>prefs().classes.filter(c=>!c.gone&&!past(c)).map(c=>c.n);window.clsName=nm;
 const hot=typeof claude!=='undefined'&&claude.hot;
