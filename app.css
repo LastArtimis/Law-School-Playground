@@ -394,8 +394,8 @@ input.rb{appearance:none;width:24px;height:24px;border:2.5px solid var(--c);bord
 :root[data-look=berry]{--band:light-dark(#6b1240,#4c1030);--band2:light-dark(#c42a72,#8f2458);--accent:light-dark(#a51f5e,#ff9fc6);--accent2:light-dark(#fce7f0,#471f33);--bg:light-dark(#fef8fa,#190a12);--card:light-dark(#fff,#26121c);--line:light-dark(#f0d8e2,#4a2939);--lil:#f3c1d6;--go:light-dark(#ffb347,#ffc06a)}
 :root[data-look=ocean]{--band:light-dark(#074a63,#073546);--band2:light-dark(#0a82a8,#0c617d);--accent:light-dark(#07698a,#86d6f0);--accent2:light-dark(#e0f3fa,#12394a);--bg:light-dark(#f4fafc,#06141a);--card:light-dark(#fff,#0c2029);--line:light-dark(#d0e4ec,#22424f);--lil:#b3deed;--go:light-dark(#ff9d3c,#ffb068)}
 :root[data-look=ink]{--band:light-dark(#17171c,#0c0c0f);--band2:light-dark(#4a4a57,#33333d);--accent:light-dark(#2d2d36,#f0cf86);--accent2:light-dark(#ededf0,#2a2a31);--bg:light-dark(#f7f7f8,#0e0e11);--card:light-dark(#fff,#18181d);--line:light-dark(#dedee3,#34343d);--lil:#cfcfd8;--go:light-dark(#f0b93a,#f0b93a)}
-#side{background:linear-gradient(175deg,var(--band2) -40%,var(--band) 45%)}
-.shelf{background:radial-gradient(90% 130% at 100% 0,var(--band2),transparent 62%),radial-gradient(60% 90% at 0 100%,color-mix(in srgb,var(--band2) 60%,transparent),transparent 70%),var(--band)}
+#side{background:var(--band)}
+.shelf{background:var(--band)}
 .looks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.looks button{padding:8px;font-size:14px;line-height:1.2;text-align:left}.looks i{display:block;height:34px;border-radius:6px;margin-bottom:7px}.looks [aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
 /* ---- menu ---- */
 #side{padding-top:18px}#side button{min-height:38px;padding:7px 12px;font-size:15.5px}#side h6{margin:12px 12px 3px;font:600 12.5px var(--ui);color:var(--lil)}#side .syncstat{padding-top:12px}
@@ -468,5 +468,13 @@ input.rb{appearance:none;width:24px;height:24px;border:2.5px solid var(--c);bord
 @media(max-width:860px){.gtiles{grid-template-columns:1fr 1fr}.rbar>span{display:none}.rt .c1{position:sticky;left:0;background:var(--card);z-index:1}.rt{min-width:1040px}.rt th:nth-child(1){width:178px}}
 .rt textarea{width:100%;field-sizing:content;min-height:0;border:0;background:none;padding:9px;font:600 15px/1.3 var(--ui);color:var(--ink);resize:none;display:block;overflow:hidden}.rt textarea:focus{outline:2px solid var(--accent);outline-offset:-2px;background:var(--accent2)}.rt [data-f=meet],.rt [data-f=prof]{font-size:13.5px;padding-left:7px;padding-right:4px}
 .rt td:last-child{white-space:nowrap}.rt td:last-child button{padding-left:7px;padding-right:7px}
+/* ---- page headings: one solid cloth-cover band, a color for each page ---- */
+.vh.hero,#v-calendar>.vh:first-child,#v-cards>.vh:first-child,#v-games>.vh:first-child,#v-progress>.vh:first-child,#v-exam>.vh:first-child,#v-files>.vh:first-child,#v-account>.vh:first-child,#practice>.vh:first-child{background:var(--h);color:#fff;border-radius:14px;padding:26px 28px;margin-bottom:20px;align-items:flex-end}
+#v-calendar{--h:#0b6480}#v-cards{--h:#5346a8}#practice{--h:#1b6b4a}#v-games{--h:#a3245f}#v-progress{--h:#4f6314}#v-exam{--h:#16305e}#v-files{--h:#3f4a5e}#v-account{--h:#3f4a5e}
+.h-notes{--h:#2450b8}.h-briefs{--h:#a32a27}.h-cabinet{--h:#0a6b58}.h-links{--h:#7440ad}.h-record{--h:#7d4a21}
+:is(.vh.hero,#v-calendar>.vh:first-child,#v-cards>.vh:first-child,#v-games>.vh:first-child,#v-progress>.vh:first-child,#v-exam>.vh:first-child,#v-files>.vh:first-child,#v-account>.vh:first-child,#practice>.vh:first-child){& h2{color:#fff;font-size:clamp(30px,4vw,44px);line-height:1.05}& p,& label{color:#fffffff0}& select,& input{color:var(--ink)}& button:not(.pri){background:#0000;color:#fff;border-color:#ffffff8c}& button:not(.pri):hover{background:#ffffff1f}& :focus-visible{outline-color:#fff}}
+.h-notes.blank,.h-briefs.blank,.h-cabinet.blank,.h-links.blank,.h-record.blank{border:0}
+.games,.decks{grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr))}
+@media(max-width:860px){.vh.hero,#v-calendar>.vh:first-child,#v-cards>.vh:first-child,#v-games>.vh:first-child,#v-progress>.vh:first-child,#v-exam>.vh:first-child,#v-files>.vh:first-child,#v-account>.vh:first-child,#practice>.vh:first-child{padding:18px 18px;margin-bottom:14px;align-items:center}.vh.hero.m .ht{flex:1 1 100%}.hero.m p,#v-calendar>.vh:first-child p,#v-cards>.vh:first-child p,#v-games>.vh:first-child p,#v-progress>.vh:first-child p,#practice>.vh:first-child p{display:none}}
 
 #rbbody mark{background:#ffe066}#rbbody mark.cur{background:#ff9f1a}
