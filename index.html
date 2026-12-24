@@ -3,7 +3,7 @@
 <title>Study Desk for law school</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Besley:wght@500;600;700&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=my0uuq4i">
+<link rel="stylesheet" href="app.css?v=my0x9zsi">
 <style>
 :root{--gold:#e6c87c}
 body{min-height:100dvh;display:grid;grid-template-columns:1.35fr 1fr}
@@ -24,7 +24,7 @@ body{min-height:100dvh;display:grid;grid-template-columns:1.35fr 1fr}
 .vol[aria-pressed=true]{transform:translateY(-40px);filter:brightness(1.15);box-shadow:0 0 0 2px var(--gold),0 22px 40px #0009}.vol:active{transform:translateY(-30px) scale(.98)}
 .vol:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .door{display:grid;grid-template-rows:1fr auto;align-items:center;padding:28px clamp(18px,4.6vw,68px) 18px;min-width:0}.door form{width:100%;max-width:400px;justify-self:center}.door h2{font-size:32px;margin:0 0 4px}
-.door label{display:block;font-weight:600;font-size:15px;margin:16px 0 5px}.door .pri{width:100%;min-height:50px;margin-top:20px}.ok{color:var(--ok);font-weight:600}
+.door label{display:block;font-weight:600;font-size:15px;margin:16px 0 5px}.door .pri{width:100%;min-height:50px;margin-top:20px}.ok{color:var(--ok);font-weight:600}.eye{position:relative}.eye input{padding-right:78px}.eye button{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--accent,inherit);font:inherit;font-weight:700;min-height:40px;padding:0 14px;cursor:pointer}
 .foot{display:flex;justify-content:center;flex-wrap:wrap;gap:2px 18px;font-size:14px}.foot button{font-size:14.5px;color:var(--mute)}
 #info{border:0;border-radius:16px;padding:24px;max-width:480px;background:var(--card);color:var(--ink)}#info::backdrop{background:#160a28b3}#info h3{font-size:24px;margin:0 0 10px}#info li{margin:7px 0}#info ul{padding-left:20px}
 @media(max-width:900px){body{display:block}.say{padding-top:18px}.mid{padding:20px 0 4px;min-height:206px}.about p{font-size:16.5px;margin:6px 0 12px}
@@ -39,13 +39,13 @@ body{min-height:100dvh;display:grid;grid-template-columns:1.35fr 1fr}
 <div class="lib" role="group" aria-label="First-year books"></div><div class="shelf0"></div></div>
 <div class="door"><form id="f" novalidate><h2 id="h"></h2><p class="sub" id="s" style="margin:0"></p>
 <div id="em"><label for="e">Email</label><input id="e" type="email" autocomplete="email" inputmode="email"></div>
-<div id="pw"><label for="p" id="pl">Password</label><input id="p" type="password"></div>
-<div id="cd" hidden><label for="c">Sign-up code</label><input id="c" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
+<div id="pw"><label for="p" id="pl">Password</label><div class="eye"><input id="p" type="password" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" id="see" aria-pressed="false" aria-label="Show password">Show</button></div></div>
+<div id="cd" hidden><label for="c">Sign-up code, the one you were given</label><input id="c" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
 <p class="err" id="x" role="alert" hidden></p><p class="ok" id="o" role="status" hidden></p>
 <button class="pri" id="go"></button><div class="row" style="justify-content:space-between"><button type="button" class="link" id="a"></button><button type="button" class="link" id="b">Forgot password</button></div></form>
 <div class="foot"><button type="button" class="link" data-i="in">What’s inside</button><button type="button" class="link" data-i="pr">Privacy</button></div></div>
 <dialog id="info"></dialog>
-<script src="supabase.js?v=my0uuq4i"></script><script src="config.js?v=my0uuq4i"></script>
+<script src="supabase.js?v=my0x9zsi"></script><script src="config.js?v=my0x9zsi"></script>
 <script>
 const $=i=>document.getElementById(i);
 if(!DESK.url){$('f').innerHTML='<h2>Opening soon</h2><p class="sub">Sign-ups are being set up. Check back shortly.</p>'}
@@ -71,11 +71,13 @@ document.querySelector('.foot').onclick=e=>{const k=e.target.dataset.i;if(k){$('
 if(DESK.url){
 let m='in',reset=/type=recovery/.test(location.hash);
 const T={in:['Welcome back','','Sign in','Make an account'],up:['Make your account','This site is private right now, so you need a sign-up code.','Make account','I have an account'],forgot:['Reset your password','We will email you a link.','Send the link','Back to sign in'],new:['Choose a new password','','Save password','Back to sign in']};
-function show(k){m=k;const t=T[k];$('h').textContent=t[0];$('s').textContent=t[1];$('go').textContent=t[2];$('a').textContent=t[3];$('b').hidden=k!=='in';$('cd').hidden=k!=='up';$('em').hidden=k==='new';$('pw').hidden=k==='forgot';$('p').autocomplete=k==='in'?'current-password':'new-password';$('pl').textContent=k==='in'?'Password':'Password, 8 characters or more';$('x').hidden=$('o').hidden=true}
+const see=on=>{$('p').type=on?'text':'password';$('see').textContent=on?'Hide':'Show';$('see').setAttribute('aria-pressed',on);$('see').setAttribute('aria-label',on?'Hide password':'Show password')};
+$('see').onclick=()=>{see($('p').type==='password');$('p').focus()};
+function show(k){m=k;see(false);const t=T[k];$('h').textContent=t[0];$('s').textContent=t[1];$('go').textContent=t[2];$('a').textContent=t[3];$('b').hidden=k!=='in';$('cd').hidden=k!=='up';$('em').hidden=k==='new';$('pw').hidden=k==='forgot';$('p').autocomplete=k==='in'?'current-password':'new-password';$('pl').textContent=k==='in'?'Password':'Make up a password, 8 characters or more';$('x').hidden=$('o').hidden=true}
 const bad=t=>{$('x').textContent=t;$('x').hidden=false;$('o').hidden=true},ok=t=>{$('o').textContent=t;$('o').hidden=false;$('x').hidden=true};
 const words=e=>{const c=e.code||'';if(m==='up'&&(c==='unexpected_failure'||/saving new user/i.test(e.message||'')))return'That sign-up code did not work. Check it and try again.';if(c==='invalid_credentials')return'That email and password do not match.';if(c==='user_already_exists'||c==='email_exists')return'That email already has an account. Sign in instead.';if(c==='weak_password')return'Pick a longer or less common password.';if(c==='email_not_confirmed')return'Open the link we emailed you first, then sign in.';if(/rate_limit/.test(c))return'Too many tries. Wait a few minutes and try again.';if(/email_address/.test(c))return'That email address was not accepted. Check it for typos.';if(!e.status)return'No connection. Check your internet and try again.';return'That did not work. Try again in a minute.'};
 $('a').onclick=()=>show(m==='in'?'up':'in');$('b').onclick=()=>show('forgot');
-$('f').onsubmit=async ev=>{ev.preventDefault();const email=$('e').value.trim(),password=$('p').value;
+$('f').onsubmit=async ev=>{ev.preventDefault();see(false);const email=$('e').value.trim(),password=$('p').value;
   if(m!=='new'&&!/^\S+@\S+\.\S+$/.test(email))return bad('Enter your email address.');if(m!=='forgot'&&!password)return bad('Enter a password.');if((m==='up'||m==='new')&&password.length<8)return bad('Use 8 characters or more.');if(m==='up'&&!$('c').value.trim())return bad('Enter your sign-up code.');
   $('go').disabled=true;let r;
   try{if(m==='in')r=await sb.auth.signInWithPassword({email,password});else if(m==='up'){r=await sb.auth.signUp({email,password,options:{emailRedirectTo:here,data:{code:$('c').value.trim().toUpperCase()}}});if(!r.error&&!r.data.session){const t=await sb.auth.signInWithPassword({email,password});if(!t.error)r=t}}else if(m==='forgot')r=await sb.auth.resetPasswordForEmail(email,{redirectTo:here});else r=await sb.auth.updateUser({password})}catch(e){r={error:e}}
