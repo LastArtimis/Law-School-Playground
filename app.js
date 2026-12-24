@@ -1633,7 +1633,7 @@ const DECK=window.PACK?PACK.deck||[]:JSON.parse($('deckData').textContent);
 
 /* ---------- saved data: every kind of record keeps a copy on the device and one in the account ---------- */
 const LSK='lb_app_v2';
-let D={app:{},ev:{},pl:{},fc:{},srs:{},log:{},gr:{},blt:{},ex:{},sit:{}},SY={};
+let D={app:{},ev:{},pl:{},fc:{},srs:{},log:{},gr:{},blt:{},ex:{},sit:{},td:{}},SY={};
 try{const o=JSON.parse(localStorage.getItem(LSK)||'null');if(o){Object.assign(D,o.D||{});SY=o.SY||{}}}catch(e){}
 let lsT=0;
 function lsNow(){clearTimeout(lsT);try{localStorage.setItem(LSK,JSON.stringify({D,SY}))}catch(e){}}
@@ -1658,7 +1658,7 @@ Object.keys(D).forEach(k=>{col[k]=Sync.sub(k);col[k].onSnapshot(docs=>{
 let laterT=0;function later(){clearTimeout(laterT);laterT=setTimeout(()=>{if($('dlg').open||ST)return;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&$('v-'+view).contains(a)){laterT=setTimeout(later,1500);return}draw()},120)}
 
 /* ---------- preferences and classes ---------- */
-const P0={newDay:10,maxDay:240,planMin:90,goal:45,days:[1,2,3,4,5,6],classes:[],sems:[]};
+const P0={swipe:1,newDay:10,maxDay:240,planMin:90,goal:45,days:[1,2,3,4,5,6],classes:[],sems:[]};
 const prefs=()=>Object.assign({},P0,D.app.prefs||{});
 function setPrefs(o){put('app','prefs',Object.assign({},D.app.prefs||{},o))}
 function classes(){
@@ -1683,7 +1683,7 @@ let toastT=0;
 function toast(m,act,fn){const t=$('toast2');t.innerHTML='<span></span>'+(act?`<button>${esc(act)}</button>`:'');t.firstChild.textContent=m;if(act)t.querySelector('button').onclick=()=>{t.hidden=true;fn()};t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,act?7000:3200)}
 window.toast=toast;
 let dlgInfo=null;
-function dialog(html,info){const d=$('dlg');d.innerHTML='<form method="dialog">'+html+'</form>';dlgInfo=info||null;if(!d.open)d.showModal();d.scrollTop=0;const f=d.querySelector('form');f.onsubmit=e=>{e.preventDefault();const b=d.querySelector('[data-ok]');if(b)b.click()};return f}
+function dialog(html,info){const d=$('dlg');d.innerHTML='<form method="dialog">'+html+'</form>';dlgInfo=info||null;delete d.dataset.dirty;if(!d.open)d.showModal();d.scrollTop=0;const f=d.querySelector('form');f.onsubmit=e=>{e.preventDefault();const b=d.querySelector('[data-ok]');if(b)b.click()};return f}
 const shut=()=>{dlgInfo=null;if($('dlg').open)$('dlg').close()};
 $('dlg').addEventListener('close',()=>{dlgInfo=null;later()});
 const val=i=>$(i).value.trim();
@@ -1804,7 +1804,8 @@ function showCard(){
     body=`<div class="fc back" style="--c:${color(c.cls)}"><div class="k"><span>${esc(c.cls)} · ${esc(c.sec||'')}</span><span>${tag}</span></div>${c.long?'':`<h3>${esc(c.t)}</h3>`}${t?`<div><b>${t.pct}% of the words.</b> Red words are the ones you left out.</div><div class="a">${t.html}</div>`:`<div class="a">${plain(c.b)}</div>`}${c.w?`<div class="sub">Use it: ${esc(c.w)}</div>`:''}${(c.c||[]).length?'<ul>'+c.c.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':''}${r&&r.l>=4?'<div class="sub">You keep missing this one. Rewriting it in your own words usually fixes that.</div>':''}<div class="sub">${esc(c.src||(c.mine?'Your card':''))}</div></div>`;
   }
   const g=ST.back?`<div class="gr">${['Missed it','Hard','Got it','Easy'].map((l,i)=>`<button class="${['g0','','g2b',''][i]}" data-g="${i}">${l}<small>${gapText(next(r,i,c.cls))}</small></button>`).join('')}</div>`:`<button class="pri" data-s="flip" style="width:100%;min-height:56px">${ST.type?'Check my answer':'Show answer'}</button>`;
-  o.innerHTML=`<div class="full"><div class="fh"><button class="ib" data-s="x" aria-label="Close">×</button><div class="bar2"><i style="width:${ST.done/(ST.done+left+1)*100}%"></i></div><span>${left+1} left</span></div><div class="stage">${body}</div><div class="fb">${g}<div class="row" style="justify-content:space-between;margin-top:6px"><button class="link" data-s="undo" ${ST.hist.length?'':'disabled'}>Undo</button><button class="link" data-s="type">${ST.type?'Say it instead':'Type it instead'}</button><button class="link" data-s="edit">Edit card</button></div></div></div>`;
+  o.innerHTML=`<div class="full"><div class="fh"><button class="ib" data-s="x" aria-label="Close">×</button><div class="bar2"><i style="width:${ST.done/(ST.done+left+1)*100}%"></i></div><span>${left+1} left</span></div><div class="stage">${body}</div><div class="fb">${prefs().swipe===0?'':`<p class="swh">${ST.back?'Swipe right if you got it, left if you missed it'+(c.long?'':', up for easy, down for hard'):'Tap or swipe the card to turn it over'}</p>`}${g}<div class="row" style="justify-content:space-between;margin-top:6px"><button class="link" data-s="undo" ${ST.hist.length?'':'disabled'}>Undo</button><button class="link" data-s="type">${ST.type?'Say it instead':'Type it instead'}</button><button class="link" data-s="edit">Edit card</button></div></div></div>`;
+  const f=o.querySelector('.fc');if(f&&stageFits())f.classList.add('fits');
 }
 function wordCheck(orig,typed){
   const nm=w=>(w.toLowerCase().replace(/[“”"‘’'`*]/g,'').match(/[a-z0-9]+/g)||[]).join(''),O=orig.split(/(\s+)/),ow=[],ix=[];
@@ -1830,7 +1831,7 @@ function doneCards(){
 }
 function closeStudy(){ST=null;$('over').innerHTML='';lsNow();draw()}
 $('over').addEventListener('click',e=>{
-  if(!ST)return;const b=e.target.closest('button');if(!b){if(e.target.closest('#fcard')&&!e.target.closest('textarea'))flip();return}
+  if(!ST||ST.fly)return;const b=e.target.closest('button');if(!b){if(e.target.closest('#fcard')&&!e.target.closest('textarea'))flip();return}
   if(b.dataset.g){grade(+b.dataset.g);return}
   const s=b.dataset.s;if(s==='x')closeStudy();else if(s==='flip')flip();else if(s==='undo')undo();
   else if(s==='type'){ST.type=ST0.type=!ST.type;ST.back=false;ST.typed=null;showCard()}
@@ -1839,6 +1840,9 @@ $('over').addEventListener('click',e=>{
 addEventListener('keydown',e=>{
   if(!ST||$('dlg').open||/TEXTAREA|INPUT/.test((e.target||{}).tagName))return;
   if(e.key===' '||e.key==='Enter'){if(e.target.tagName==='BUTTON'&&ST.back)return;e.preventDefault();ST.cur&&(ST.back?grade(2):flip())}
+  else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();cardGo(e.key==='ArrowRight'?'right':'left')}
+  else if((e.key==='ArrowUp'||e.key==='ArrowDown')&&stageFits()){e.preventDefault();cardGo(e.key==='ArrowUp'?'up':'down')}
+  else if(ST.fly)return;
   else if(ST.back&&'1234'.includes(e.key))grade(+e.key-1);else if(e.key==='u')undo();else if(e.key==='Escape')closeStudy();
 });
 
@@ -1920,39 +1924,47 @@ function upcoming(n){const t=today();return Object.values(D.ev).filter(e=>KEY(e)
 function cdRow(e){const n=gap(today(),e.date),p=planOf(e.id),can=['exam','due'].includes(e.type);let s=nice(e.date)+(e.start?', '+clock(e.start):'')+(e.cls?' · '+e.cls:'');
   if(p){const d=p.tasks.filter(t=>t.done).length;s+=` · plan ${d} of ${p.tasks.length} done`}
   return `<div class="cd${n<=7?' soon':''}"><div class="d">${n<=0?'Now':n}<small>${n<=0?'':n===1?'day':'days'}</small></div><div><b>${esc(e.title)}</b><small>${esc(s)}</small></div>${p?`<button class="sm" data-k="plan" data-id="${esc(p.id)}">Plan</button>`:can?`<button class="sm pri" data-k="mk" data-id="${esc(e.id)}">Make a plan</button>`:`<button class="sm" data-k="ev" data-id="${esc(e.id)}">Open</button>`}</div>`}
-function taskRow(p,t,late){return `<div class="li${t.done?' done':''}"><input type="checkbox" data-k="tick" data-p="${esc(p.id)}" data-t="${esc(t.id)}" ${t.done?'checked':''} aria-label="Done"><div class="tx"><b>${esc(t.t)}</b><small>${late?'From '+nice(t.d)+' · ':''}${t.m} min · ${esc(p.title)}${p.day1?', day '+(gap(p.day1,t.d)+1):''}</small></div>${t.go&&!t.done?`<button class="sm" data-k="go" data-go="${esc(t.go)}">Start</button>`:''}</div>`}
+function taskRow(p,t,late){return `<div class="swr" data-sw="task"><div class="li${t.done?' done':''}"><input type="checkbox" data-k="tick" data-p="${esc(p.id)}" data-t="${esc(t.id)}" ${t.done?'checked':''} aria-label="Done"><div class="tx"><b>${esc(t.t)}</b><small>${late?'From '+nice(t.d)+' · ':''}${t.m} min · ${esc(p.title)}${p.day1?', day '+(gap(p.day1,t.d)+1):''}</small></div>${t.go&&!t.done?`<button class="sm" data-k="go" data-go="${esc(t.go)}">Start</button>`:''}</div></div>`}
 function evRow(e,d){return `<div class="li"><span class="when">${e.start?clock(e.start):'All day'}</span><span class="dot" style="--c:${evColor(e)}"></span><div class="tx"><b>${esc(e.title)}</b><small>${esc([e.end2?'until '+clock(e.end2):'',e.loc,e.type==='class'?'':(TYPES[e.type]||[''])[0]].filter(Boolean).join(' · '))}</small></div><button class="sm" data-k="ev" data-id="${esc(e.id)}" data-d="${d}">Open</button></div>`}
-function dayPanel(d){const ev=on(d),ts=tasksOn(d);return `<div class="panel"><div class="vh" style="margin-bottom:6px;align-items:center"><h3 style="margin:0">${nice(d,{weekday:'long',month:'long',day:'numeric'})}</h3><button class="sm" data-k="add" data-d="${d}">Add</button></div>${ev.map(e=>evRow(e,d)).join('')}${ts.map(([p,t])=>taskRow(p,t)).join('')}${ev.length+ts.length?'':'<div class="emp">Nothing planned.</div>'}</div>`}
+function dayPanel(d){const ev=on(d),ts=tasksOn(d),td=tdOn(d);return `<div class="panel"><div class="vh" style="margin-bottom:6px;align-items:center"><h3 style="margin:0">${nice(d,{weekday:'long',month:'long',day:'numeric'})}</h3><button class="sm" data-k="add" data-d="${d}">Add</button></div>${ev.map(e=>evRow(e,d)).join('')}${ts.map(([p,t])=>taskRow(p,t)).join('')}${td.map(x=>tdRow(x,{noDate:1})).join('')}${ev.length+ts.length+td.length?'':'<div class="emp">Nothing planned.</div>'}</div>`}
 function sems(){const s=prefs().sems.slice();if(!s.length){const y=new Date().getFullYear(),m=new Date().getMonth();s.push(m<5?{name:'Spring '+y,start:y+'-01-10',end:y+'-05-15'}:m<7?{name:'Summer '+y,start:y+'-05-20',end:y+'-08-10'}:{name:'Fall '+y,start:y+'-08-18',end:y+'-12-15'})}return s.sort((a,b)=>a.start<b.start?-1:1)}
 function weekStart(d){return plus(d,-dt(d).getDay())}
 DRAW.calendar=function(){
   const v=cal.v,t=today();let title,body;
-  if(v==='week'){
+  if(v==='todo'){title='';body=todoView()}
+  else if(v==='week'){
     const s=weekStart(cal.d);title=nice(s,{month:'short',day:'numeric'})+' to '+nice(plus(s,6),{month:'short',day:'numeric'});
-    body='<div class="wk">'+[0,1,2,3,4,5,6].map(i=>{const d=plus(s,i),ev=on(d),ts=tasksOn(d);return `<div class="day${d===t?' today':''}"><div class="dh"><span>${DOW[i]}</span><b>${dt(d).getDate()}</b><button data-k="add" data-d="${d}" aria-label="Add on ${nice(d)}">+</button></div><div>${ev.map(e=>`<button class="chip2${KEY(e)?' big':''}" style="--c:${evColor(e)}" data-k="ev" data-id="${esc(e.id)}" data-d="${d}">${esc(e.title)}<small>${e.start?when(e):''}${e.start&&e.loc?' · ':''}${esc(e.loc||'')}</small></button>`).join('')}${ts.map(([p,x])=>`<button class="chip2 t${x.done?' done':''}" style="--c:${color(p.cls)}" data-k="plan" data-id="${esc(p.id)}">${esc(x.t)}<small>${x.m} min</small></button>`).join('')}</div></div>`}).join('')+'</div>';
+    body='<div class="wk calswipe">'+[0,1,2,3,4,5,6].map(i=>{const d=plus(s,i),ev=on(d),ts=tasksOn(d);return `<div class="day${d===t?' today':''}"><div class="dh"><span>${DOW[i]}</span><b>${dt(d).getDate()}</b><button data-k="add" data-d="${d}" aria-label="Add on ${nice(d)}">+</button></div><div>${ev.map(e=>`<button class="chip2${KEY(e)?' big':''}" style="--c:${evColor(e)}" data-k="ev" data-id="${esc(e.id)}" data-d="${d}">${esc(e.title)}<small>${e.start?when(e):''}${e.start&&e.loc?' · ':''}${esc(e.loc||'')}</small></button>`).join('')}${ts.map(([p,x])=>`<button class="chip2 t${x.done?' done':''}" style="--c:${color(p.cls)}" data-k="plan" data-id="${esc(p.id)}">${esc(x.t)}<small>${x.m} min</small></button>`).join('')}${tdOn(d).map(x=>`<button class="chip2 t td${x.done?' done':''}" style="--c:${tdColor(x)}" data-k="tde" data-id="${esc(x.id)}">${esc(x.t)}${x.at?`<small>${clock(x.at)}</small>`:''}</button>`).join('')}</div></div>`}).join('')+'</div>';
   }else if(v==='month'){
     const m=cal.d.slice(0,7),f=weekStart(m+'-01');title=nice(m+'-01',{month:'long',year:'numeric'});let cells='';
-    for(let i=0;i<42;i++){const d=plus(f,i);if(i===35&&d.slice(0,7)!==m)break;const ev=on(d),ts=tasksOn(d),big=ev.filter(KEY),sm=ev.filter(e=>!KEY(e)),l=big.concat(sm);
-      cells+=`<button class="mc${d.slice(0,7)!==m?' out':''}${d===t?' today':''}${d===cal.d?' sel':''}" data-k="day" data-d="${d}" aria-label="${nice(d)}, ${pl(l.length+ts.length,'item')}"><span class="no">${dt(d).getDate()}</span>${l.slice(0,3).map(e=>`<span class="e${KEY(e)?' big':''}" style="--c:${evColor(e)}">${esc(e.title)}</span>`).join('')}${ts.length?`<span class="e" style="--c:var(--accent)">${pl(ts.length,'study task')}</span>`:''}<span class="dots">${big.map(e=>`<i class="big" style="--c:${evColor(e)}"></i>`).join('')}${sm.slice(0,4).map(e=>`<i style="--c:${evColor(e)}"></i>`).join('')}${ts.length?'<i style="--c:var(--accent)"></i>':''}</span></button>`}
-    body='<div class="g2"><div><div class="mo">'+DOW.map(x=>`<div class="wd">${x}</div>`).join('')+cells+'</div></div><div>'+dayPanel(cal.d)+'</div></div>';
+    for(let i=0;i<42;i++){const d=plus(f,i);if(i===35&&d.slice(0,7)!==m)break;const ev=on(d),ts=tasksOn(d),td=tdOn(d).filter(x=>!x.done),big=ev.filter(KEY),sm=ev.filter(e=>!KEY(e)),l=big.concat(sm);
+      cells+=`<button class="mc${d.slice(0,7)!==m?' out':''}${d===t?' today':''}${d===cal.d?' sel':''}" data-k="day" data-d="${d}" aria-label="${nice(d)}, ${pl(l.length+ts.length+td.length,'item')}"><span class="no">${dt(d).getDate()}</span>${l.slice(0,3).map(e=>`<span class="e${KEY(e)?' big':''}" style="--c:${evColor(e)}">${esc(e.title)}</span>`).join('')}${ts.length?`<span class="e" style="--c:var(--accent)">${pl(ts.length,'study task')}</span>`:''}${td.slice(0,2).map(x=>`<span class="e td" style="--c:${tdColor(x)}">${esc(x.t)}</span>`).join('')}<span class="dots">${big.map(e=>`<i class="big" style="--c:${evColor(e)}"></i>`).join('')}${sm.slice(0,4).map(e=>`<i style="--c:${evColor(e)}"></i>`).join('')}${ts.length?'<i style="--c:var(--accent)"></i>':''}${td.slice(0,3).map(x=>`<i class="o" style="--c:${tdColor(x)}"></i>`).join('')}</span></button>`}
+    body='<div class="g2"><div><div class="mo calswipe">'+DOW.map(x=>`<div class="wd">${x}</div>`).join('')+cells+'</div></div><div>'+dayPanel(cal.d)+'</div></div>';
   }else{
     const S=sems();let i=cal.sem;if(i==null||!S[i]){i=S.findIndex(s=>s.end>=t);if(i<0)i=S.length-1}cal.sem=i;const s=S[i];title=s.name;let r='',w=weekStart(s.start),n=1;
     while(w<=s.end&&n<40){const ks=[],ids=new Set();let c='';for(let k=0;k<7;k++){const d=plus(w,k),ev=on(d).filter(KEY);ev.forEach(e=>{if(!ids.has(e.id)){ids.add(e.id);ks.push([e,d])}});const x=ev.find(e=>e.type==='exam')||ev[0];c+=`<button data-k="gow" data-d="${d}" class="${x?'x':''}${offDay(d)&&!x?' off':''}${d===t?' now':''}" style="${x?'--c:'+evColor(x):''}" aria-label="${nice(d)}">${dt(d).getDate()}</button>`}
       const load=[0,1,2,3,4,5,6].reduce((a,k)=>a+tasksOn(plus(w,k)).reduce((b,[,x])=>b+x.m,0),0);
       r+=`<div class="sw${w<=t&&plus(w,6)>=t?' now':''}"><div class="w"><b>Week ${n}</b><small>${nice(w,{month:'short',day:'numeric'})}</small></div><div class="cells">${c}</div><div class="ks">${ks.map(([e,d])=>`<button style="--c:${evColor(e)}" data-k="ev" data-id="${esc(e.id)}" data-d="${d}">${nice(d,{month:'short',day:'numeric'})}: ${esc(e.title)}</button>`).join('')}${load?`<span class="sub">${dur(Math.round(load/15)*15)} of study planned</span>`:''}</div></div>`;w=plus(w,7);n++}
-    body='<div class="panel">'+r+'</div>';
+    body='<div class="panel calswipe">'+r+'</div>';
   }
   const up=upcoming(6),ps=Object.values(D.pl);
   return `<div class="vh"><div><h2>Calendar</h2><p>Put in school dates and your own life. Add an exam or a due date and it builds a study plan around both.</p></div><div class="row" style="margin:0"><button class="pri" data-k="add">Add a date</button></div></div>
-  <div class="calbar"><div class="seg2">${[['week','Week'],['month','Month'],['sem','Semester']].map(([k,l])=>`<button data-k="v" data-v="${k}" aria-pressed="${v===k}">${l}</button>`).join('')}</div><h3>${esc(title)}</h3><button class="ib" data-k="mv" data-n="-1" aria-label="Earlier">‹</button><button data-k="now">Today</button><button class="ib" data-k="mv" data-n="1" aria-label="Later">›</button></div>${body}
-  <div class="g2" style="margin-top:16px"><div class="panel"><h3>Coming up</h3>${up.map(cdRow).join('')||'<div class="emp">No exams or due dates yet.<br><button class="pri" data-k="add">Add your first date</button></div>'}</div><div class="panel"><h3>Study plans</h3>${ps.map(planRow).join('')||'<div class="emp">Add an exam or due date, then press Make a plan.</div>'}<div class="row"><button class="sm" data-k="ics">Export to phone calendar</button><button class="sm" data-k="sems">Semester dates</button></div></div></div>`;
+  <div class="calbar"><div class="seg2">${[['week','Week'],['month','Month'],['sem','Semester'],['todo','To-do']].map(([k,l])=>`<button data-k="v" data-v="${k}" aria-pressed="${v===k}">${l}</button>`).join('')}</div>${v==='todo'?'':`<h3>${esc(title)}</h3><button class="ib" data-k="mv" data-n="-1" aria-label="Earlier">‹</button><button data-k="now">Today</button><button class="ib" data-k="mv" data-n="1" aria-label="Later">›</button>`}</div>${body}
+  ${v==='todo'?'':`<div class="g2" style="margin-top:16px"><div>${todoPanel()}</div><div><div class="panel"><h3>Coming up</h3>${up.map(cdRow).join('')||'<div class="emp">No exams or due dates yet.<br><button class="pri" data-k="add">Add your first date</button></div>'}</div><div class="panel"><h3>Study plans</h3>${ps.map(planRow).join('')||'<div class="emp">Add an exam or due date, then press Make a plan.</div>'}<div class="row"><button class="sm" data-k="ics">Export to phone calendar</button><button class="sm" data-k="sems">Semester dates</button></div></div></div></div>`}`;
 };
 function planRow(p){const d=p.tasks.filter(t=>t.done).length,late=p.tasks.filter(t=>!t.done&&t.d<today()).length;return `<div class="li"><div class="tx"><b>${esc(p.title)}</b><small>${d} of ${p.tasks.length} done${late?' · '+late+' behind':''}</small><div class="bar2" style="margin-top:7px"><i style="width:${p.tasks.length?d/p.tasks.length*100:0}%"></i></div></div>${late?`<button class="sm pri" data-k="catch" data-id="${esc(p.id)}">Catch me up</button>`:''}<button class="sm" data-k="plan" data-id="${esc(p.id)}">Open</button></div>`}
 function follow(g){const i=g.indexOf(':'),k=g.slice(0,i),c=g.slice(i+1);shut();if(k==='cards')study({cls:c});else if(k==='quiz'){LB.setClass(c);go('practice')}else if(k==='write'){window.openHub(c)}}
 function calClick(e){
   const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,id=b.dataset.id,d=b.dataset.d;
-  if(k==='v'){cal.v=b.dataset.v;try{localStorage.setItem('lb_calv',cal.v)}catch(x){}draw()}
-  else if(k==='mv'){const n=+b.dataset.n;if(cal.v==='week')cal.d=plus(cal.d,7*n);else if(cal.v==='month'){const x=dt(cal.d.slice(0,7)+'-01');x.setMonth(x.getMonth()+n);cal.d=iso(x)}else cal.sem=clamp(cal.sem+n,0,sems().length-1);draw()}
+  if(k==='tdx')tdTick(id,b.checked);
+  else if(k==='tde')tdForm(tdOf(id));
+  else if(k==='tdf'){tdF=b.dataset.v;draw()}
+  else if(k==='tdc'){tdD.cls=b.dataset.c;draw();const q=$('v-calendar').querySelector('.tdq');q.scrollIntoView({block:'center'});q.focus()}
+  else if(k==='tda')setPrefs({autoRem:b.checked?1:0}),draw();
+  else if(k==='tdn')Notification.requestPermission().then(draw);
+  else if(k==='tdv'){cal.v='todo';tdF='open';go('calendar')}
+  else if(k==='v'){cal.v=b.dataset.v;try{localStorage.setItem('lb_calv',cal.v)}catch(x){}draw()}
+  else if(k==='mv'){const n=+b.dataset.n;if(cal.v==='week')cal.d=plus(cal.d,7*n);else if(cal.v==='month'){const x=dt(cal.d.slice(0,7)+'-01');x.setMonth(x.getMonth()+n);cal.d=iso(x);if(cal.d.slice(0,7)===today().slice(0,7))cal.d=today()}else cal.sem=clamp(cal.sem+n,0,sems().length-1);draw()}
   else if(k==='now'){cal.d=today();cal.sem=null;draw()}
   else if(k==='day'){cal.d=d;draw()}
   else if(k==='gow'){cal.d=d;cal.v='week';draw()}
@@ -1997,14 +2009,148 @@ function semForm(){
 }
 async function ics(){
   const f=(d,t)=>d.replace(/-/g,'')+(t?'T'+t.replace(':','')+'00':''),x=s=>String(s||'').replace(/([\\;,])/g,'\\$1').replace(/\n/g,'\\n'),L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Study desk//EN'],st=f(today(),'00:00');
-  const add=(id,t,d,e)=>{L.push('BEGIN:VEVENT','UID:'+id+'@studydesk','DTSTAMP:'+st,'SUMMARY:'+x(t));if(e.start){L.push('DTSTART:'+f(d,e.start),'DTEND:'+f(d,e.end2||pad(Math.min(23,+e.start.slice(0,2)+1))+e.start.slice(2)))}else L.push('DTSTART;VALUE=DATE:'+f(d),'DTEND;VALUE=DATE:'+f(plus(e.end||d,1)));if(e.loc)L.push('LOCATION:'+x(e.loc));L.push('END:VEVENT')};
+  const add=(id,t,d,e,al)=>{L.push('BEGIN:VEVENT','UID:'+id+'@studydesk','DTSTAMP:'+st,'SUMMARY:'+x(t));if(e.start){L.push('DTSTART:'+f(d,e.start),'DTEND:'+f(d,e.end2||pad(Math.min(23,+e.start.slice(0,2)+1))+e.start.slice(2)))}else L.push('DTSTART;VALUE=DATE:'+f(d),'DTEND;VALUE=DATE:'+f(plus(e.end||d,1)));if(e.loc)L.push('LOCATION:'+x(e.loc));if(al)L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+x(t),'TRIGGER:'+(e.start?'PT0S':'PT9H'),'END:VALARM');L.push('END:VEVENT')};
   Object.values(D.ev).forEach(e=>{if((e.days||[]).length){const last=e.until||plus(e.date,180);for(let d=e.date,i=0;d<=last&&i<400;d=plus(d,1),i++)if(on(d).includes(e))add(e.id+d,e.title,d,Object.assign({},e,{end:''}))}else add(e.id,e.title,e.date,e)});
   Object.values(D.pl).forEach(p=>p.tasks.forEach(t=>{if(!t.done&&t.d>=today())add(t.id,'Study: '+t.t+' ('+t.m+' min)',t.d,{})}));
+  openTd().forEach(t=>{if(t.d&&t.d>=today())for(let i=0,d=t.d;i<(t.rep==='day'?60:t.rep?20:1);i++,d=plus(d,t.rep==='day'?1:7))add('td'+t.id+i,(t.cls&&!t.t.includes(t.cls)?t.cls+': ':'')+t.t,d,{start:t.at||''},1)});
   L.push('END:VCALENDAR');await saveFile('study-calendar.ics',L.join('\r\n'),'text/calendar');
 }
 async function saveFile(name,text,type){
   try{const d=typeof claude!=='undefined'?await claude.use('downloads'):null;if(d){await d.save({filename:name,data:new Blob([text],{type})});return true}
     if(typeof claude==='undefined'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();return true}toast('Downloads are not available here.')}catch(e){toast('The file was not saved.')}return false}
+
+/* ====================================================================== REMINDERS AND TO-DOS
+   One kind of record: t text, cls class, top topic, d date, at time, rep '' | day | week, n note, done time ticked.
+   Class, topic, date and time are read from what is typed. Reminders for exams, papers and readings come from the calendar and are saved only once touched. */
+const CLSWORDS=[/\bciv(il)?\.? ?pro(cedure)?\b/i,/\bcon(stitutional)?\.? ?law\b/i,/\bcrim(inal)?\.? ?pro(cedure)?\b/i,/\bcrim(inal law)?\b(?! ?pro)/i,/\bcontracts?\b/i,/\bproperty\b/i,/\btorts?\b/i,/\bevidence\b/i,/\b(legal|law) (research|writing)\b/i,/\b(professional responsibility|legal ethics|ethics)\b/i,/\bbus(iness)?\.? ?(orgs?|organizations|associations)\b/i,/\badmin(istrative)?\.? ?law\b/i,/\bwills\b|\btrusts\b/i,/\bfamily law\b/i,/\b(fed(eral)?\.? )?(income )?tax(ation)?\b/i];
+/* common topics for each subject in CLSWORDS order, so a new class is sorted before it has any cards */
+const TOPICS=['personal jurisdiction,subject matter jurisdiction,diversity jurisdiction,erie,venue,joinder,discovery,summary judgment,claim preclusion,issue preclusion,removal,pleading,class actions','equal protection,due process,commerce clause,first amendment,free speech,free exercise,establishment clause,strict scrutiny,judicial review,dormant commerce clause,separation of powers,standing','miranda,fourth amendment,search and seizure,exclusionary rule,right to counsel,warrant','mens rea,actus reus,homicide,felony murder,manslaughter,self-defense,conspiracy,accomplice liability,burglary,larceny','offer and acceptance,consideration,promissory estoppel,parol evidence,statute of frauds,ucc,breach,expectation damages,unconscionability','adverse possession,easement,future interests,estates in land,landlord-tenant,covenants,zoning,takings,recording act,rule against perpetuities','negligence,duty,causation,proximate cause,strict liability,battery,assault,false imprisonment,products liability,comparative negligence,res ipsa loquitur,defamation,nuisance','hearsay,character evidence,impeachment,best evidence,authentication,relevance,expert testimony,privilege,confrontation clause,present sense impression,excited utterance','memo,appellate brief,bluebook,legal citation','conflict of interest,conflicts of interest,confidentiality,competence,attorney-client privilege,candor,model rules,fee agreement','fiduciary duty,business judgment rule,piercing the veil,partnership,llc,derivative suit','chevron,rulemaking,arbitrary and capricious,apa','intestacy,holographic will,will contest,spendthrift','child custody,alimony,divorce,adoption','capital gains,deductions,gross income,tax basis'].map(l=>l.split(',').map(s=>[s,new RegExp('(^|[^a-z0-9])'+s+'([^a-z0-9]|$)')]).sort((a,b)=>b[0].length-a[0].length));
+const DULL=/^(law|laws|legal|rules?|advanced|intro|introduction|seminar|clinic|school|first|second|class|course|study|studies|practice|writing|reading)$/i;
+const rx=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+let TOPC=null,TOPk='';
+function topicList(){
+  const cs=classes(),k=cs.map(c=>c.n).join('|')+allCards().length;if(TOPC&&k===TOPk)return TOPC;const by={};
+  allCards().forEach(c=>{const add=(s,w)=>{s=String(s||'').replace(/^\s*(\d+|[IVX]+)[.)]\s*/,'').trim();if(s.length<5||s.length>46||/[?:]|cards$|^Questions you missed|^Which rule|^Terminology|^Start every/.test(s)||DULL.test(s))return;const l=s.toLowerCase(),o=by[l]||(by[l]={s,w,c:new Set(),top:c.sec&&!/cards$/.test(c.sec)?c.sec:s});o.c.add(c.cls);o.w=Math.max(o.w,w)};add(c.sec,2);add(c.t,1)});
+  TOPk=k;return TOPC=Object.values(by).map(o=>Object.assign(o,{re:new RegExp('(^|[^a-z0-9])'+rx(o.s.toLowerCase())+'(e?s)?([^a-z0-9]|$)')})).sort((a,b)=>b.s.length-a.s.length||b.w-a.w);
+}
+function guess(text){
+  const cs=classes(),low=text.toLowerCase();let best='',sc=0,top='';
+  cs.forEach(c=>{let s=0;const n=c.n.toLowerCase();if(low.includes(n))s=100+n.length;
+    if(!s&&CLSWORDS.some(r=>r.test(c.n)&&r.test(text)))s=60;
+    const ws=c.n.split(/[^A-Za-z&]+/).filter(w=>w&&!/^(of|and|the|in|to|for|I+|IV|V)$/i.test(w)),ini=ws.filter(w=>w!=='&').map(w=>w[0].toUpperCase()).join('');
+    if(!s&&ini.length>1&&(new RegExp('\\b'+ini+'\\b').test(text)||new RegExp('\\b'+ini.split('').join('&')+'\\b').test(text)))s=50;
+    if(!s&&ws.some(w=>w.length>4&&!DULL.test(w)&&new RegExp('\\b'+rx(w)+'\\b','i').test(text)))s=40;
+    if(!s&&c.prof){const p=c.prof.trim().split(/\s+/).pop();if(p.length>3&&new RegExp('\\b'+rx(p)+'\\b','i').test(text))s=30}
+    if(s&&c.on)s+=5;if(s>sc){sc=s;best=c.n}});
+  const hit=topicList().find(o=>(best?o.c.has(best)&&o.s.toLowerCase()!==best.toLowerCase():o.c.size===1)&&o.re.test(low));
+  if(hit){top=hit.s;if(!best)best=[...hit.c][0]}
+  if(!hit){
+    const ok=cs.filter(c=>best?c.n===best:c.on),found=[];ok.forEach(c=>CLSWORDS.forEach((r,i)=>{if(!r.test(c.n))return;const w=TOPICS[i].find(o=>o[1].test(low));if(w&&w[0]!==c.n.toLowerCase())found.push([c.n,w[0]])}));
+    if(found.length&&found.every(f=>f[0]===found[0][0])){best=found[0][0];top=found[0][1].replace(/^(ucc|apa|llc)$/,x=>x.toUpperCase());top=top[0].toUpperCase()+top.slice(1)}
+  }
+  return{cls:best,top};
+}
+const WD='sunday monday tuesday wednesday thursday friday saturday'.split(' '),MO='jan feb mar apr may jun jul aug sep oct nov dec'.split(' ');
+function readTodo(s){
+  let x=' '+s+' ',d='',at='',rep='';const t=today(),lead='(?:\\b(?:due|by|on|before|this)\\s+)*';
+  const cut=(re,f)=>{const m=x.match(new RegExp(re,'i'));if(m&&f(m)!==false)x=x.replace(m[0],' ')};
+  const wd=w=>WD.findIndex(y=>y.startsWith(w.toLowerCase().slice(0,3))),WR='(sunday|monday|tuesday|wednesday|thursday|friday|saturday|mon|tues?|wed|thurs?|fri)s?';
+  const ahead=i=>plus(t,((i-dt(t).getDay()+7)%7)||7);
+  const setT=(h,m,ap)=>{h=+h;m=+(m||0);if(h>23||m>59||(ap&&(h>12||!h)))return false;if(ap)h=h%12+(/p/i.test(ap)?12:0);else if(h<8)h+=12;at=pad(h)+':'+pad(m)};
+  cut('\\bevery\\s+'+WR+'\\b',m=>{rep='week';d=ahead(wd(m[1]))});
+  if(!rep)cut('\\b(?:every ?day|daily|each day)\\b',()=>{rep='day';d=t});
+  if(!rep)cut('\\b(?:every week|weekly)\\b',()=>{rep='week'});
+  cut('(?:\\b(?:at|by)\\s+|@\\s*)?\\b(\\d{1,2})(?::(\\d\\d))?\\s*(am|pm|a\\.m\\.|p\\.m\\.)(?![a-z])',m=>setT(m[1],m[2],m[3]));
+  if(!at)cut('(?:\\bat\\s+|@\\s*)(\\d{1,2})(?::(\\d\\d))?(?![\\d/:.-])\\b',m=>setT(m[1],m[2]));
+  if(!at)cut('(?:\\b(?:at|by)\\s+)?\\bnoon\\b',()=>{at='12:00'});
+  if(!d||rep==='week'&&!d){
+    cut(lead+'\\btonight\\b',()=>{d=t;at=at||'20:00'});
+    if(!d)cut(lead+'\\btoday\\b',()=>{d=t});
+    if(!d)cut(lead+'\\b(?:tomorrow|tmrw|tmr)\\b',()=>{d=plus(t,1)});
+    if(!d)cut('\\bin\\s+(\\d{1,2})\\s+(day|week)s?\\b',m=>{d=plus(t,m[1]*(/w/i.test(m[2])?7:1))});
+    if(!d)cut(lead+'\\bnext week\\b',()=>{d=plus(weekStart(t),8)});
+    if(!d)cut(lead+'\\bnext\\s+'+WR+'\\b',m=>{d=plus(weekStart(t),7+wd(m[1]))});
+    if(!d)cut(lead+'\\b'+WR+'\\b',m=>{d=ahead(wd(m[1]))});
+    const day=(mo,n,y)=>{if(mo<0||mo>11||n<1||n>31)return false;y=y?+(String(y).length===2?'20'+y:y):+t.slice(0,4);let r=iso(new Date(y,mo,n,12));if(+r.slice(8)!==+n)return false;if(r<t&&y===+t.slice(0,4))r=iso(new Date(y+1,mo,n,12));d=r};
+    if(!d)cut(lead+'\\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:,?\\s+(20\\d\\d))?\\b',m=>day(MO.indexOf(m[1].toLowerCase()),+m[2],m[3]));
+    if(!d)cut(lead+'\\b(\\d{1,2})/(\\d{1,2})(?:/(\\d{2,4}))?\\b',m=>day(m[1]-1,+m[2],m[3]));
+  }
+  if(at&&!d){const n=new Date();d=pad(n.getHours())+':'+pad(n.getMinutes())<at?t:plus(t,1)}
+  if(rep&&!d)d=t;
+  x=x.replace(/^\s*(?:please\s+)?remind me (?:to|about|that)?\s*/i,'').replace(/\s+/g,' ').replace(/\s+([,.;])/g,'$1').replace(/^[\s,;.-]+|[\s,;-]+$|\s+(?:due|by|on|at)$/gi,'').trim()||s.trim();
+  return{t:x[0]?x[0].toUpperCase()+x.slice(1):'',d,at,rep};
+}
+const autoOn=()=>prefs().autoRem!==0;
+function autoTodos(){
+  if(!autoOn())return[];const t=today(),o=[];
+  Object.values(D.ev).forEach(e=>{if((e.days||[]).length||e.date<t||e.done)return;
+    const L={exam:[[14,'2 weeks until '],[7,'1 week until '],[1,'1 day until ']],due:[[7,'1 week until due: '],[2,'2 days until due: '],[1,'1 day until due: ']],reading:[[1,'Read: ']]}[e.type]||[];
+    L.forEach(([n,w])=>{let d=plus(e.date,-n);if(d<t){if(e.type!=='reading')return;d=t}const id='a_'+e.id+'_'+n;if(!D.td[id])o.push({id,auto:1,ev:e.id,t:w+e.title,cls:e.cls||'',d,at:''})})});
+  return o;
+}
+const todos=()=>Object.values(D.td).filter(x=>!x.gone).concat(autoTodos());
+const tdOf=id=>D.td[id]||autoTodos().find(x=>x.id===id);
+const tdSort=(a,b)=>{const k=x=>(x.d||'9999')+(x.at||'99');return k(a)<k(b)?-1:k(a)>k(b)?1:(a.ts||0)-(b.ts||0)};
+const openTd=()=>todos().filter(x=>!x.done).sort(tdSort);
+const tdOn=d=>todos().filter(x=>x.d===d).sort(tdSort);
+const tdColor=x=>x.cls?color(x.cls):'#6a5f7d';
+const dayWord=d=>{const n=gap(today(),d);return n===0?'Today':n===1?'Tomorrow':n===-1?'Yesterday':n>1&&n<7?nice(d,{weekday:'long'}):nice(d)};
+function tdRow(x,o){
+  o=o||{};const late=!x.done&&x.d&&x.d<today(),bits=[];
+  if(x.d&&!o.noDate)bits.push(`<span class="${late?'late':''}">${dayWord(x.d)}${x.at?', '+clock(x.at):''}</span>`);else if(x.at)bits.push(clock(x.at));
+  if(x.cls&&!o.noCls)bits.push(esc(x.cls));if(x.top)bits.push(`<span class="topic">${esc(x.top)}</span>`);if(x.rep)bits.push(x.rep==='day'?'Every day':'Every week');if(x.auto)bits.push('From your calendar');
+  return `<div class="swr" data-sw="td"><div class="li td${x.done?' done':''}" style="--c:${tdColor(x)}"><input type="checkbox" class="rb" data-k="tdx" data-id="${esc(x.id)}" ${x.done?'checked':''} aria-label="Done: ${esc(x.t)}"><button class="tx" data-k="tde" data-id="${esc(x.id)}"><b>${esc(x.t)}</b><small>${bits.join(' · ')}</small>${x.n?`<small>${esc(x.n)}</small>`:''}</button></div></div>`;
+}
+let tdD={t:'',cls:null},tdF='open';
+function tdGuess(){const r=readTodo(tdD.t),g=guess(tdD.t);return Object.assign(r,{cls:tdD.cls==null?g.cls:tdD.cls,top:tdD.cls==null||tdD.cls===g.cls?g.top:''})}
+function tdHint(){
+  if(!tdD.t.trim())return tdD.cls?`<span class="chipc" style="--c:${color(tdD.cls)}">${esc(tdD.cls)}</span>`:'Name the class, topic or day and it sorts itself out.';
+  const g=tdGuess();return `<label class="chipc" style="--c:${g.cls?color(g.cls):'#6a5f7d'}"><select data-tdc aria-label="Class">${clsOpts(g.cls,'No class')}</select></label>${g.top?`<span class="chipc" style="--c:${color(g.cls)}">${esc(g.top)}</span>`:''}${g.d?`<span>${dayWord(g.d)}${g.at?', '+clock(g.at):''}</span>`:'<span>No date</span>'}${g.rep?`<span>${g.rep==='day'?'Every day':'Every week'}</span>`:''}`;
+}
+const tdAdd=()=>`<form class="tdadd"><div class="row" style="margin:0;flex-wrap:nowrap"><input class="tdq" value="${esc(tdD.t)}" placeholder="Add a to-do or reminder" aria-label="Add a to-do or reminder" autocomplete="off" enterkeyhint="done"><button class="pri">Add</button></div><div class="tdh">${tdHint()}</div></form>`;
+document.addEventListener('input',e=>{
+  const f=e.target.closest&&e.target.closest('.tdadd');if(!f)return;
+  if(e.target.dataset.tdc!=null)tdD.cls=e.target.value;else tdD.t=e.target.value;f.querySelector('.tdh').innerHTML=tdHint();
+});
+document.addEventListener('submit',e=>{
+  if(!e.target.matches('.tdadd'))return;e.preventDefault();if(!tdD.t.trim()){e.target.querySelector('.tdq').focus();return}
+  const g=tdGuess(),id=nid();put('td',id,g);tdD={t:'',cls:null};draw();const q=$('v-'+view).querySelector('.tdq');if(q)q.focus({preventScroll:true});
+  toast((g.cls?'Added to '+g.cls:'Added')+(g.d?', '+dayWord(g.d)+(g.at?' at '+clock(g.at):''):''),'Undo',()=>{drop('td',id);draw()});
+});
+function tdTick(id,on){
+  const x=tdOf(id);if(!x)return;const was=Object.assign({},x),fresh=!D.td[id];
+  if(on&&x.rep){let d=x.d||today();do{d=plus(d,x.rep==='day'?1:7)}while(d<=today());put('td',id,Object.assign({},x,{d}));toast('Done. Next one: '+dayWord(d),'Undo',()=>{put('td',id,was);bump({task:-1});draw()})}
+  else{put('td',id,Object.assign({},x,{done:on?Date.now():0}));if(on)toast('Done','Undo',()=>{fresh?drop('td',id):put('td',id,was);bump({task:-1});draw()})}
+  bump({task:on?1:-1});draw();
+}
+function tdKill(id){const x=tdOf(id);if(!x)return;const was=Object.assign({},x);if(x.auto)put('td',id,Object.assign({},x,{gone:1}));else drop('td',id);draw();toast('Deleted','Undo',()=>{x.auto?drop('td',id):put('td',id,was);draw()})}
+function tdForm(x){
+  dialog(`<h3>Edit to-do</h3><label for="tT">What</label><input id="tT" value="${esc(x.t)}" autocomplete="off"><label for="tC">Class</label><select id="tC">${clsOpts(x.cls,'No class')}</select><div class="two"><div><label for="tD">Date</label><input type="date" id="tD" value="${x.d||''}"></div><div><label for="tA">Remind me at</label><input type="time" id="tA" value="${x.at||''}"></div></div><label for="tR">Repeat</label><select id="tR">${[['','Never'],['day','Every day'],['week','Every week']].map(([v,l])=>`<option value="${v}" ${v===(x.rep||'')?'selected':''}>${l}</option>`).join('')}</select><label for="tN">Notes</label><textarea id="tN" rows="2">${esc(x.n||'')}</textarea><div class="row"><button type="button" class="pri" data-ok>Save</button><button type="button" data-no>Cancel</button><button type="button" id="tX">Delete</button></div>`);
+  const q=s=>$('dlg').querySelector(s);q('[data-no]').onclick=shut;$('tX').onclick=()=>{shut();tdKill(x.id)};
+  q('[data-ok]').onclick=()=>{const t=val('tT');if(!t){$('tT').focus();return}const at=$('tA').value,rep=$('tR').value,c=$('tC').value;put('td',x.id,Object.assign({},x,{t,cls:c,top:c===x.cls?x.top||'':'',at,rep,d:$('tD').value||(at||rep?today():''),n:val('tN')}));shut();draw();toast('Saved')};
+}
+function todoView(){
+  const t=today(),all=todos(),op=openTd(),F={today:op.filter(x=>x.d&&x.d<=t),open:op.filter(x=>!x.auto||x.d<=plus(t,14)),done:all.filter(x=>x.done).sort((a,b)=>b.done-a.done).slice(0,80)},l=F[tdF],by={};
+  l.forEach(x=>(by[x.cls||'']=by[x.cls||'']||[]).push(x));
+  const names=classes().filter(c=>by[c.n]||(tdF==='open'&&c.on)).map(c=>c.n);Object.keys(by).forEach(n=>{if(n&&!names.includes(n))names.push(n)});names.sort((a,b)=>!!by[b]-!!by[a]);if(by['']||tdF==='open')names.push('');
+  return `<div class="panel" style="margin-bottom:14px">${tdAdd()}</div><div class="tdf">${[['open','To do'],['today','Today'],['done','Done']].map(([k,n])=>`<button data-k="tdf" data-v="${k}" aria-pressed="${tdF===k}"><b>${F[k].length}</b>${n}</button>`).join('')}</div>
+  ${names.length?`<div class="tdls">${names.map(n=>{const r=by[n]||[];return `<section class="tdl" style="--c:${n?color(n):'#6a5f7d'}"><header><h3>${esc(n||'Everything else')}</h3><span>${r.length||''}</span>${tdF==='open'?`<button data-k="tdc" data-c="${esc(n)}" aria-label="Add to ${esc(n||'Everything else')}">+</button>`:''}</header>${r.map(x=>tdRow(x,{noCls:1})).join('')||'<div class="emp">All clear</div>'}</section>`}).join('')}</div>`:`<div class="emp">${tdF==='done'?'Nothing ticked off yet.':'Nothing due today.'}</div>`}
+  <div class="panel" style="margin-top:14px"><label class="ck1"><input type="checkbox" data-k="tda" ${autoOn()?'checked':''}> Make reminders from my exams, papers and readings</label>${'Notification' in window&&window.WEB?(Notification.permission==='granted'?'<p class="sub">Timed reminders pop up on this device while the site is open.</p>':Notification.permission==='default'?'<div class="row"><button class="sm" data-k="tdn">Pop up timed reminders on this device</button></div>':''):''}<p class="sub">To get alerts when the site is closed, send them to your phone’s calendar.</p><div class="row"><button class="sm" data-k="ics">Export to phone calendar</button></div></div>`;
+}
+function todoPanel(){
+  const t=today(),l=openTd().filter(x=>!x.auto||x.d<=plus(t,7)),s=l.slice(0,6);
+  return `<div class="panel tdp"><div class="vh" style="margin-bottom:8px;align-items:center"><h3 style="margin:0">Reminders and to-dos</h3><button class="sm" data-k="tdv">See all${l.length>6?' '+l.length:''}</button></div>${tdAdd()}${s.map(x=>tdRow(x)).join('')}</div>`;
+}
+/* a timed reminder shows on screen when its minute comes, once per device */
+let rung={};try{rung=JSON.parse(localStorage.getItem('lb_rung')||'{}')}catch(e){}
+function ring(){
+  const n=new Date(),t=today(),hm=pad(n.getHours())+':'+pad(n.getMinutes());
+  Object.values(D.td).forEach(x=>{if(x.done||x.gone||!x.at||x.d!==t||x.at>hm||mins(hm)-mins(x.at)>60||rung[x.id]===t+x.at)return;
+    rung[x.id]=t+x.at;for(const k in rung)if(!D.td[k])delete rung[k];try{localStorage.setItem('lb_rung',JSON.stringify(rung))}catch(e){}
+    toast('Reminder: '+x.t,'Done',()=>tdTick(x.id,true));
+    try{if('Notification' in window&&Notification.permission==='granted')new Notification(x.t,{body:x.cls||'Study Desk',tag:x.id})}catch(e){}});
+}
+setInterval(ring,20000);setTimeout(ring,4000);
 
 /* ---------- study plans ---------- */
 const GO={cards:c=>'cards:'+c,quiz:c=>LB.cards().some(x=>x.cls===c)?'quiz:'+c:'',write:c=>window.hasHub(c)?'write:'+c:''};
@@ -2086,7 +2232,7 @@ DRAW.today=function(){
   const books=act.map((c,i)=>{const k=tally(c.n),p=k.n?Math.round(k.known/k.n*100):0;return `<button class="book" style="--c:${c.color};height:${[214,188,226,200,218,192,208,196][i%8]}px" data-b="${esc(c.n)}" aria-label="${esc(c.n)}: ${pl(k.n,'card')}, ${k.due} due"><i class="a"></i><b>${esc(c.n)}</b><em></em><i class="b"></i><u>${k.n?(k.due||(k.neu&&nl)?`${k.due||Math.min(k.neu,nl)}<small>${k.due?'due':'new'}</small>`:`${p}%<small>known</small>`):'+<small>add</small>'}</u></button>`}).join('');
   if(!cs.length)return firstRun();
   return `<div class="shelf"><div class="top"><div><h2>${h<12?'Good morning':h<18?'Good afternoon':'Good evening'}</h2><p>${esc(line)}</p></div><div class="stats"><div><b>${streak()}</b><span>day streak</span></div><div><b>${done}</b><span>of ${goal} min</span></div><div><b>${lg.cards||0}</b><span>cards today</span></div></div></div><div class="row">${run?'<button data-t="quiz" class="hotb">Finish your quiz</button>':''}<button data-t="cards">Study ${due+nl?'today’s cards':'cards'}</button><button data-t="timer">${TM.on?'Timer running':'Start a timer'}</button></div><div class="books">${books}</div><div class="plank"></div></div>
-  <div class="g2"><div><div class="panel"><div class="vh" style="margin-bottom:4px;align-items:center"><h3 style="margin:0">${nice(t,{weekday:'long',month:'long',day:'numeric'})}</h3><button class="sm" data-k="add" data-d="${t}">Add</button></div>${late.length?`<div class="row" style="margin:6px 0">${[...new Set(late.map(x=>x[0]))].map(p=>`<button class="sm pri" data-k="catch" data-id="${esc(p.id)}">Catch me up: ${esc(p.title)}</button>`).join('')}</div>`:''}${ev.map(e=>evRow(e,t)).join('')}${ts.map(([p,x])=>taskRow(p,x)).join('')}<div class="li"><span class="when">Cards</span><div class="tx"><b>${due?pl(due,'card')+' due':'No reviews due'}</b><small>${nl?'and up to '+nl+' new':'New cards are done for today'}</small></div>${due+nl?'<button class="sm" data-t="cards">Start</button>':''}</div></div>${weakPanel()}</div>
+  <div class="g2"><div><div class="panel"><div class="vh" style="margin-bottom:4px;align-items:center"><h3 style="margin:0">${nice(t,{weekday:'long',month:'long',day:'numeric'})}</h3><button class="sm" data-k="add" data-d="${t}">Add</button></div>${late.length?`<div class="row" style="margin:6px 0">${[...new Set(late.map(x=>x[0]))].map(p=>`<button class="sm pri" data-k="catch" data-id="${esc(p.id)}">Catch me up: ${esc(p.title)}</button>`).join('')}</div>`:''}${ev.map(e=>evRow(e,t)).join('')}${ts.map(([p,x])=>taskRow(p,x)).join('')}<div class="li"><span class="when">Cards</span><div class="tx"><b>${due?pl(due,'card')+' due':'No reviews due'}</b><small>${nl?'and up to '+nl+' new':'New cards are done for today'}</small></div>${due+nl?'<button class="sm" data-t="cards">Start</button>':''}</div></div>${todoPanel()}${weakPanel()}</div>
   <div><div class="panel"><h3>Coming up</h3>${up.map(cdRow).join('')||'<div class="emp">Put in your exams and due dates, and each one gets a countdown and a study plan.<br><button class="pri" data-k="add">Add a date</button></div>'}</div>${tomorrow()}</div></div>`;
 };
 function firstRun(){return `<div class="shelf" style="padding-bottom:24px"><h2>Set up your desk</h2><p style="color:#e2d4f8">It starts empty. Everything you add is yours, and other students cannot see it.</p></div><div class="panel">${[['fcls','Add your classes','They go on your shelf, each with its own cards and color.'],['fhub','Add a professor','Exam format, writing style and rules. Rules turn into flash cards.'],['fdate','Add an exam or due date','You get a countdown and a study plan built around your life.']].map(([k,t,s])=>`<div class="li"><div class="tx"><b>${t}</b><small>${s}</small></div><button class="pri sm" data-t="${k}">Add</button></div>`).join('')}</div>`}
@@ -2120,7 +2266,7 @@ $('v-games').addEventListener('click',e=>{const b=e.target.closest('[data-g]');i
 const frame=(t,b,f)=>{$('over').innerHTML=`<div class="full"><div class="fh"><button class="ib" data-x aria-label="Close">×</button><b style="flex:1">${t}</b><span id="gS"></span></div>${b}${f||''}</div>`;$('over').querySelector('[data-x]').onclick=closeGame};
 let gT=0;function closeGame(){clearInterval(gT);$('over').innerHTML='';draw()}
 /* typing: the full Black Letter Typing page, in its own frame. Its history is saved with everything else. */
-function typing(){frame('Black Letter Typing','<iframe id="tyf" src="typing.html?v=my0tl0or" title="Black Letter Typing"></iframe>')}
+function typing(){frame('Black Letter Typing','<iframe id="tyf" src="typing.html?v=my0uuq4i" title="Black Letter Typing"></iframe>')}
 function sendTyping(){const f=$('tyf');if(!f||!f.contentWindow)return;const names={};
   f.contentWindow.postMessage({blt:'load',state:(D.blt.state||{}).s||null,rules:allCards().filter(c=>(c.r||c.mine)&&c.b.length<900).map(c=>({id:'x-'+c.id,subj:names[c.cls]||c.cls,title:c.t.slice(0,90),text:c.b.replace(/\*\*/g,'')}))},'*')}
 addEventListener('message',e=>{const f=$('tyf');if(!f||e.source!==f.contentWindow||!e.data)return;if(e.data.blt==='ready')sendTyping();else if(e.data.blt==='save'){const s=e.data.state,o=((D.blt.state||{}).s||{}).days||{},t=today();const add=((s.days||{})[t]||0)-(o[t]||0);if(add>0)bump({min:add/60,type:1});if(s.history&&s.history.length>600)s.history=s.history.slice(-600);put('blt','state',{s},true)}});
@@ -2182,7 +2328,7 @@ DRAW.settings=function(){
   const p=prefs(),num=(k,l,o)=>`<label class="fl" for="s_${k}">${l}</label><select id="s_${k}" data-pf="${k}">${o.map(([v,t])=>`<option value="${v}" ${v===p[k]?'selected':''}>${t}</option>`).join('')}</select>`,th=document.documentElement.dataset.theme0;
   return `<div class="vh"><div><h2>More</h2></div></div><div class="moregrid">${[['write','Writing hub'],['games','Games'],['progress','Progress'],['rules','Civ Pro rules']].filter(x=>x[0]!=='rules'||RULES).concat(window.WEB?WEB.pages.views.map(p=>[p.k,p.l]):[]).map(([k,l])=>`<button data-m="${k}">${ic(k)}${l}</button>`).join('')}</div>
   <div class="g2"><div><div class="panel"><h3>Your classes</h3><p class="sub">Switched-on classes are on your shelf and in the daily cards.</p>${classes().map(c=>`<div class="cl"><input type="color" value="${c.color}" data-co="${esc(c.n)}" aria-label="Color for ${esc(c.n)}"><div><b>${esc(c.n)}</b><small>${esc([c.prof,c.sem].filter(Boolean).join(' · '))}</small></div><div class="row" style="margin:0;align-items:center"><button class="sm" data-ce="${esc(c.n)}">Edit</button><input type="checkbox" data-cn="${esc(c.n)}" ${c.on?'checked':''} aria-label="${esc(c.n)} on"></div></div>`).join('')}<div class="row"><button data-m="cls">Add a class</button></div></div></div>
-  <div><div class="panel"><h3>Study habits</h3>${num('newDay','New flash cards a day',[5,10,15,20,30,40].map(n=>[n,n]))}${num('goal','Daily study goal',[15,30,45,60,90,120,180].map(n=>[n,dur(n)]))}${num('maxDay','Most study to plan in one day',[120,180,240,300,360,480].map(n=>[n,dur(n)]))}</div>
+  <div><div class="panel"><h3>Study habits</h3>${num('newDay','New flash cards a day',[5,10,15,20,30,40].map(n=>[n,n]))}${num('goal','Daily study goal',[15,30,45,60,90,120,180].map(n=>[n,dur(n)]))}${num('swipe','Swiping',[[1,'On'],[0,'Off, buttons only']])}${num('maxDay','Most study to plan in one day',[120,180,240,300,360,480].map(n=>[n,dur(n)]))}</div>
   <div class="panel"><h3>Saving and backup</h3><p class="syncstat">${esc(Sync.text())}</p><div class="row"><button data-m="bk">Save a backup file</button><button data-m="rs">Restore a backup</button></div><input type="file" id="bkf" accept=".json,application/json" hidden></div></div></div>`;
 };
 $('v-settings').addEventListener('change',e=>{const d=e.target.dataset;if(d.pf){setPrefs({[d.pf]:+e.target.value});toast('Saved')}else if(d.co){saveClass(d.co,{color:e.target.value})}else if(d.cn){saveClass(d.cn,{on:e.target.checked});nav()}else if(e.target.id==='bkf'&&e.target.files[0])restore(e.target.files[0])});
@@ -2193,6 +2339,77 @@ function classForm(c){
 }
 const backupFile=()=>saveFile('study-backup-'+today()+'.json',JSON.stringify({app:'2L_Fall26',at:Date.now(),D,LB:LB.dump(),WS:window.hubDump()}),'application/json').then(x=>x&&toast('Backup saved'));
 async function restore(f){try{const o=JSON.parse(await f.text());if(o.pack&&window.WEB){await WEB.savePack(o.pack);return}if(o.app!=='2L_Fall26'||!o.D)throw 0;for(const k in D)for(const id in o.D[k]||{}){const l=D[k][id],r=o.D[k][id];const m=l?mergeIn(k,l,r):r;put(k,id,m)}LB.load(o.LB);window.hubLoad(o.WS);toast('Backup restored. Newer work was kept.');draw()}catch(e){toast('That file is not a backup from this app.')}}
+
+/* ====================================================================== SWIPES
+   Finger, mouse drag and trackpad share one path: find what is under the finger, follow it, then act past a set distance.
+   Buttons still do everything a swipe does. */
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const TABS=['today','calendar','cards','practice','settings'];
+const sideways=(t,stop)=>{for(let e=t;e&&e!==stop;e=e.parentElement)if(e.scrollWidth>e.clientWidth+4&&/auto|scroll/.test(getComputedStyle(e).overflowX))return true;return false};
+const slideIn=(el,dir)=>{if(!el||calm())return;el.classList.remove('inL','inR');void el.offsetWidth;el.classList.add(dir==='left'?'inR':'inL');setTimeout(()=>el.classList.remove('inL','inR'),320)};
+const OUT={right:[2,'Got it','ok'],left:[0,'Missed it','bad'],up:[3,'Easy','ok'],down:[1,'Hard','hot']};
+function cardGo(dir){
+  if(!ST||!ST.cur||ST.fly)return;if(!ST.back){flip();return}
+  const el=$('over').querySelector('.fc'),s=ST,c=ST.cur,g=OUT[dir][0];if(calm()||!el){grade(g);return}
+  ST.fly=1;stamp(el,dir,1);el.style.transition='transform .2s ease-in,opacity .2s';el.style.transform={right:'translateX(110vw) rotate(14deg)',left:'translateX(-110vw) rotate(-14deg)',up:'translateY(-90vh)',down:'translateY(90vh)'}[dir];el.style.opacity=.3;
+  setTimeout(()=>{s.fly=0;if(ST===s&&ST.cur===c&&ST.back)grade(g)},190);
+}
+function stamp(el,dir,n){let s=el.querySelector('.stamp');if(!s){s=document.createElement('div');s.className='stamp';el.append(s)}s.textContent=OUT[dir][1];s.dataset.t=OUT[dir][2];s.style.opacity=n}
+const stageFits=()=>{const s=$('over').querySelector('.stage');return!s||s.scrollHeight<=s.clientHeight+2};
+function calGo(dir){const b=$('v-calendar').querySelector(`[data-k=mv][data-n="${dir==='left'?1:-1}"]`);if(!b)return;b.click();slideIn($('v-calendar').querySelector('.calswipe'),dir)}
+function pageGo(dir){
+  if(view==='cards'&&lib.cls){if(dir==='right'){lib.cls='';draw();scrollTo(0,0);slideIn($('v-cards'),dir)}return}
+  const i=TABS.indexOf(view),v=i<0?(dir==='right'?'settings':''):TABS[i+(dir==='left'?1:-1)];if(v){go(v);slideIn($('v-'+v),dir)}
+}
+/* what a drag starting at t would do. ax: directions it follows. mouse drags work on cards and to-do rows only */
+function under(t,touch,x){
+  if(prefs().swipe===0||!t.closest||t.closest('input:not([type=checkbox]),textarea,select,iframe'))return null;
+  const edge=touch&&(x<22||x>innerWidth-22),sel=String(getSelection()||'');if(sel&&touch)return null;
+  if($('dlg').open){const d=$('dlg');return touch&&d.contains(t)&&d.scrollTop<=0&&!sideways(t,d)?{el:d,ax:['down'],far:110,go(){if(d.dataset.dirty)return;const n=d.querySelector('[data-no]');n?n.click():shut()}}:null}
+  if(ST){const el=$('over').querySelector('.stage .fc');if(!el||!ST.cur||ST.fly||!el.contains(t))return null;const b=ST.back;
+    return{el,ax:stageFits()?['left','right','up','down']:['left','right'],far:b?90:50,move(dx,dy,dir){const k=b?1:.35;el.style.transform=`translate(${dx*k}px,${dy*k}px) rotate(${b?dx/24:0}deg)`;if(b)stamp(el,dir,Math.min(1,Math.max(Math.abs(dx),Math.abs(dy))/90))},off(){const s=el.querySelector('.stamp');if(s)s.remove()},go:cardGo}}
+  if(window.EXAMS&&$('xroom')&&$('xroom').contains(t)){const m=t.closest('main'),b=d=>m&&m.querySelector(`[data-r=${d==='left'?'next':'prev'}]:not([disabled])`);return m&&touch&&!edge?{el:m,ax:['left','right'],far:90,soft:.3,go(d){const n=b(d);if(n){n.click();const e=$('xroom');slideIn(e&&e.querySelector('main'),d)}}}:null}
+  const v=$('v-'+view);if(!v.contains(t))return null;
+  const r=t.closest('.swr');if(r&&(touch||t.closest('.li'))){const k=r.dataset.sw,el=r.firstElementChild,cb=el.querySelector('input[type=checkbox]');return{el,ax:k==='td'?['left','right']:['right'],far:85,move(dx){el.style.transform=`translateX(${dx}px)`;r.dataset.dir=dx>0?(cb.checked?'undo':'done'):'del'},off(){delete r.dataset.dir},go(d){d==='right'?cb.click():tdKill(cb.dataset.id)}}}
+  if(!touch||edge)return null;
+  const c=t.closest('.calswipe');if(c)return{el:c,ax:['left','right'],far:60,go:calGo};
+  return sideways(t,v)?null:{el:v,ax:['left','right'],far:80,soft:.35,go:pageGo};
+}
+let G=null,ate=0;
+function gStart(t,x,y,touch){const u=under(t,touch,x);G=u?{u,x,y,t0:Date.now(),on:false}:null}
+function gMove(x,y,e){
+  if(!G)return;const dx=x-G.x,dy=y-G.y,ax=Math.abs(dx),ay=Math.abs(dy),u=G.u;
+  if(!G.on){if(Math.max(ax,ay)<7)return;const dir=ax>ay?(dx>0?'right':'left'):(dy>0?'down':'up');
+    if(!u.ax.includes(dir)||(e.cancelable===false)){G=null;return}G.on=true;G.h=ax>ay;u.el.style.transition='none';document.documentElement.classList.add('dragging');const s=getSelection();if(s&&s.removeAllRanges)s.removeAllRanges()}
+  if(e.cancelable)e.preventDefault();
+  let mx=G.h||u.ax.length>2?dx:0,my=!G.h||u.ax.length>2?dy:0;if(mx<0&&!u.ax.includes('left'))mx=0;if(mx>0&&!u.ax.includes('right'))mx=0;if(my<0&&!u.ax.includes('up'))my=0;
+  G.dir=Math.abs(mx)>=Math.abs(my)?(mx>0?'right':'left'):(my>0?'down':'up');G.far=Math.max(Math.abs(mx),Math.abs(my));
+  if(u.move)u.move(mx,my,G.dir);else u.el.style.transform=G.h?`translateX(${mx*(u.soft||1)}px)`:`translateY(${my}px)`;
+}
+function gEnd(cancel){
+  const g=G;G=null;document.documentElement.classList.remove('dragging');if(!g||!g.on)return;ate=Date.now();const el=g.u.el,ms=Date.now()-g.t0;
+  const yes=!cancel&&g.far>0&&(g.far>=g.u.far||(g.far>32&&g.far/ms>.55));
+  const home=()=>{el.style.transition=calm()?'none':'transform .22s ease-out';el.style.transform='';setTimeout(()=>{el.style.transition=''},240);if(g.u.off)g.u.off()};
+  if(!yes){home();return}
+  if(ST&&ST.back&&g.u.go===cardGo){cardGo(g.dir);return}
+  home();g.u.go(g.dir);
+}
+addEventListener('touchstart',e=>{if(e.touches.length>1){gEnd(true);return}const p=e.touches[0];gStart(e.target,p.clientX,p.clientY,true)},{passive:true});
+addEventListener('touchmove',e=>{if(!G)return;if(e.touches.length>1){gEnd(true);return}const p=e.touches[0];gMove(p.clientX,p.clientY,e)},{passive:false});
+addEventListener('touchend',()=>gEnd());addEventListener('touchcancel',()=>gEnd(true));
+addEventListener('mousedown',e=>{if(e.button===0)gStart(e.target,e.clientX,e.clientY,false)});
+addEventListener('mousemove',e=>{if(!G)return;if(!(e.buttons&1)){gEnd(true);return}gMove(e.clientX,e.clientY,e)});
+addEventListener('mouseup',()=>gEnd());
+addEventListener('click',e=>{if(e.isTrusted&&Date.now()-ate<60){ate=0;e.preventDefault();e.stopPropagation()}},true);
+/* two fingers sideways on a trackpad: cards and the calendar */
+let whX=0,whT=0,whLock=false;
+addEventListener('wheel',e=>{
+  if(Math.abs(e.deltaX)<=Math.abs(e.deltaY)*1.5||prefs().swipe===0||$('dlg').open)return;
+  const card=ST&&ST.cur&&$('over').contains(e.target),c=!ST&&view==='calendar'&&e.target.closest&&e.target.closest('.calswipe');if(!card&&!c)return;
+  e.preventDefault();clearTimeout(whT);whT=setTimeout(()=>{whX=0;whLock=false},180);if(whLock)return;whX+=e.deltaX;
+  if(Math.abs(whX)>110){whLock=true;const d=whX>0?'left':'right';card?cardGo(d):calGo(d)}
+},{passive:false});
+$('dlg').addEventListener('input',()=>{$('dlg').dataset.dirty=1});
 
 /* ---------- start ---------- */
 window.APP={D,put,drop,view:()=>view,draw,today,plus,clock,allCards,classes,saveFile,backupFile,addClass:n=>{saveClass(n,{on:true,gone:false});draw()}};if(window.WEB)WEB.pages.watch();
@@ -2208,6 +2425,6 @@ addEventListener('hashchange',()=>{const h=location.hash.slice(1),v=h==='more'?'
 let shown=today();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(shown!==today()){shown=today();cal.d=shown}later()}else lsNow()});
 Sync.start();
 if(hot&&hot.ready)hot.ready(boot);else boot();
-if(location.hostname==='localhost')window.__t={D,next,build,queue,on,classes,rec,setRec,tally,catchUp,put,plus,today,allCards};
+if(location.hostname==='localhost')window.__t={readTodo,guess,todos,ring,get ST(){return ST},get cal(){return cal},D,next,build,queue,on,classes,rec,setRec,tally,catchUp,put,plus,today,allCards};
 })();
 ;
