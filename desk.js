@@ -3,7 +3,7 @@ window.DeskPages=function(sb,user,owner){
 'use strict';
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pl=(n,w)=>n+' '+w+(n===1?'':'s'),A=()=>window.APP,$=i=>document.getElementById(i);
-const PAGES={today:'Today',exam:'Exam center',calendar:'Calendar',cards:'Flash cards',practice:'Practice',write:'Writing hub',games:'Games',progress:'Progress',rules:'Rule book',settings:'More',files:'Downloads',account:'Account',owner:'Owner','did-download':'Downloaded work','did-backup':'Went back to a backup','did-usage':'Downloaded usage'};
+const PAGES={today:'Today',notes:'Notes',briefs:'Case briefs',cabinet:'File cabinet',links:'Links',book:'Class page',exam:'Exam center',calendar:'Calendar',cards:'Flash cards',practice:'Practice',write:'Writing hub',games:'Games',progress:'Progress',rules:'Rule book',settings:'More',files:'Downloads',account:'Account',owner:'Owner','did-download':'Downloaded work','did-backup':'Went back to a backup','did-usage':'Downloaded usage'};
 const time=s=>s<60?'under 1 min':s<3600?Math.round(s/60)+' min':(s/3600).toFixed(1)+' h';
 const day=t=>new Date(t).toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'}),at=t=>new Date(t).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 const date=d=>new Date(d+'T12:00').toLocaleDateString([],{weekday:'short',month:'short',day:'numeric',year:'numeric'});
@@ -98,19 +98,21 @@ function filesView(){
   const cs=A().classes().map(c=>c.n),S=SETS[pickd.set];if(pickd.cls&&!cs.includes(pickd.cls))pickd.cls='';const n=S.n(pickd.cls);
   return `<div class="vh"><div><h2>Downloads</h2><p>Take your work with you as a Word file, a PDF, or a Google Doc.</p></div></div>
   <div class="panel dl"><fieldset><legend>What do you want?</legend>${Object.entries(SETS).map(([k,s])=>{const m=s.n(pickd.cls);return `<label class="opt"><input type="radio" name="dlset" value="${k}" ${k===pickd.set?'checked':''}><span><b>${s.l}</b><small>${m?pl(m,s.u):'Nothing here yet'}</small></span></label>`}).join('')}</fieldset>
-  <label for="dlcls">Class</label><select id="dlcls"><option value="">All classes</option>${cs.map(c=>`<option ${c===pickd.cls?'selected':''}>${esc(c)}</option>`).join('')}</select>
+  <label for="dlcls">Class</label><select id="dlcls"><option value="">All classes</option>${A().clsOpts(pickd.cls)}</select>
   <div class="row"><button class="pri" data-m="docx" ${n?'':'disabled'}>Word file</button><button class="pri" data-m="pdf" ${n?'':'disabled'}>PDF</button><button class="pri" data-m="gdoc" ${n?'':'disabled'}>Google Doc</button></div>
   ${pickd.doc?'<div class="gd"><p><b>Copied.</b> Open a new Google Doc, click in the page, and paste (Ctrl+V, or Command+V on a Mac).</p><a class="btn" href="https://docs.google.com/document/create" target="_blank" rel="noopener">Open a new Google Doc</a></div>':''}</div>`}
 async function exportAs(kind,b){
-  const S=SETS[pickd.set],title=(pickd.cls?pickd.cls+': ':'')+S.l,sub='Study Desk · '+new Date().toLocaleDateString([],{month:'long',day:'numeric',year:'numeric'}),name=title.replace(/[^\w ]+/g,'').replace(/\s+/g,'-').toLowerCase();
-  const blocks=S.make(pickd.cls).filter(x=>String(x.x||'').trim()),old=b.textContent;b.disabled=true;b.textContent='Working…';await new Promise(r=>setTimeout(r,30));
+  const S=SETS[pickd.set],title=(pickd.cls?A().nm(pickd.cls)+': ':'')+S.l,sub='Study Desk · '+new Date().toLocaleDateString([],{month:'long',day:'numeric',year:'numeric'});
+  if(await give(kind,title,sub,S.make(pickd.cls),b)&&kind==='gdoc'){pickd.doc=true;redraw('files')}}
+async function give(kind,title,sub,list,b){
+  let fine=false;const name=title.replace(/[^\w ]+/g,'').trim().replace(/\s+/g,'-').toLowerCase().slice(0,80)||'study-desk',blocks=list.filter(x=>String(x.x||'').trim()),old=b.textContent;b.disabled=true;b.textContent='Working…';await new Promise(r=>setTimeout(r,30));
   try{
     if(kind==='docx'){if(await A().saveFile(name+'.docx',docx(title,sub,blocks),'application/vnd.openxmlformats-officedocument.wordprocessingml.document'))toast('Word file saved to your downloads')}
     else if(kind==='pdf'){const p=await pdf(title,sub,blocks);if(p){if(await A().saveFile(name+'.pdf',p,'application/pdf'))toast('PDF saved to your downloads')}else{toast('Choose “Save as PDF” in the window that opens.');printIt(title,sub,blocks)}}
-    else{const h=html(title,sub,blocks),t=blocks.map(x=>x.x.replace(/\*\*/g,'')).join('\n\n');await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([h],{type:'text/html'}),'text/plain':new Blob([t],{type:'text/plain'})})]);pickd.doc=true}
-    did('download');
+    else{const h=html(title,sub,blocks),t=blocks.map(x=>x.x.replace(/\*\*/g,'')).join('\n\n');await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([h],{type:'text/html'}),'text/plain':new Blob([t],{type:'text/plain'})})]);toast('Copied. Open a new Google Doc and paste.')}
+    did('download');fine=true;
   }catch(e){console.error(e);toast(kind==='gdoc'?'Your browser blocked copying. Use the Word file instead, it opens in Google Docs.':'That did not work. Check your connection and try again.')}
-  b.disabled=false;b.textContent=old;if(kind==='gdoc')redraw('files')}
+  b.disabled=false;b.textContent=old;return fine}
 
 /* ====================================================================== ACCOUNT */
 let me=null,backs=null,usage=null;
@@ -142,7 +144,7 @@ const nm=p=>(p.profile||{}).name||p.email||'No name';
 function ownerView(){
   if(!rep)return `<div class="vh"><div><h2>Owner</h2><p>${repBad?'This page could not load. Check your connection.':'Loading…'}</p></div><button data-m="fresh">Refresh</button></div>`;
   const P=rep.people,Ac=rep.activity,by={},t=A().today(),wk=A().plus(t,-6);P.forEach(p=>by[p.id]=p);const real=Ac.filter(x=>!/^did-/.test(x.p)),act=d=>new Set(Ac.filter(x=>x.d>=d).map(x=>x.u)).size,sec=l=>l.reduce((n,x)=>n+x.s,0);
-  const l=who?Ac.filter(x=>x.u===who):Ac,pg={};l.forEach(x=>{if(!/^did-/.test(x.p)&&x.d>=wk)pg[x.p]=(pg[x.p]||0)+x.s});const top=Object.entries(pg).sort((a,b)=>b[1]-a[1]),mx=(top[0]||[0,1])[1]||1,K={fc:'card',card:'question',run:'quiz run',ws:'writing hub item',ev:'date',td:'to-do',pl:'study plan',ex:'exam setup',sit:'exam taken'};
+  const l=who?Ac.filter(x=>x.u===who):Ac,pg={};l.forEach(x=>{if(!/^did-/.test(x.p)&&x.d>=wk)pg[x.p]=(pg[x.p]||0)+x.s});const top=Object.entries(pg).sort((a,b)=>b[1]-a[1]),mx=(top[0]||[0,1])[1]||1,K={fc:'card',card:'question',run:'quiz run',ws:'writing hub item',nt:'note',cb:'case brief',fl:'file',ln:'link',ev:'date',td:'to-do',pl:'study plan',ex:'exam setup',sit:'exam taken'};
   return `<div class="vh"><div><h2>Owner</h2><p>Only you can open this page. Sign-ups are ${rep.open?'open to everyone':'locked'}.</p></div><button data-m="fresh">Refresh</button></div>
   <div class="tiles">${[[P.length,P.length===1?'account':'accounts'],[act(t),'here today'],[act(wk),'here in 7 days'],[time(sec(real.filter(x=>x.d>=wk))),'used in 7 days'],[(rep.bytes/1048576).toFixed(0)+' MB','of 500 MB storage']].map(([a,b])=>`<div class="panel"><b>${a}</b><span>${b}</span></div>`).join('')}</div>
   <div class="panel" style="margin-bottom:16px"><h3>People</h3><div class="scroll"><table class="ut"><thead><tr><th>Person</th><th>School</th><th>Joined</th><th>Last here</th><th>7 days</th><th>Saved</th></tr></thead>${P.map(p=>`<tr class="${p.id===who?'on':''}"><td><button class="link" data-m="who" data-id="${esc(p.id)}">${esc(nm(p))}</button><small>${esc(p.email)}</small></td><td>${esc([(p.profile||{}).school,(p.profile||{}).year].filter(Boolean).join(', ')||'Not given')}</td><td>${day(p.created_at)}</td><td>${p.last_at?at(p.last_at):'Never'}</td><td>${time(sec(real.filter(x=>x.u===p.id&&x.d>=wk)))}</td><td>${Object.keys(K).filter(k=>p.counts[k]).map(k=>pl(p.counts[k],K[k])).join(', ').replace(/exam takens/g,'exams taken')||'Nothing yet'}<small>${(p.bytes/1048576).toFixed(1)} MB</small></td></tr>`).join('')}</table></div></div>
@@ -161,10 +163,10 @@ async function click(m,b){
   if(m==='pass'){const v=$('meP').value;if(v.length<8)return toast('Use 8 characters or more.');b.disabled=true;const {error}=await sb.auth.updateUser({password:v});b.disabled=false;if(!error)$('meP').value='';return toast(!error?'Password changed':error.code==='same_password'?'That is already your password.':error.code==='weak_password'?'Pick a longer or less common password.':error.code==='reauthentication_needed'?'Sign out, sign back in, then try again.':'That did not work. Try again in a minute.')}
   if(m==='goback'){if(!sure(b,'Tap again to go back'))return;if(!await WEB.settled())return toast('Some work is still saving. Try again in a moment.');did('backup');const {error}=await sb.rpc('restore_backup',{slot:b.dataset.id});if(error)return toast('That did not work. Nothing was changed.');return WEB.fresh()}
   if(m==='nouse'){if(!sure(b,'Tap again to delete'))return;use={};const {error}=await sb.rpc('erase_my_data',{what:'usage'});if(error)return toast('That did not work. Nothing was deleted.');usage=[];toast('Usage history deleted');return redraw('account')}
-  if(m==='nowork'){if(!sure(b,'Tap again. This erases your work for good.'))return;const {error}=await sb.rpc('erase_my_data',{what:'work'});if(error)return toast('That did not work. Nothing was deleted.');return WEB.fresh()}
+  if(m==='nowork'){if(!sure(b,'Tap again. This erases your work for good.'))return;try{await LIB.wipeFiles()}catch(e){return toast('Your files could not be deleted yet, so nothing was erased. Try again in a minute.')}const {error}=await sb.rpc('erase_my_data',{what:'work'});if(error)return toast('That did not work. Nothing was deleted.');return WEB.fresh()}
   WEB.click(m,b)}
 function input(e){const k=e.target.dataset.me;if(k&&me){me[k]=e.target.value;const s=$('meS');if(s)s.textContent='Saving…';saveMe();return}
   if(e.type==='change'){if(e.target.name==='dlset'){pickd.set=e.target.value;pickd.doc=false;e.target.blur();redraw('files')}else if(e.target.id==='dlcls'){pickd.cls=e.target.value;pickd.doc=false;e.target.blur();redraw('files')}}}
-window.EXAMS=ExamCenter();const V=[EXAMS.view,{k:'files',l:'Downloads',ic:'<path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 20h14"/>',draw:filesView,open(){pickd.doc=false}},{k:'account',l:'Account',ic:'<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20c1-4 4-6 7.5-6s6.500 2 7.500 6"/>',draw:accountView,open:loadAccount}];
+window.EXAMS=ExamCenter();const LIB=Library(sb,user,give);Object.assign(SETS,LIB.SETS);const V=LIB.views.concat([EXAMS.view,{k:'files',l:'Downloads',ic:'<path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 20h14"/>',draw:filesView,open(){pickd.doc=false}},{k:'account',l:'Account',ic:'<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20c1-4 4-6 7.5-6s6.500 2 7.500 6"/>',draw:accountView,open:loadAccount}]);
 if(owner)V.push({k:'owner',l:'Owner',ic:'<path d="M12 3.500 20 7v5c0 4.500-3.200 7.500-8 9-4.800-1.500-8-4.500-8-9V7zM8.500 12l2.500 2.500 4.500-4.500"/>',draw:ownerView,open:loadOwner});
-return{views:V,click,input,watch,sendUse}};
+return{views:V,click,input,watch,sendUse,quick:LIB.quick,find:LIB.find,book:LIB.book,wipeFiles:LIB.wipeFiles,lib:LIB.t}};

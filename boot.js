@@ -63,7 +63,7 @@ window.WEB={
     if(m==='out'){(async()=>{if(document.activeElement)document.activeElement.blur();for(let i=0;i<12&&pending();i++){b.textContent='Saving…';await new Promise(r=>setTimeout(r,500))}
       if(pending()&&!b.dataset.arm){b.textContent='Sign out';arm(b,'Some work is not saved yet. Sign out anyway?');return}
       locked=true;wipe();localStorage.removeItem('desk_owner');await WEB.pages.sendUse();await sb.auth.signOut({scope:'local'});leave()})();return true}
-    if(m==='bye'){if(arm(b,'Tap again. This erases everything for good.'))(async()=>{const {error}=await sb.rpc('delete_my_account');if(error){toast('That did not work. Check your connection and try again.');return}locked=true;wipe();localStorage.removeItem('desk_owner');indexedDB.deleteDatabase('desk');await sb.auth.signOut({scope:'local'});leave()})();return true}
+    if(m==='bye'){if(arm(b,'Tap again. This erases everything for good.'))(async()=>{try{await WEB.pages.wipeFiles()}catch(e){toast('Your files could not be deleted yet, so nothing was erased. Try again in a minute.');return}const {error}=await sb.rpc('delete_my_account');if(error){toast('That did not work. Check your connection and try again.');return}locked=true;wipe();localStorage.removeItem('desk_owner');indexedDB.deleteDatabase('desk');await sb.auth.signOut({scope:'local'});leave()})();return true}
     return false},
   savePack:async p=>{
     toast('Loading your content. Keep this page open.');

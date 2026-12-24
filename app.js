@@ -272,7 +272,7 @@ $('runbar').onclick=function(e){
 // ---- start-quiz modal ----
 function fillStartModal(){
   var names=classNames(),cur=$('rClass').value||current;
-  $('rClass').innerHTML='<option value="All">All classes</option>'+names.map(function(n){return '<option value="'+esc(n)+'">'+esc(n)+'</option>'}).join('');
+  $('rClass').innerHTML='<option value="All">All classes</option>'+names.map(function(n){return '<option value="'+esc(n)+'">'+esc(window.clsName?clsName(n):n)+'</option>'}).join('');
   $('rClass').value=names.indexOf(cur)>=0||cur==='All'?cur:'All';
   fillTopics();
 }
@@ -377,7 +377,7 @@ function classNames(){var s={};cards.forEach(function(c){s[c.cls]=1});extraClass
 function renderClasses(){
   var names=classNames(),h='<div class="cls '+(current==='All'?'on':'')+'" data-c="All">All classes<span class="n">'+cards.length+'</span></div>';
   names.forEach(function(n){var k=cards.filter(function(c){return c.cls===n}).length;
-    h+='<div class="cls '+(current===n?'on':'')+'" data-c="'+esc(n)+'">'+esc(n)+'<span class="n">'+k+'</span></div>'});
+    h+='<div class="cls '+(current===n?'on':'')+'" data-c="'+esc(n)+'">'+esc(window.clsName?clsName(n):n)+'<span class="n">'+k+'</span></div>'});
   $('classes').innerHTML=h;
   $('classList').innerHTML=names.map(function(n){return '<option value="'+esc(n)+'">'}).join('');
   Array.prototype.forEach.call($('classes').children,function(el){el.onclick=function(){if(AR())return;current=el.getAttribute('data-c');$('topic').value='all';render()}});
@@ -386,7 +386,7 @@ function renderTopics(){
   var sel=$('topic'),prev=sel.value,t={};
   cards.forEach(function(c){if(current==='All'||c.cls===current){if(c.topic)t[c.topic]=(c.tord==null?999:c.tord)}});
   var names=Object.keys(t).sort(function(a,b){return t[a]-t[b]||a.localeCompare(b)});
-  sel.innerHTML='<option value="all">All sets</option>'+names.map(function(n){return '<option value="'+esc(n)+'">'+esc(n)+'</option>'}).join('');
+  sel.innerHTML='<option value="all">All sets</option>'+names.map(function(n){return '<option value="'+esc(n)+'">'+esc(window.clsName?clsName(n):n)+'</option>'}).join('');
   sel.value=names.indexOf(prev)>=0?prev:'all';
 }
 var AK={doc:"From your study notes",mine:"Your own answer from your notes",cl:"Written by Claude, not the professor",rb:"Rule book card",ls:"Study aid answer key, not the professor’s",key:"Professor’s answer key and explanation",prof:"Professor’s sample answer",sheet:"Professor’s grade sheet",student:"Student example answer, not the professor’s",none:"No answer provided"};
@@ -1633,7 +1633,7 @@ const DECK=window.PACK?PACK.deck||[]:JSON.parse($('deckData').textContent);
 
 /* ---------- saved data: every kind of record keeps a copy on the device and one in the account ---------- */
 const LSK='lb_app_v2';
-let D={app:{},ev:{},pl:{},fc:{},srs:{},log:{},gr:{},blt:{},ex:{},sit:{},td:{}},SY={};
+let D={app:{},ev:{},pl:{},fc:{},srs:{},log:{},gr:{},blt:{},ex:{},sit:{},td:{},nt:{},cb:{},ln:{},fl:{}},SY={};
 try{const o=JSON.parse(localStorage.getItem(LSK)||'null');if(o){Object.assign(D,o.D||{});SY=o.SY||{}}}catch(e){}
 let lsT=0;
 function lsNow(){clearTimeout(lsT);try{localStorage.setItem(LSK,JSON.stringify({D,SY}))}catch(e){}}
@@ -1655,7 +1655,7 @@ Object.keys(D).forEach(k=>{col[k]=Sync.sub(k);col[k].onSnapshot(docs=>{
     if(l&&JSON.stringify(next[r.id])!==JSON.stringify(r)&&(l.ts||0)>(r.ts||0))col[k].doc(r.id).set(next[r.id])});
   for(const id in D[k])if(!next[id]&&!SY[k][id]){next[id]=D[k][id];col[k].doc(id).set(D[k][id])}
   D[k]=next;ls();if(k==='blt')sendTyping();later()})});
-let laterT=0;function later(){clearTimeout(laterT);laterT=setTimeout(()=>{if($('dlg').open||ST)return;if(G){later();return}/* redrawing under a finger would end the swipe */const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&$('v-'+view).contains(a)){laterT=setTimeout(later,1500);return}draw()},120)}
+let laterT=0;function later(){clearTimeout(laterT);laterT=setTimeout(()=>{if($('dlg').open||ST)return;if(G){later();return}/* redrawing under a finger would end the swipe */const a=document.activeElement;if(a&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))&&$('v-'+view).contains(a)){laterT=setTimeout(later,1500);return}draw()},120)}
 
 /* ---------- preferences and classes ---------- */
 const P0={swipe:1,newDay:10,maxDay:240,planMin:90,goal:45,days:[1,2,3,4,5,6],classes:[],sems:[]};
@@ -1665,11 +1665,26 @@ function classes(){
   const p=prefs(),by={};p.classes.forEach(c=>by[c.n]=c);
   const seen=new Set(p.classes.map(c=>c.n)),out=p.classes.slice();
   LB.classNames().concat(DECK.map(c=>c.cls),Object.values(D.fc).map(c=>c.cls)).forEach(n=>{if(n&&!seen.has(n)){seen.add(n);out.push({n})}});
-  return out.filter(c=>!c.gone).map((c,i)=>Object.assign({on:true,color:PAL[i%PAL.length]},c));
+  return out.filter(c=>!c.gone).map((c,i)=>Object.assign({on:true,color:PAL[(i*3)%PAL.length]},c));
 }
 const color=n=>{const c=classes().find(x=>x.n===n);return c&&/^#[0-9a-f]{6}$/i.test(c.color)?c.color:'#6a5f7d'};
 function saveClass(n,o){const cs=classes().map(c=>Object.assign({},c));let c=cs.find(x=>x.n===n);if(!c){c={n,color:PAL[cs.length%PAL.length],on:true};cs.push(c)}Object.assign(c,o);setPrefs({classes:cs.concat(prefs().classes.filter(x=>x.gone&&x.n!==n))})}
-const clsOpts=(sel,none)=>(none?`<option value="">${esc(none)}</option>`:'')+classes().map(c=>`<option ${c.n===sel?'selected':''}>${esc(c.n)}</option>`).join('');
+/* names: short forms are spelled out wherever a class is shown. The key a class is saved under never changes, so nothing it holds comes loose */
+const SPELL=[[/\bciv\.? ?pro(cedure)?\b/gi,'Civil Procedure'],[/\bcon\.? ?crim\.? ?pro\b/gi,'Constitutional Criminal Procedure'],[/\bcrim\.? ?pro\b/gi,'Criminal Procedure'],[/\bcon\.? ?law\b/gi,'Constitutional Law'],[/\bcrim\.? ?law\b|^crim$/gi,'Criminal Law'],[/\badmin\.? ?law\b|^admin$/gi,'Administrative Law'],[/\bprof\.? ?resp\b/gi,'Professional Responsibility'],[/\bbiz ?orgs?\b|\bbus\.? ?orgs?\b/gi,'Business Organizations'],[/\bfed\.? ?tax\b/gi,'Federal Income Tax'],[/\bfed\.? ?courts\b/gi,'Federal Courts'],[/\bIP\b/g,'Intellectual Property'],[/\bT ?& ?E\b/g,'Trusts and Estates'],[/^LRW$/,'Legal Research and Writing'],[/^PR$/,'Professional Responsibility'],[/^K$/,'Contracts'],[/\s*&\s*/g,' and ']];
+const spell=n=>SPELL.reduce((x,[a,b])=>x.replace(a,b),String(n||'').trim());
+const FULL=['Contracts','Torts','Property','Criminal Law','Civil Procedure I','Civil Procedure II','Constitutional Law I','Constitutional Law II','Introduction to Lawyering Skills','Introduction to Advocacy','Legal Research and Writing','Legal Research Workshop','Evidence','Professional Responsibility','Criminal Procedure','Constitutional Criminal Procedure I','Constitutional Criminal Procedure II','Administrative Law','Business Organizations','Family Law','Trusts and Estates','Federal Income Tax','Federal Courts','Intellectual Property','International Law','Comparative Law','Environmental Law','Employment Law','Labor Law','Health Law','Immigration Law','Bankruptcy','Secured Transactions','Sales','Remedies','Jurisprudence','Law and Economics','American Legal History','Antitrust','Securities Regulation','Trial Advocacy','Appellate Advocacy','Negotiation','Mediation','Clinic','Externship','Law Review'];
+const ttl=c=>c?c.t||spell(c.n):'';
+const nm=n=>{if(!n)return'';const l=classes(),c=l.find(x=>x.n===n),t=c?ttl(c):spell(n);return c&&past(c)&&l.some(x=>x.n!==n&&ttl(x)===t)?t+' ('+(semL(c)||c.sem||'earlier')+')':t};
+/* semesters: a school year runs from fall to summer, so 1L is fall, spring, summer, then 2L starts */
+const TERMS=['Winter','Spring','Summer','Fall'];
+const term=s=>{const m=String(s||'').match(/(winter|spring|summer|fall|autumn)\D*(\d{4})/i);if(!m)return null;const t=/autumn/i.test(m[1])?3:TERMS.findIndex(x=>x.toLowerCase()===m[1].toLowerCase()),y=+m[2];return{t,y,k:y*4+t,ay:t===3?y:y-1,name:TERMS[t]+' '+y}};
+function nowTerm(){const t=today(),s=sems().find(x=>x.end>=t),a=s&&term(s.name);if(a)return a;const d=new Date(),m=d.getMonth();return term((m<5?'Spring ':m<7?'Summer ':'Fall ')+d.getFullYear())}
+const year1=()=>+prefs().y1||Math.min(...prefs().classes.filter(c=>!c.gone).map(c=>term(c.sem)).filter(Boolean).map(x=>x.ay).concat(nowTerm().ay));
+const semL=c=>{const x=term(c&&c.sem);return x?Math.max(1,x.ay-year1()+1)+'L '+TERMS[x.t]:''};
+const past=c=>{const x=term(c&&c.sem);return!!x&&x.k<nowTerm().k};
+const bySem=l=>l.slice().sort((a,b)=>((term(a.sem)||{k:1e9}).k-(term(b.sem)||{k:1e9}).k));
+function clsOpts(sel,none){const l=bySem(classes()),o=c=>`<option value="${esc(c.n)}" ${c.n===sel?'selected':''}>${esc(nm(c.n))}</option>`,a=l.filter(c=>!past(c)),b=l.filter(past).reverse();
+  return(none?`<option value="">${esc(none)}</option>`:'')+(sel&&!l.some(c=>c.n===sel)?`<option value="${esc(sel)}" selected>${esc(spell(sel))}</option>`:'')+(a.length&&b.length?`<optgroup label="Now">${a.map(o).join('')}</optgroup><optgroup label="Earlier classes">${b.map(o).join('')}</optgroup>`:a.concat(b).map(o).join(''))}
 
 /* ---------- activity log ---------- */
 function bump(o){const t=today(),was=active(t),m=t.slice(0,7),l=D.log[m]||{d:{}};l.d[t]=l.d[t]||{};for(const k in o)l.d[t][k]=Math.round(((l.d[t][k]||0)+o[k])*100)/100;put('log',m,l,true);if(!was&&active(t)){newDay=true;if(!busyNow())setTimeout(cheerDay,400)}}
@@ -1705,18 +1720,18 @@ const shut=()=>{dlgInfo=null;if($('dlg').open)$('dlg').close()};
 $('dlg').addEventListener('close',()=>{dlgInfo=null;later()});
 const val=i=>$(i).value.trim();
 function sure(b,t){if(b.dataset.sure)return true;const o=b.textContent;b.dataset.sure=1;b.textContent=t;setTimeout(()=>{delete b.dataset.sure;b.textContent=o},4000);return false}
-const IC={today:'<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>',practice:'<path d="M5 4h14v16H5zM8.5 9h7M8.5 13h7M8.5 17h4"/>',cards:'<path d="M7 8h13v11H7zM4 15V5h13"/>',calendar:'<path d="M4 6h16v14H4zM4 10.5h16M8.5 3.5v4M15.5 3.5v4"/>',games:'<path d="M3 7h18v11H3zM7 11h.1M11 11h.1M15 11h.1M8 14.5h8"/>',write:'<path d="M4 20l1-5L16 4l4 4L9 19z"/>',progress:'<path d="M5 20v-7M12 20V5M19 20v-11"/>',settings:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>',rules:'<path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h12"/>',more:'<path d="M4 7h16M4 12h16M4 17h16"/>'};
+const IC={today:'<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>',practice:'<path d="M5 4h14v16H5zM8.5 9h7M8.5 13h7M8.5 17h4"/>',cards:'<path d="M7 8h13v11H7zM4 15V5h13"/>',calendar:'<path d="M4 6h16v14H4zM4 10.5h16M8.5 3.5v4M15.5 3.5v4"/>',games:'<path d="M3 7h18v11H3zM7 11h.1M11 11h.1M15 11h.1M8 14.5h8"/>',write:'<path d="M4 20l1-5L16 4l4 4L9 19z"/>',progress:'<path d="M5 20v-7M12 20V5M19 20v-11"/>',settings:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>',rules:'<path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h12"/>',more:'<path d="M4 7h16M4 12h16M4 17h16"/>',find:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.500 4.500"/>'};
 const ic=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+IC[k]+'</svg>';
 
 /* ---------- moving between screens ---------- */
 const RULES=!window.PACK||!!(PACK.rb||[]).length;
-const NAV=[['today','Today'],['calendar','Calendar'],['cards','Flash cards'],['practice','Practice'],['write','Writing hub'],['games','Games'],['progress','Progress'],['rules','Civ Pro rules'],['settings','Settings']].filter(x=>x[0]!=='rules'||RULES);
+let NAV=[['today','Today'],['calendar','Calendar'],['cards','Flash cards'],['practice','Practice'],['write','Writing hub'],['games','Games'],['progress','Progress'],['rules','Federal Rules'],['settings','Settings']].filter(x=>x[0]!=='rules'||RULES);
 let view='today';
 function nav(){
   const due=dueCount(),n=due?`<span class="n">${due>99?'99+':due}</span>`:'';
-  $('side').innerHTML=(window.WEB?'<div class="brand">Study Desk<small>For law school</small></div>':'<div class="brand">2L_Fall26<small>Law school study desk</small></div>')+NAV.map(([k,l])=>`<button data-v="${k}" aria-current="${view===k}">${ic(k)}${l}${k==='cards'?n:''}</button>`).join('')+'<div class="syncstat">'+esc(Sync.text())+'</div>';
-  const more=['games','progress','settings'].includes(view)||!!PAGE(view);
-  $('tabs').innerHTML=[['today','Today'],['calendar','Calendar'],['cards','Cards'],['practice','Practice'],['settings','More']].map(([k,l])=>`<button data-v="${k}" aria-current="${view===k||(k==='settings'&&more)}">${ic(k==='settings'?'more':k)}${l}${k==='cards'?n:''}</button>`).join('');
+  $('side').innerHTML=(window.WEB?'<div class="brand">Study Desk<small>For law school</small></div>':'<div class="brand">2L_Fall26<small>Law school study desk</small></div>')+(LIBON()?`<button data-find>${ic('find')}Find anything</button>`:'')+GROUPS.map(([g,ks])=>{const it=ks.map(k=>NAV.find(x=>x[0]===k)).filter(Boolean);return it.length?(g?`<h6>${g}</h6>`:'')+it.map(([k,l])=>`<button data-v="${k}" class="h-${k}" aria-current="${view===k}">${ic(k)}${l}${k==='cards'?n:''}</button>`).join(''):''}).join('')+'<div class="syncstat">'+esc(Sync.text())+'</div>';
+  const T5=LIBON()?[['today','Today'],['calendar','Calendar'],['notes','Notes'],['cards','Cards'],['settings','More']]:[['today','Today'],['calendar','Calendar'],['cards','Cards'],['practice','Practice'],['settings','More']],at=['briefs','cabinet','links'].includes(view)?'notes':view==='book'?'today':T5.some(x=>x[0]===view)?view:'settings';
+  $('tabs').innerHTML=T5.map(([k,l])=>`<button data-v="${k}" aria-current="${at===k}">${ic(k==='settings'?'more':k)}${l}${k==='cards'?n:''}</button>`).join('');
 }
 function go(v){
   if(v==='write'){openHub();return}if(v==='rules'){openRB();return}
@@ -1725,14 +1740,16 @@ function go(v){
   try{history.replaceState(null,'','#'+(v==='settings'?'more':v))}catch(e){}
 }
 window.goView=go;
-['side','tabs'].forEach(i=>$(i).onclick=e=>{const b=e.target.closest('[data-v]');if(b)go(b.dataset.v)});
+['side','tabs'].forEach(i=>$(i).onclick=e=>{if(e.target.closest('[data-find]')){WEB.pages.find();return}const b=e.target.closest('[data-v]');if(b)go(b.dataset.v)});
 const DRAW={};
 (window.WEB&&WEB.pages?WEB.pages.views:[]).forEach(p=>{
-  const af=NAV.findIndex(x=>x[0]===p.after);NAV.splice(af<0?NAV.length:af+1,0,[p.k,p.l]);IC[p.k]=p.ic;DRAW[p.k]=p.draw;const s=document.createElement('section');s.className='view';s.id='v-'+p.k;s.hidden=true;$('content').append(s);
+  const af=NAV.findIndex(x=>x[0]===p.after);if(!p.hid)NAV.splice(af<0?NAV.length:af+1,0,[p.k,p.l]);IC[p.k]=p.ic;DRAW[p.k]=p.draw;const s=document.createElement('section');s.className='view';s.id='v-'+p.k;s.hidden=true;$('content').append(s);
   s.addEventListener('click',p.click||(e=>{const b=e.target.closest('[data-m]');if(b)WEB.pages.click(b.dataset.m,b)}));s.addEventListener('input',p.input||WEB.pages.input);s.addEventListener('change',p.input||WEB.pages.input);
 });
+const GROUPS=[['',['today','calendar']],['Your work',['notes','briefs','cabinet','links']],['Study',['cards','practice','games','progress']],['Test and write',['exam','write','rules']],['You',['files','account','owner','settings']]];
+const LIBON=()=>!!PAGE('notes');
 const PAGE=k=>((window.WEB&&WEB.pages||{}).views||[]).find(p=>p.k===k);
-function draw(){nav();if(view==='practice'){LB.render();return}const f=DRAW[view];if(f)$('v-'+view).innerHTML=f();if(view==='progress')tipBind()}
+function draw(){look();nav();if(view==='practice'){LB.render();return}const f=DRAW[view];if(f){const el=$('v-'+view),sx=[...el.querySelectorAll('.books')].map(b=>b.scrollLeft);el.innerHTML=f();if(view==='today')el.querySelectorAll('.books').forEach((b,i)=>{const n=b.querySelector('.sem.now');b.scrollLeft=sx[i]!=null?sx[i]:n?n.offsetLeft-b.offsetLeft-16:0});const pg=PAGE(view);if(pg&&pg.after2)pg.after2()}if(view==='progress')tipBind()}
 Sync.watch(()=>{document.querySelectorAll('.syncstat').forEach(e=>e.textContent=Sync.text())});
 
 /* ====================================================================== FLASH CARDS
@@ -1819,10 +1836,10 @@ function showCard(){
   const r=rec(c.cls,c.id),left=ST.q.length+ST.again.length;
   const tag=!r||!r.x?'New':r.l>=4?'Trouble card':r.x===1?'Learning':'Review';
   let body;
-  if(!ST.back)body=`<div class="fc${c.long?' long':''}" style="--c:${color(c.cls)}" id="fcard"><div class="k"><span>${esc(c.cls)} · ${esc(c.sec||'')}</span><span>${tag}</span></div><h3>${esc(c.t)}</h3><p class="ask">${esc(c.q||'')}</p>${ST.type?'<textarea id="tyAns" rows="5" aria-label="Type the answer" placeholder="Type it from memory, then check"></textarea>':''}</div>`;
+  if(!ST.back)body=`<div class="fc${c.long?' long':''}" style="--c:${color(c.cls)}" id="fcard"><div class="k"><span>${esc(nm(c.cls))} · ${esc(c.sec||'')}</span><span>${tag}</span></div><h3>${esc(c.t)}</h3><p class="ask">${esc(c.q||'')}</p>${ST.type?'<textarea id="tyAns" rows="5" aria-label="Type the answer" placeholder="Type it from memory, then check"></textarea>':''}</div>`;
   else{
     const t=ST.typed;
-    body=`<div class="fc back" style="--c:${color(c.cls)}"><div class="k"><span>${esc(c.cls)} · ${esc(c.sec||'')}</span><span>${tag}</span></div>${c.long?'':`<h3>${esc(c.t)}</h3>`}${t?`<div><b>${t.pct}% of the words.</b> Red words are the ones you left out.</div><div class="a">${t.html}</div>`:`<div class="a">${plain(c.b)}</div>`}${c.w?`<div class="sub">Use it: ${esc(c.w)}</div>`:''}${(c.c||[]).length?'<ul>'+c.c.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':''}${r&&r.l>=4?'<div class="sub">You keep missing this one. Rewriting it in your own words usually fixes that.</div>':''}<div class="sub">${esc(c.src||(c.mine?'Your card':''))}</div></div>`;
+    body=`<div class="fc back" style="--c:${color(c.cls)}"><div class="k"><span>${esc(nm(c.cls))} · ${esc(c.sec||'')}</span><span>${tag}</span></div>${c.long?'':`<h3>${esc(c.t)}</h3>`}${t?`<div><b>${t.pct}% of the words.</b> Red words are the ones you left out.</div><div class="a">${t.html}</div>`:`<div class="a">${plain(c.b)}</div>`}${c.w?`<div class="sub">Use it: ${esc(c.w)}</div>`:''}${(c.c||[]).length?'<ul>'+c.c.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':''}${r&&r.l>=4?'<div class="sub">You keep missing this one. Rewriting it in your own words usually fixes that.</div>':''}<div class="sub">${esc(c.src||(c.mine?'Your card':''))}</div></div>`;
   }
   const g=ST.back?`<div class="gr">${['Missed it','Hard','Got it','Easy'].map((l,i)=>`<button class="${['g0','','g2b',''][i]}" data-g="${i}">${l}<small>${gapText(next(r,i,c.cls))}</small></button>`).join('')}</div>`:`<button class="pri" data-s="flip" style="width:100%;min-height:56px">${ST.type?'Check my answer':'Show answer'}</button>`;
   o.innerHTML=`<div class="full"><div class="fh"><button class="ib" data-s="x" aria-label="Close">×</button><div class="bar2"><i style="width:${ST.f.five?Math.min(100,(Date.now()-ST.t0)/3e3):ST.done/(ST.done+left+1)*100}%"></i></div><span>${ST.f.five?`About ${Math.max(1,Math.ceil(5-(Date.now()-ST.t0)/6e4))} min left`:left+1+' left'}</span></div><div class="stage">${body}</div><div class="fb">${prefs().swipe===0?'':`<p class="swh">${ST.back?'Swipe right if you got it, left if you missed it'+(c.long?'':', up for easy, down for hard'):'Tap or swipe the card to turn it over'}</p>`}${g}<div class="row" style="justify-content:space-between;margin-top:6px"><button class="link" data-s="undo" ${ST.hist.length?'':'disabled'}>Undo</button><button class="link" data-s="type">${ST.type?'Say it instead':'Type it instead'}</button><button class="link" data-s="edit">Edit card</button></div></div></div>`;
@@ -1879,8 +1896,8 @@ const fiveUp=()=>ST.f.five&&Date.now()-ST.t0>=3e5;
 let lib={cls:'',sec:'',q:'',n:40};
 DRAW.cards=function(){
   const due=dueCount(),nl=newLeft(),cs=classes();
-  const act=cs.filter(c=>c.on),rest=cs.filter(c=>!c.on);
-  const deck=c=>{const t=tally(c.n),p=pace(c.n);return `<article class="deck" style="--c:${c.color}"><div class="hd"><h3>${esc(c.n)}</h3><span>${c.prof?esc(c.prof):t.n?pl(t.n,'card'):'No cards yet'}</span></div><div class="bd">${t.n?`<div class="nums"><div class="h"><b>${t.due}</b><span>due now</span></div><div><b>${t.neu}</b><span>new</span></div><div><b>${t.known}</b><span>locked in</span></div></div><div class="bar2" title="${t.known} locked in, ${t.learn} in progress, ${t.neu} new"><i style="width:${t.known/t.n*100}%"></i><i class="l" style="width:${t.learn/t.n*100}%"></i></div>${p?`<div class="sub">Exam in ${pl(p.d,'day')}. ${p.t.neu?`Learn ${p.per} new a day to see them all in time.`:'You have started every card.'}</div>`:''}<div class="row"><button class="pri" data-c="study" data-n="${esc(c.n)}">Study</button><button data-c="open" data-n="${esc(c.n)}">Topics and cards</button></div>`:`<div class="sub">Add cards as you read, or paste many at once.</div><div class="row"><button class="pri" data-c="new" data-n="${esc(c.n)}">Add a card</button><button data-c="paste">Paste many</button></div>`}</div></article>`};
+  const has=c=>!past(c)||deckOf(c.n).length,act=bySem(cs.filter(c=>c.on&&has(c))).sort((a,b)=>past(a)-past(b)),rest=cs.filter(c=>!c.on&&has(c));
+  const deck=c=>{const t=tally(c.n),p=pace(c.n);return `<article class="deck" style="--c:${c.color}"><div class="hd"><h3>${esc(nm(c.n))}</h3><span>${c.prof?esc(c.prof):t.n?pl(t.n,'card'):'No cards yet'}</span></div><div class="bd">${t.n?`<div class="nums"><div class="h"><b>${t.due}</b><span>due now</span></div><div><b>${t.neu}</b><span>new</span></div><div><b>${t.known}</b><span>locked in</span></div></div><div class="bar2" title="${t.known} locked in, ${t.learn} in progress, ${t.neu} new"><i style="width:${t.known/t.n*100}%"></i><i class="l" style="width:${t.learn/t.n*100}%"></i></div>${p?`<div class="sub">Exam in ${pl(p.d,'day')}. ${p.t.neu?`Learn ${p.per} new a day to see them all in time.`:'You have started every card.'}</div>`:''}<div class="row"><button class="pri" data-c="study" data-n="${esc(c.n)}">Study</button><button data-c="open" data-n="${esc(c.n)}">Topics and cards</button></div>`:`<div class="sub">Add cards as you read, or paste many at once.</div><div class="row"><button class="pri" data-c="new" data-n="${esc(c.n)}">Add a card</button><button data-c="paste">Paste many</button></div>`}</div></article>`};
   let h=`<div class="vh"><div><h2>Flash cards</h2><p>Cards you miss come back in a minute. Cards you know wait longer each time, and speed up again as an exam gets close.</p></div><div class="row" style="margin:0"><button class="pri" data-c="all">Study today’s cards</button><button data-c="new">Add a card</button><button data-c="paste">Paste many</button></div></div>`;
   if(lib.cls)return h+libHtml();
   h+=`<p class="sub" style="margin:-6px 0 14px"><b>${due}</b> due for review and up to <b>${nl}</b> new today. Questions you miss in Practice turn into cards on their own.</p><div class="decks">${act.map(deck).join('')}</div>`;
@@ -1890,7 +1907,7 @@ DRAW.cards=function(){
 function libHtml(){
   const all=deckOf(lib.cls),secs={};all.forEach(c=>{const s=secs[c.sec||'Other']=secs[c.sec||'Other']||{n:0,k:0};s.n++;const r=rec(c.cls,c.id);if(r&&r.i>=21)s.k++});
   const q=lib.q.toLowerCase(),l=all.filter(c=>(!lib.sec||(c.sec||'Other')===lib.sec)&&(!q||(c.t+' '+c.b).toLowerCase().includes(q))),tr=tally(lib.cls).trouble;
-  return `<div class="row" style="margin:0 0 14px"><button data-c="back">All decks</button>${tr?`<button data-c="trouble">Study ${pl(tr,'trouble card')}</button>`:''}<button data-c="cram" ${lib.sec?`data-s="${esc(lib.sec)}"`:''}>Shuffle ${lib.sec?'this topic':'them all'}, due or not</button></div><div class="g2"><div class="panel"><h3>${esc(lib.sec||lib.cls)}</h3><input id="libq" placeholder="Search these cards" value="${esc(lib.q)}" aria-label="Search cards"><div>${l.slice(0,lib.n).map(c=>{const r=rec(c.cls,c.id);return `<div class="li"><div class="tx"><b>${esc(c.t.slice(0,150))}</b><small>${!r||!r.x?'New':r.x===1?'Learning':'Back '+nice(iso(new Date(r.d)))}${r&&r.l?' · missed '+r.l+' times':''}</small></div><button class="sm" data-c="edit" data-id="${esc(c.id)}">Edit</button></div>`}).join('')||'<div class="emp">No cards match.</div>'}</div>${l.length>lib.n?'<button data-c="morel">Show more</button>':''}</div><div><div class="panel"><h3>Topics</h3>${Object.keys(secs).map(s=>`<div class="li"><div class="tx"><b>${esc(s)}</b><small>${secs[s].k} of ${secs[s].n} locked in</small></div><button class="sm" data-c="sec" data-s="${esc(s)}">Cards</button><button class="sm pri" data-c="study" data-n="${esc(lib.cls)}" data-s="${esc(s)}">Study</button></div>`).join('')}</div></div></div>`;
+  return `<div class="row" style="margin:0 0 14px"><button data-c="back">All decks</button>${tr?`<button data-c="trouble">Study ${pl(tr,'trouble card')}</button>`:''}<button data-c="cram" ${lib.sec?`data-s="${esc(lib.sec)}"`:''}>Shuffle ${lib.sec?'this topic':'them all'}, due or not</button></div><div class="g2"><div class="panel"><h3>${esc(lib.sec||nm(lib.cls))}</h3><input id="libq" placeholder="Search these cards" value="${esc(lib.q)}" aria-label="Search cards"><div>${l.slice(0,lib.n).map(c=>{const r=rec(c.cls,c.id);return `<div class="li"><div class="tx"><b>${esc(c.t.slice(0,150))}</b><small>${!r||!r.x?'New':r.x===1?'Learning':'Back '+nice(iso(new Date(r.d)))}${r&&r.l?' · missed '+r.l+' times':''}</small></div><button class="sm" data-c="edit" data-id="${esc(c.id)}">Edit</button></div>`}).join('')||'<div class="emp">No cards match.</div>'}</div>${l.length>lib.n?'<button data-c="morel">Show more</button>':''}</div><div><div class="panel"><h3>Topics</h3>${Object.keys(secs).map(s=>`<div class="li"><div class="tx"><b>${esc(s)}</b><small>${secs[s].k} of ${secs[s].n} locked in</small></div><button class="sm" data-c="sec" data-s="${esc(s)}">Cards</button><button class="sm pri" data-c="study" data-n="${esc(lib.cls)}" data-s="${esc(s)}">Study</button></div>`).join('')}</div></div></div>`;
 }
 $('v-cards').addEventListener('input',e=>{if(e.target.id==='libq'){lib.q=e.target.value;const p=e.target.selectionStart;$('v-cards').innerHTML=DRAW.cards();$('libq').focus();$('libq').setSelectionRange(p,p)}});
 $('v-cards').addEventListener('click',e=>{
@@ -1950,7 +1967,7 @@ function tasksOn(d){const o=[];Object.values(D.pl).forEach(p=>(p.tasks||[]).forE
 const planOf=ev=>Object.values(D.pl).find(p=>p.ev===ev);
 const when=e=>e.start?clock(e.start)+(e.end2?' to '+clock(e.end2):''):'All day';
 function upcoming(n){const t=today();return Object.values(D.ev).filter(e=>KEY(e)&&!e.done&&(e.end||e.date)>=t).sort((a,b)=>a.date<b.date?-1:1).slice(0,n)}
-function cdRow(e){const n=gap(today(),e.date),p=planOf(e.id),can=['exam','due'].includes(e.type);let s=nice(e.date)+(e.start?', '+clock(e.start):'')+(e.cls?' · '+e.cls:'');
+function cdRow(e){const n=gap(today(),e.date),p=planOf(e.id),can=['exam','due'].includes(e.type);let s=nice(e.date)+(e.start?', '+clock(e.start):'')+(e.cls?' · '+nm(e.cls):'');
   if(p){const d=p.tasks.filter(t=>t.done).length;s+=` · plan ${d} of ${p.tasks.length} done`}
   return `<div class="cd${n<=7?' soon':''}"><div class="d">${n<=0?'Now':n}<small>${n<=0?'':n===1?'day':'days'}</small></div><div><b>${esc(e.title)}</b><small>${esc(s)}</small></div>${p?`<button class="sm" data-k="plan" data-id="${esc(p.id)}">Plan</button>`:can?`<button class="sm pri" data-k="mk" data-id="${esc(e.id)}">Make a plan</button>`:`<button class="sm" data-k="ev" data-id="${esc(e.id)}">Open</button>`}</div>`}
 function taskRow(p,t,late){return `<div class="swr" data-sw="task"><div class="li${t.done?' done':''}"><input type="checkbox" data-k="tick" data-p="${esc(p.id)}" data-t="${esc(t.id)}" ${t.done?'checked':''} aria-label="Done"><div class="tx"><b>${esc(t.t)}</b><small>${late?'From '+nice(t.d)+' · ':''}${t.m} min · ${esc(p.title)}${p.day1?', day '+(gap(p.day1,t.d)+1):''}</small></div>${t.go&&!t.done?`<button class="sm" data-k="go" data-go="${esc(t.go)}">Start</button>`:''}</div></div>`}
@@ -2009,7 +2026,7 @@ function calClick(e){
 }
 ['v-calendar','v-today','dlg'].forEach(i=>$(i).addEventListener('click',calClick));
 function evForm(e,d){
-  const n=!e;e=e||{type:'exam',date:d||today(),days:[]};const o=Object.assign({},e),rep=(e.days||[]).length>0;
+  const n=!e||!e.id;e=Object.assign({type:'exam',date:d||today(),days:[]},e);const o=Object.assign({},e),rep=(e.days||[]).length>0;
   dialog(`<h3>${n?'Add a date':'Edit date'}</h3><label for="eY">What is it?</label><select id="eY">${Object.keys(TYPES).map(k=>`<option value="${k}" ${k===e.type?'selected':''}>${TYPES[k][0]}</option>`).join('')}</select><label for="eT">Name</label><input id="eT" value="${esc(e.title||'')}" autocomplete="off"><div id="eCw"><label for="eC">Class</label><select id="eC">${clsOpts(e.cls,'None')}</select></div><div class="two"><div><label for="eD">Date</label><input type="date" id="eD" value="${e.date}"></div><div><label for="eN">Last day, if it runs longer</label><input type="date" id="eN" value="${e.end||''}"></div><div><label for="eS">Starts</label><input type="time" id="eS" value="${e.start||''}"></div><div><label for="eE">Ends</label><input type="time" id="eE" value="${e.end2||''}"></div></div><label for="eL">Place</label><input id="eL" value="${esc(e.loc||'')}"><label class="ck"><input type="checkbox" id="eR" ${rep?'checked':''}> Repeats every week</label><div id="eRw" ${rep?'':'hidden'}><div class="wdays" id="eW">${DOW.map((x,i)=>`<button type="button" data-w="${i}" aria-pressed="${(e.days||[]).includes(i)}">${x}</button>`).join('')}</div><label for="eU">Until</label><input type="date" id="eU" value="${e.until||''}"></div><label class="ck" id="eOw"><input type="checkbox" id="eO" ${e.off?'checked':''}> No classes these days</label><label for="eX">Notes</label><textarea id="eX" rows="2">${esc(e.notes||'')}</textarea><p class="err" id="cE" hidden></p><div class="row"><button type="button" class="pri" data-ok>Save</button><button type="button" id="ePl">Save and make a study plan</button><button type="button" data-no>Cancel</button></div>${n?'':`<div class="row">${rep&&d?`<button type="button" id="eSk">Skip only ${nice(d)}</button>`:''}<button type="button" id="eDl">Delete</button></div>`}`,{k:'ev',a:[n?null:e.id,d]});
   const sync=()=>{const y=$('eY').value;$('ePl').hidden=!['exam','due','reading'].includes(y);$('eOw').hidden=y!=='school';$('eCw').hidden=['work','life','off','school'].includes(y);$('eT').placeholder={exam:'Evidence final',due:'Seminar paper draft',reading:'Pages 101 to 140',class:'Evidence',school:'Spring break',meet:'Office hours',work:'Shift',life:'Dentist, birthday, gym',off:'Trip home'}[y]};
   $('eY').onchange=sync;sync();$('eR').onchange=()=>$('eRw').hidden=!$('eR').checked;
@@ -2021,7 +2038,7 @@ function evForm(e,d){
     if($('eR').checked&&!days.length){er('Pick at least one day of the week.');return}
     if($('eN').value&&$('eN').value<$('eD').value){er('The last day is before the first day.');return}
     if($('eS').value&&$('eE').value&&$('eE').value<=$('eS').value){er('The end time is before the start time.');return}
-    Object.assign(o,{type:y,title:val('eT')||(cl?cl+' '+TYPES[y][0].toLowerCase():TYPES[y][0]),cls:cl,date:$('eD').value,end:$('eN').value,start:$('eS').value,end2:$('eE').value,loc:val('eL'),days,until:$('eU').value,off:y==='school'&&$('eO').checked,notes:val('eX')});
+    Object.assign(o,{type:y,title:val('eT')||(cl?ttl({n:cl,t:(classes().find(c=>c.n===cl)||{}).t})+' '+TYPES[y][0].toLowerCase():TYPES[y][0]),cls:cl,date:$('eD').value,end:$('eN').value,start:$('eS').value,end2:$('eE').value,loc:val('eL'),days,until:$('eU').value,off:y==='school'&&$('eO').checked,notes:val('eX')});
     const id=o.id||nid();const moved=e.id&&e.date!==o.date&&planOf(e.id);put('ev',id,o);cal.d=days.length?cal.d:o.date;return[D.ev[id],moved];
   };
   $('dlg').querySelector('[data-no]').onclick=shut;
@@ -2063,8 +2080,8 @@ function topicList(){
   TOPk=k;return TOPC=Object.values(by).map(o=>Object.assign(o,{re:new RegExp('(^|[^a-z0-9])'+rx(o.s.toLowerCase())+'(e?s)?([^a-z0-9]|$)')})).sort((a,b)=>b.s.length-a.s.length||b.w-a.w);
 }
 function guess(text){
-  const cs=classes(),low=text.toLowerCase();let best='',sc=0,top='';
-  cs.forEach(c=>{let s=0;const n=c.n.toLowerCase();if(low.includes(n))s=100+n.length;
+  const cs=classes().filter(c=>!past(c)||deckOf(c.n).length),low=text.toLowerCase();let best='',sc=0,top='';
+  cs.forEach(c=>{let s=0;const n=ttl(c).toLowerCase();if(low.includes(n))s=100+n.length;
     if(!s&&CLSWORDS.some(r=>r.test(c.n)&&r.test(text)))s=60;
     const ws=c.n.split(/[^A-Za-z&]+/).filter(w=>w&&!/^(of|and|the|in|to|for|I+|IV|V)$/i.test(w)),ini=ws.filter(w=>w!=='&').map(w=>w[0].toUpperCase()).join('');
     if(!s&&ini.length>1&&(new RegExp('\\b'+ini+'\\b').test(text)||new RegExp('\\b'+ini.split('').join('&')+'\\b').test(text)))s=50;
@@ -2127,13 +2144,13 @@ const dayWord=d=>{const n=gap(today(),d);return n===0?'Today':n===1?'Tomorrow':n
 function tdRow(x,o){
   o=o||{};const late=!x.done&&x.d&&x.d<today(),bits=[];
   if(x.d&&!o.noDate)bits.push(`<span class="${late?'late':''}">${dayWord(x.d)}${x.at?', '+clock(x.at):''}</span>`);else if(x.at)bits.push(clock(x.at));
-  if(x.cls&&!o.noCls)bits.push(esc(x.cls));if(x.top)bits.push(`<span class="topic">${esc(x.top)}</span>`);if(x.rep)bits.push(x.rep==='day'?'Every day':'Every week');if(x.auto)bits.push('From your calendar');
+  if(x.cls&&!o.noCls)bits.push(esc(nm(x.cls)));if(x.top)bits.push(`<span class="topic">${esc(x.top)}</span>`);if(x.rep)bits.push(x.rep==='day'?'Every day':'Every week');if(x.auto)bits.push('From your calendar');
   return `<div class="swr" data-sw="td"><div class="li td${x.done?' done':''}" style="--c:${tdColor(x)}"><input type="checkbox" class="rb" data-k="tdx" data-id="${esc(x.id)}" ${x.done?'checked':''} aria-label="Done: ${esc(x.t)}"><button class="tx" data-k="tde" data-id="${esc(x.id)}"><b>${esc(x.t)}</b><small>${bits.join(' · ')}</small>${x.n?`<small>${esc(x.n)}</small>`:''}</button></div></div>`;
 }
 let tdD={t:'',cls:null},tdF='open';
 function tdGuess(){const r=readTodo(tdD.t),g=guess(tdD.t);return Object.assign(r,{cls:tdD.cls==null?g.cls:tdD.cls,top:tdD.cls==null||tdD.cls===g.cls?g.top:''})}
 function tdHint(){
-  if(!tdD.t.trim())return tdD.cls?`<span class="chipc" style="--c:${color(tdD.cls)}">${esc(tdD.cls)}</span>`:'Name the class, topic or day and it sorts itself out.';
+  if(!tdD.t.trim())return tdD.cls?`<span class="chipc" style="--c:${color(tdD.cls)}">${esc(nm(tdD.cls))}</span>`:'Name the class, topic or day and it sorts itself out.';
   const g=tdGuess();return `<label class="chipc" style="--c:${g.cls?color(g.cls):'#6a5f7d'}"><select data-tdc aria-label="Class">${clsOpts(g.cls,'No class')}</select></label>${g.top?`<span class="chipc" style="--c:${color(g.cls)}">${esc(g.top)}</span>`:''}${g.d?`<span>${dayWord(g.d)}${g.at?', '+clock(g.at):''}</span>`:'<span>No date</span>'}${g.rep?`<span>${g.rep==='day'?'Every day':'Every week'}</span>`:''}`;
 }
 const tdAdd=()=>`<form class="tdadd"><div class="row" style="margin:0;flex-wrap:nowrap"><input class="tdq" value="${esc(tdD.t)}" placeholder="Add a to-do or reminder" aria-label="Add a to-do or reminder" autocomplete="off" enterkeyhint="done"><button class="pri">Add</button></div><div class="tdh">${tdHint()}</div></form>`;
@@ -2161,9 +2178,9 @@ function tdForm(x){
 function todoView(){
   const t=today(),all=todos(),op=openTd(),F={today:op.filter(x=>x.d&&x.d<=t),open:op.filter(x=>!x.auto||x.d<=plus(t,14)),done:all.filter(x=>x.done).sort((a,b)=>b.done-a.done).slice(0,80)},l=F[tdF],by={};
   l.forEach(x=>(by[x.cls||'']=by[x.cls||'']||[]).push(x));
-  const names=classes().filter(c=>by[c.n]||(tdF==='open'&&c.on)).map(c=>c.n);Object.keys(by).forEach(n=>{if(n&&!names.includes(n))names.push(n)});names.sort((a,b)=>!!by[b]-!!by[a]);if(by['']||tdF==='open')names.push('');
+  const names=classes().filter(c=>by[c.n]||(tdF==='open'&&c.on&&!past(c))).map(c=>c.n);Object.keys(by).forEach(n=>{if(n&&!names.includes(n))names.push(n)});names.sort((a,b)=>!!by[b]-!!by[a]);if(by['']||tdF==='open')names.push('');
   return `<div class="panel" style="margin-bottom:14px">${tdAdd()}</div><div class="tdf">${[['open','To do'],['today','Today'],['done','Done']].map(([k,n])=>`<button data-k="tdf" data-v="${k}" aria-pressed="${tdF===k}"><b>${F[k].length}</b>${n}</button>`).join('')}</div>
-  ${names.length?`<div class="tdls">${names.map(n=>{const r=by[n]||[];return `<section class="tdl" style="--c:${n?color(n):'#6a5f7d'}"><header><h3>${esc(n||'Everything else')}</h3><span>${r.length||''}</span>${tdF==='open'?`<button data-k="tdc" data-c="${esc(n)}" aria-label="Add to ${esc(n||'Everything else')}">+</button>`:''}</header>${r.map(x=>tdRow(x,{noCls:1})).join('')||'<div class="emp">All clear</div>'}</section>`}).join('')}</div>`:`<div class="emp">${tdF==='done'?'Nothing ticked off yet.':'Nothing due today.'}</div>`}
+  ${names.length?`<div class="tdls">${names.map(n=>{const r=by[n]||[];return `<section class="tdl" style="--c:${n?color(n):'#6a5f7d'}"><header><h3>${esc(nm(n)||'Everything else')}</h3><span>${r.length||''}</span>${tdF==='open'?`<button data-k="tdc" data-c="${esc(n)}" aria-label="Add to ${esc(n||'Everything else')}">+</button>`:''}</header>${r.map(x=>tdRow(x,{noCls:1})).join('')||'<div class="emp">All clear</div>'}</section>`}).join('')}</div>`:`<div class="emp">${tdF==='done'?'Nothing ticked off yet.':'Nothing due today.'}</div>`}
   <div class="panel" style="margin-top:14px"><label class="ck1"><input type="checkbox" data-k="tda" ${autoOn()?'checked':''}> Make reminders from my exams, papers and readings</label>${'Notification' in window&&window.WEB?(Notification.permission==='granted'?'<p class="sub">Timed reminders pop up on this device while the site is open.</p>':Notification.permission==='default'?'<div class="row"><button class="sm" data-k="tdn">Pop up timed reminders on this device</button></div>':''):''}<p class="sub">To get alerts when the site is closed, send them to your phone’s calendar.</p><div class="row"><button class="sm" data-k="ics">Export to phone calendar</button></div></div>`;
 }
 function todoPanel(){
@@ -2258,15 +2275,29 @@ DRAW.today=function(){
   Object.values(D.pl).forEach(p=>p.tasks.forEach(x=>{if(!x.done&&x.d<t)late.push([p,x])}));
   const lg=dayLog(t),done=Math.round(lg.min||0),goal=prefs().goal,left=ts.filter(x=>!x[1].done).length,run=LB.running(),up=upcoming(4);
   const line=run?'You have a quiz in progress.':late.length?pl(late.length,'task')+' slipped. One tap moves them forward.':left?pl(left,'study task')+' on your plan today.':due?pl(due,'card')+' ready for review.':up.length?'Next big date: '+up[0].title+', '+(gap(t,up[0].date)<=0?'today':'in '+pl(gap(t,up[0].date),'day'))+'.':'Add a date or start a few cards.';
-  const books=act.map((c,i)=>{const k=tally(c.n),p=gold(c.n);return `<button class="book" style="--c:${c.color};--g:${p/100};height:${[214,188,226,200,218,192,208,196][i%8]}px" data-b="${esc(c.n)}" aria-label="${esc(c.n)}: ${pl(k.n,'card')}, ${k.due} due, ${p}% gold"><span class="g"></span><i class="a"></i><b class="${/\S{12}/.test(c.n)?'lg':''}">${esc(c.n)}</b>${k.n?`<em>${p}%</em>`:'<em style="visibility:hidden"></em>'}<i class="b"></i><u>${k.n?(k.due||(k.neu&&nl)?`${k.due||Math.min(k.neu,nl)}<small>${k.due?'due':'new'}</small>`:'✓<small>done</small>'):'+<small>add</small>'}</u></button>`}).join('');
   if(!cs.length)return firstRun();
-  return `<div class="shelf"><div class="top"><div><h2>${h<12?'Good morning':h<18?'Good afternoon':'Good evening'}</h2><p>${esc(line)}</p></div><div class="stats"><div><b>${streak()}</b><span>day streak</span></div><div><b>${done}</b><span>of ${goal} min</span></div><div><b>${lg.cards||0}</b><span>cards today</span></div></div></div><div class="row"><button data-t="five" class="start">${lg.five?'Do 5 more minutes':'Start today’s 5 minutes'}</button>${run?'<button data-t="quiz">Finish your quiz</button>':''}<button data-t="cards">Study ${due+nl?'today’s cards':'cards'}</button><button data-t="timer">${TM.on?'Timer running':'Start a timer'}</button></div><p class="goldn">${freeNote()?freeNote()+'. ':''}Each book turns gold as you learn its cards.</p><div class="books">${books}</div><div class="plank"></div></div>
+  return `<div class="shelf"><div class="top"><div><h2>${h<12?'Good morning':h<18?'Good afternoon':'Good evening'}</h2><p>${esc(line)}</p></div><div class="stats"><div><b>${streak()}</b><span>day streak</span></div><div><b>${done}</b><span>of ${goal} min</span></div><div><b>${lg.cards||0}</b><span>cards today</span></div></div></div><div class="row"><button data-t="five" class="start">${lg.five?'Do 5 more minutes':'Start today’s 5 minutes'}</button>${run?'<button data-t="quiz">Finish your quiz</button>':''}<button data-t="cards">Study ${due+nl?'today’s cards':'cards'}</button><button data-t="timer">${TM.on?'Timer running':'Start a timer'}</button></div><p class="goldn">${freeNote()?freeNote()+'. ':''}Each book turns gold as you learn its cards.</p>${shelves()}</div>${LIBON()?WEB.pages.quick():''}
   <div class="g2"><div><div class="panel"><div class="vh" style="margin-bottom:4px;align-items:center"><h3 style="margin:0">${nice(t,{weekday:'long',month:'long',day:'numeric'})}</h3><button class="sm" data-k="add" data-d="${t}">Add</button></div>${late.length?`<div class="row" style="margin:6px 0">${[...new Set(late.map(x=>x[0]))].map(p=>`<button class="sm pri" data-k="catch" data-id="${esc(p.id)}">Catch me up: ${esc(p.title)}</button>`).join('')}</div>`:''}${ev.map(e=>evRow(e,t)).join('')}${ts.map(([p,x])=>taskRow(p,x)).join('')}<div class="li"><span class="when">Cards</span><div class="tx"><b>${due?pl(due,'card')+' due':'No reviews due'}</b><small>${nl?'and up to '+nl+' new':'New cards are done for today'}</small></div>${due+nl?'<button class="sm" data-t="cards">Start</button>':''}</div></div>${todoPanel()}${weakPanel()}</div>
   <div><div class="panel"><h3>Coming up</h3>${up.map(cdRow).join('')||'<div class="emp">Put in your exams and due dates, and each one gets a countdown and a study plan.<br><button class="pri" data-k="add">Add a date</button></div>'}</div>${tomorrow()}</div></div>`;
 };
+/* emblems and cover styles for the books. A class gets one from its name until the student picks another */
+const EMB={scales:'<path d="M12 4v16M8 20h8M5 7h14M5 7l-2.500 6h5zM19 7l-2.500 6h5z"/>',court:'<path d="M3 9.500 12 4l9 5.500zM5.500 10v7M10 10v7M14 10v7M18.500 10v7M3.500 20h17"/>',pen:'<path d="M4 20l1.500-5L16 4.500l3.500 3.500L9 18.500zM13 20h7"/>',house:'<path d="M4 11.500 12 4l8 7.500M6 10v10h12V10M10 20v-6h4v6"/>',bolt:'<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>',print:'<path d="M6 18c1.500-3 1-6 1.500-8a4.600 4.600 0 0 1 9 0c.4 3 0 6-1 9M9.500 20c1.500-3.500 1.500-6.500 2-10M13 20.500c1-3 1.300-5 1.200-8"/>',scroll:'<path d="M7 4h11v13a3 3 0 0 1-3 3H6a3 3 0 0 0 3-3V6a2 2 0 0 0-4 0v2h4M12 9h3.500M12 12.500h3.500"/>',glass:'<circle cx="10.500" cy="10.500" r="6"/><path d="m15 15 5.500 5.500"/>',shake:'<path d="M3 8l4-2 5 2 5-2 4 2v7l-3 1-5 4-6-4-4-1zM12 8l-3 4 2 1.500 3-2 4 4"/>',mic:'<path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21M8.500 21h7"/>',globe:'<circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c5 5 5 12 0 17M12 3.500c-5 5-5 12 0 17"/>',leaf:'<path d="M5 19C4 9 11 4 20 4c0 9-5 16-13 14M5 21c1-5 4-8 9-11"/>',coin:'<circle cx="12" cy="12" r="8.500"/><path d="M15 9c-1-1.500-5.500-1.800-5.500.8S15 12 15 14.500 10 17 9 15M12 6v12"/>',tower:'<path d="M5 21V5l8-2v18M13 9l6 2v10M3 21h18M8 8h2M8 12h2M8 16h2"/>',family:'<circle cx="8" cy="7" r="3"/><circle cx="16.500" cy="8.500" r="2.500"/><path d="M3 20c0-5 2-7.500 5-7.500s5 2.500 5 7.500M14 14c4-1 6.500 1.500 6.500 6"/>',brain:'<path d="M12 5a3 3 0 0 0-5.500 1.500A3.500 3.500 0 0 0 5 13a3.500 3.500 0 0 0 4 5 2.500 2.500 0 0 0 3 1zM12 5a3 3 0 0 1 5.500 1.500A3.500 3.500 0 0 1 19 13a3.500 3.500 0 0 1-4 5 2.500 2.500 0 0 1-3 1z"/>',cuffs:'<circle cx="7.500" cy="14.500" r="4.500"/><circle cx="16.500" cy="14.500" r="4.500"/><path d="M7.500 10V7h9v3"/>',star:'<path d="m12 3.500 2.600 5.500 6 .8-4.400 4.200 1.100 6L12 17l-5.300 3 1.100-6-4.400-4.200 6-.8z"/>'};
+const EMN={scales:'Scales',court:'Courthouse',pen:'Pen',house:'House',bolt:'Lightning',print:'Fingerprint',scroll:'Scroll',glass:'Magnifier',shake:'Handshake',mic:'Microphone',globe:'Globe',leaf:'Leaf',coin:'Money',tower:'Buildings',family:'People',brain:'Brain',cuffs:'Handcuffs',star:'Star'};
+const EMR=[[/criminal pro/i,'cuffs'],[/civil pro|federal court/i,'court'],[/constitution|history/i,'scroll'],[/contract|sales|writing|lawyering|drafting/i,'pen'],[/tort|injur/i,'bolt'],[/climate|environment|animal|natural/i,'leaf'],[/intellectual|patent|copyright/i,'star'],[/property|real estate|trust|estate|housing/i,'house'],[/criminal/i,'print'],[/evidence|research/i,'glass'],[/responsib|ethic|negotiat|mediat/i,'shake'],[/advocacy|trial|clinic/i,'mic'],[/comparative|international|immigration/i,'globe'],[/tax|econom|bank|securit/i,'coin'],[/business|corporat|admin|employ|labor/i,'tower'],[/family|child/i,'family'],[/reason|jurisprud|philosoph/i,'brain']];
+const emb=c=>EMB[c.em]?c.em:(EMR.find(r=>r[0].test(ttl(c)))||[0,'scales'])[1];
+const PATS=['bands','ribs','frame','diamond','plain'],PATN={bands:'Bands',ribs:'Ribs',frame:'Frame',diamond:'Diamonds',plain:'Plain'};
+const patOf=c=>PATS.includes(c.pat)?c.pat:PATS[[...ttl(c)].reduce((n,x)=>n+x.charCodeAt(0),0)%4];
+const emSvg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${EMB[k]}</svg>`;
+function bookHtml(c,i){const k=tally(c.n),p=gold(c.n),nl=newLeft(),t=ttl(c),due=k.due||(k.neu&&nl&&!past(c)?Math.min(k.neu,nl):0);
+  return `<button class="book p-${patOf(c)}" style="--c:${c.color};--g:${p/100};--h:${[236,216,246,226,240,220,232,212][(i+t.length)%8]}px" data-b="${esc(c.n)}" aria-label="${esc(t)}: ${pl(k.n,'card')}, ${k.due} due, ${p}% gold"><span class="g"></span><span class="pt"></span><span class="em">${emSvg(emb(c))}</span><b class="${t.length>30?'xl':t.length>16?'lg':''}">${esc(t).replace(/ (I{1,3}|IV|V)$/,'\u00a0$1')}</b><u>${due?`${due}<small>${k.due?'due':'new'}</small>`:p?`${p}%<small>gold</small>`:k.n?`${k.n}<small>${k.n===1?'card':'cards'}</small>`:'<small>open</small>'}</u>${k.due?'<i class="rib"></i>':''}</button>`}
+/* one shelf for each school year, semesters in order: fall, spring, summer */
+function shelves(){
+  const l=bySem(classes().filter(c=>c.on)),now=nowTerm(),ys=new Map();l.forEach(c=>{const x=term(c.sem),y=x?x.ay:9999,k=x?x.k:0;if(!ys.has(y))ys.set(y,new Map());const m=ys.get(y);if(!m.has(k))m.set(k,[]);m.get(k).push(c)});let i=0;
+  return[...ys].map(([y,m])=>`<div class="books" role="group" aria-label="${y===9999?'Other classes':'Year '+(y-year1()+1)}">${[...m].map(([k,cs])=>`<div class="sem${k===now.k?' now':''}" style="--n:${cs.length}"><div class="bks">${cs.map(c=>bookHtml(c,i++)).join('')}</div><div class="plate"><b>${k?semL(cs[0]):'No semester yet'}</b>${k?`<span>${term(cs[0].sem).y}</span>`:''}${k===now.k?`<em>${sems().some(s=>s.start<=today()&&s.end>=today())?'Now':'Next'}</em>`:''}</div></div>`).join('')}</div>`).join('')+'<div class="row shelfend"><button data-t="fcls" class="sm">Add a class</button></div>'}
 function firstRun(){return `<div class="shelf" style="padding-bottom:24px"><h2>Set up your desk</h2><p style="color:#c9d7f3">It starts empty. Everything you add is yours, and other students cannot see it.</p></div><div class="panel">${[['fcls','Add your classes','They go on your shelf, each with its own cards and color.'],['fhub','Add a professor','Exam format, writing style and rules. Rules turn into flash cards.'],['fdate','Add an exam or due date','You get a countdown and a study plan built around your life.']].map(([k,t,s])=>`<div class="li"><div class="tx"><b>${t}</b><small>${s}</small></div><button class="pri sm" data-t="${k}">Add</button></div>`).join('')}</div>`}
 function tomorrow(){const d=plus(today(),1),ev=on(d),ts=tasksOn(d);if(!ev.length&&!ts.length)return'';return `<div class="panel"><h3>Tomorrow</h3>${ev.map(e=>evRow(e,d)).join('')}${ts.map(([p,x])=>`<div class="li"><span class="when">${x.m} min</span><div class="tx">${esc(x.t)}<small>${esc(p.title)}</small></div></div>`).join('')}</div>`}
 $('v-today').addEventListener('click',e=>{const b=e.target.closest('[data-t],[data-b],[data-dr]');if(!b||b.dataset.k)return;
+  if(b.dataset.b&&LIBON()){WEB.pages.book(b.dataset.b,b);return}
   if(b.dataset.b){const k=tally(b.dataset.b);if(!k.n){cardForm(null,b.dataset.b);return}lib={cls:b.dataset.b,sec:'',q:'',n:40};go('cards');return}
   if(b.dataset.dr){drill(b);return}
   const t=b.dataset.t;if(t==='five')five();else if(t==='cards')study({});else if(t==='quiz')go('practice');else if(t==='timer')timerForm();else if(t==='fcls')classForm();else if(t==='fhub'){openHub('');}else if(t==='fdate')evForm(null,today())});
@@ -2295,7 +2326,7 @@ $('v-games').addEventListener('click',e=>{const b=e.target.closest('[data-g]');i
 const frame=(t,b,f)=>{$('over').innerHTML=`<div class="full"><div class="fh"><button class="ib" data-x aria-label="Close">×</button><b style="flex:1">${t}</b><span id="gS"></span></div>${b}${f||''}</div>`;$('over').querySelector('[data-x]').onclick=closeGame};
 let gT=0;function closeGame(){clearInterval(gT);$('over').innerHTML='';draw()}
 /* typing: the full Black Letter Typing page, in its own frame. Its history is saved with everything else. */
-function typing(){frame('Black Letter Typing','<iframe id="tyf" src="typing.html?v=my0xt7ro" title="Black Letter Typing"></iframe>')}
+function typing(){frame('Black Letter Typing','<iframe id="tyf" src="typing.html?v=my0z3wst" title="Black Letter Typing"></iframe>')}
 function sendTyping(){const f=$('tyf');if(!f||!f.contentWindow)return;const names={};
   f.contentWindow.postMessage({blt:'load',state:(D.blt.state||{}).s||null,rules:allCards().filter(c=>(c.r||c.mine)&&c.b.length<900).map(c=>({id:'x-'+c.id,subj:names[c.cls]||c.cls,title:c.t.slice(0,90),text:c.b.replace(/\*\*/g,'')}))},'*')}
 addEventListener('message',e=>{const f=$('tyf');if(!f||e.source!==f.contentWindow||!e.data)return;if(e.data.blt==='ready')sendTyping();else if(e.data.blt==='save'){const s=e.data.state,o=((D.blt.state||{}).s||{}).days||{},t=today();const add=((s.days||{})[t]||0)-(o[t]||0);if(add>0)bump({min:add/60,type:1});if(s.history&&s.history.length>600)s.history=s.history.slice(-600);put('blt','state',{s},true)}});
@@ -2327,7 +2358,7 @@ function speed(){
 /* ====================================================================== PROGRESS */
 function topicStats(){const m={};LB.cards().forEach(c=>{if(!c.status)return;const k=c.cls+'|'+(c.topic||'Other');m[k]=m[k]||{cls:c.cls,t:c.topic||'Other',g:0,n:0};m[k].n++;if(c.status==='got')m[k].g++});return Object.values(m).sort((a,b)=>a.g/a.n-b.g/b.n||b.n-a.n)}
 function weakPanel(){const w=topicStats().filter(x=>x.n>=3&&x.g/x.n<.75).slice(0,3);if(!w.length)return'';return `<div class="panel"><h3>Weakest topics</h3>${w.map(bar).join('')}</div>`}
-const bar=x=>`<div class="br"><span><b>${esc(x.t)}</b><br><small class="sub">${esc(x.cls)}</small></span><span class="v">${Math.round(x.g/x.n*100)}% <small>${x.g}/${x.n}</small></span><div class="bar2" data-tip="${x.g} right of ${x.n} tried"><i style="width:${x.g/x.n*100}%"></i></div><button class="sm" data-dr="1" data-cl="${esc(x.cls)}" data-tp="${esc(x.t)}">Drill</button></div>`;
+const bar=x=>`<div class="br"><span><b>${esc(x.t)}</b><br><small class="sub">${esc(nm(x.cls))}</small></span><span class="v">${Math.round(x.g/x.n*100)}% <small>${x.g}/${x.n}</small></span><div class="bar2" data-tip="${x.g} right of ${x.n} tried"><i style="width:${x.g/x.n*100}%"></i></div><button class="sm" data-dr="1" data-cl="${esc(x.cls)}" data-tp="${esc(x.t)}">Drill</button></div>`;
 function drill(b){LB.setClass(b.dataset.cl,b.dataset.tp);go('practice')}
 const GPA={'A':4,'A-':3.67,'B+':3.33,'B':3,'B-':2.67,'C+':2.33,'C':2,'C-':1.67,'D+':1.33,'D':1,'F':0};
 DRAW.progress=function(){
@@ -2355,17 +2386,30 @@ function gradeForm(x){
 /* ====================================================================== SETTINGS */
 DRAW.settings=function(){
   const p=prefs(),num=(k,l,o)=>`<label class="fl" for="s_${k}">${l}</label><select id="s_${k}" data-pf="${k}">${o.map(([v,t])=>`<option value="${v}" ${v===p[k]?'selected':''}>${t}</option>`).join('')}</select>`,th=document.documentElement.dataset.theme0;
-  return `<div class="vh"><div><h2>More</h2></div></div><div class="moregrid">${[['write','Writing hub'],['games','Games'],['progress','Progress'],['rules','Civ Pro rules']].filter(x=>x[0]!=='rules'||RULES).concat(window.WEB?WEB.pages.views.map(p=>[p.k,p.l]):[]).map(([k,l])=>`<button data-m="${k}">${ic(k)}${l}</button>`).join('')}</div>
-  <div class="g2"><div><div class="panel"><h3>Your classes</h3><p class="sub">Switched-on classes are on your shelf and in the daily cards.</p>${classes().map(c=>`<div class="cl"><input type="color" value="${c.color}" data-co="${esc(c.n)}" aria-label="Color for ${esc(c.n)}"><div><b>${esc(c.n)}</b><small>${esc([c.prof,c.sem].filter(Boolean).join(' · '))}</small></div><div class="row" style="margin:0;align-items:center"><button class="sm" data-ce="${esc(c.n)}">Edit</button><input type="checkbox" data-cn="${esc(c.n)}" ${c.on?'checked':''} aria-label="${esc(c.n)} on"></div></div>`).join('')}<div class="row"><button data-m="cls">Add a class</button></div></div></div>
-  <div><div class="panel"><h3>Study habits</h3>${num('newDay','New flash cards a day',[5,10,15,20,30,40].map(n=>[n,n]))}${num('goal','Daily study goal',[15,30,45,60,90,120,180].map(n=>[n,dur(n)]))}${num('swipe','Swiping',[[1,'On'],[0,'Off, buttons only']])}${num('maxDay','Most study to plan in one day',[120,180,240,300,360,480].map(n=>[n,dur(n)]))}</div>
+  return `<div class="vh"><div><h2>More</h2></div></div><div class="moregrid">${(LIBON()?[['find','Find anything']]:[]).concat(GROUPS.flatMap(g=>g[1]).map(k=>NAV.find(x=>x[0]===k)).filter(x=>x&&!['today','calendar','settings'].includes(x[0]))).map(([k,l])=>`<button data-m="${k}">${ic(k)}${l}</button>`).join('')}</div>
+  <div class="g2"><div><div class="panel"><h3>Your classes</h3><p class="sub">Switched-on classes are on your shelf and in the daily cards.</p>${bySem(classes()).map(c=>`<div class="cl"><input type="color" value="${c.color}" data-co="${esc(c.n)}" aria-label="Color for ${esc(c.n)}"><div><b>${esc(nm(c.n))}</b><small>${esc([c.prof,semL(c)&&semL(c)+' ('+c.sem+')'].filter(Boolean).join(' · '))}</small></div><div class="row" style="margin:0;align-items:center"><button class="sm" data-ce="${esc(c.n)}">Edit</button><input type="checkbox" data-cn="${esc(c.n)}" ${c.on?'checked':''} aria-label="${esc(c.n)} on"></div></div>`).join('')}<div class="row"><button data-m="cls">Add a class</button></div></div></div>
+  <div><div class="panel"><h3>Colors</h3><p class="sub">Pick the look of the whole site.</p><div class="looks">${LOOKS.map(([k,l,a,b,c])=>`<button data-look="${k}" aria-pressed="${(p.look||'navy')===k}"><i style="background:linear-gradient(120deg,${a} 0 45%,${b} 45% 72%,${c} 72%)"></i>${l}</button>`).join('')}</div></div><div class="panel"><h3>Study habits</h3>${num('y1','Started law school in fall',['',...Array.from({length:7},(_,i)=>new Date().getFullYear()-6+i)].map(y=>[y||0,y||'Work it out from my classes']))}${num('newDay','New flash cards a day',[5,10,15,20,30,40].map(n=>[n,n]))}${num('goal','Daily study goal',[15,30,45,60,90,120,180].map(n=>[n,dur(n)]))}${num('swipe','Swiping',[[1,'On'],[0,'Off, buttons only']])}${num('maxDay','Most study to plan in one day',[120,180,240,300,360,480].map(n=>[n,dur(n)]))}</div>
   <div class="panel"><h3>Saving and backup</h3><p class="syncstat">${esc(Sync.text())}</p><div class="row"><button data-m="bk">Save a backup file</button><button data-m="rs">Restore a backup</button></div><input type="file" id="bkf" accept=".json,application/json" hidden></div></div></div>`;
 };
 $('v-settings').addEventListener('change',e=>{const d=e.target.dataset;if(d.pf){setPrefs({[d.pf]:+e.target.value});toast('Saved')}else if(d.co){saveClass(d.co,{color:e.target.value})}else if(d.cn){saveClass(d.cn,{on:e.target.checked});nav()}else if(e.target.id==='bkf'&&e.target.files[0])restore(e.target.files[0])});
-$('v-settings').addEventListener('click',e=>{const b=e.target.closest('[data-m],[data-ce]');if(!b)return;if(b.dataset.ce){classForm(classes().find(c=>c.n===b.dataset.ce));return}const m=b.dataset.m;if(m==='cls')classForm();else if(m==='bk')backupFile();else if(m==='rs')$('bkf').click();else go(m)});
+$('v-settings').addEventListener('click',e=>{const b=e.target.closest('[data-m],[data-ce],[data-look]');if(!b)return;if(b.dataset.look){setPrefs({look:b.dataset.look});look();draw();return}if(b.dataset.ce){classForm(classes().find(c=>c.n===b.dataset.ce));return}const m=b.dataset.m;if(m==='cls')classForm();else if(m==='bk')backupFile();else if(m==='rs')$('bkf').click();else if(m==='find')WEB.pages.find();else go(m)});
 function classForm(c){
-  dialog(`<h3>${c?'Edit class':'Add a class'}</h3><label for="kN">Name</label><input id="kN" value="${esc(c?c.n:'')}" ${c?'disabled':''}><label for="kP">Professor</label><input id="kP" value="${esc(c&&c.prof||'')}"><label for="kS">Semester</label><input id="kS" value="${esc(c&&c.sem||'')}" placeholder="Spring 2027"><p class="err" id="cE" hidden></p><div class="row"><button type="button" class="pri" data-ok>Save</button><button type="button" data-no>Cancel</button></div>`);
-  $('dlg').querySelector('[data-no]').onclick=shut;$('dlg').querySelector('[data-ok]').onclick=()=>{const n=val('kN');if(!n){$('cE').hidden=false;$('cE').textContent='Give the class a name.';return}saveClass(n,{prof:val('kP'),sem:val('kS'),gone:false});shut();draw();LB.render()};
+  const x=term(c&&c.sem)||(c?null:nowTerm()),y0=new Date().getFullYear();let em=c&&c.em||'',pat=c&&c.pat||'',co=c&&c.color||'';
+  dialog(`<h3>${c?'Edit class':'Add a class'}</h3><label for="kN">Name</label><input id="kN" list="kL" autocomplete="off" value="${esc(ttl(c))}" placeholder="Civil Procedure I"><datalist id="kL">${FULL.map(n=>`<option value="${n}">`).join('')}</datalist><label for="kP">Professor</label><input id="kP" value="${esc(c&&c.prof||'')}"><div class="two"><div><label for="kS">Semester</label><select id="kS"><option value="">Not sure yet</option>${[3,0,1,2].map(t=>`<option ${x&&x.t===t?'selected':''}>${TERMS[t]}</option>`).join('')}</select></div><div><label for="kY">Year</label><select id="kY">${Array.from({length:10},(_,i)=>y0-5+i).map(y=>`<option ${y===(x?x.y:y0)?'selected':''}>${y}</option>`).join('')}</select></div></div>
+  <label>Cover color</label><div class="pick" id="kC">${PAL.map(p=>`<button type="button" data-x="${p}" style="background:${p}" aria-label="${p}" aria-pressed="${p===co}"></button>`).join('')}<input type="color" id="kO" value="${co||PAL[0]}" aria-label="Any color"></div>
+  <label>Cover style</label><div class="pick w" id="kT">${PATS.map(p=>`<button type="button" data-x="${p}" aria-pressed="${p===(c?patOf(c):'')}">${PATN[p]}</button>`).join('')}</div>
+  <label>Picture on the spine</label><div class="pick e" id="kE">${Object.keys(EMB).map(p=>`<button type="button" data-x="${p}" aria-label="${EMN[p]}" title="${EMN[p]}" aria-pressed="${p===(c?emb(c):'')}">${emSvg(p)}</button>`).join('')}</div>
+  <p class="err" id="cE" hidden></p><div class="row"><button type="button" class="pri" data-ok>Save</button><button type="button" data-no>Cancel</button>${c?'<button type="button" class="danger" data-rm>Take off my shelf</button>':''}</div>`);
+  const q=k=>$('dlg').querySelector(k),pk=(id,f)=>$(id).onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;$(id).querySelectorAll('[data-x]').forEach(o=>o.setAttribute('aria-pressed',o===b));f(b.dataset.x)};
+  pk('kC',v=>{co=v;$('kO').value=v});pk('kT',v=>pat=v);pk('kE',v=>em=v);$('kO').oninput=()=>{co=$('kO').value;$('kC').querySelectorAll('[data-x]').forEach(o=>o.setAttribute('aria-pressed',o.dataset.x===co))};
+  q('[data-no]').onclick=shut;if(c)q('[data-rm]').onclick=e=>{if(!sure(e.target,'Tap again. Its notes and cards are kept.'))return;saveClass(c.n,{gone:true,on:false});shut();if(view==='book')go('today');else draw();LB.render()};
+  q('[data-ok]').onclick=()=>{const t=spell(val('kN')),sem=$('kS').value?$('kS').value+' '+$('kY').value:'';if(!t){$('cE').hidden=false;$('cE').textContent='Give the class a name.';return}
+    let n=c?c.n:t;const same=!c&&classes().find(o=>o.n===n||ttl(o)===t);if(same){if((same.sem||'')===sem){$('cE').hidden=false;$('cE').textContent='That class is already on your shelf for that semester.';return}if(classes().some(o=>o.n===n)||prefs().classes.some(o=>o.n===n))n=t+' ('+(sem||nid())+')'}
+    const o={t,prof:val('kP'),sem,gone:false};if(!c)o.on=true;if(co)o.color=co;if(em)o.em=em;if(pat)o.pat=pat;saveClass(n,o);shut();draw();LB.render()};
 }
+/* color looks: each sets the main color, its band and the action color. Navy and gold is the default */
+const LOOKS=[['navy','Navy and gold','#12296b','#2f62d9','#f7a52b'],['royal','Royal purple','#3a1a7a','#7a45e6','#ffb02e'],['emerald','Emerald','#0b4a3c','#0f8a68','#ffb52e'],['berry','Berry','#6b1240','#c42a72','#ffb347'],['ocean','Ocean','#074a63','#0a82a8','#ff9d3c'],['ink','Black and gold','#17171c','#4a4a57','#f0b93a']];
+function look(){const k=prefs().look||'navy';if(document.documentElement.dataset.look!==k)document.documentElement.dataset.look=k}
 const backupFile=()=>saveFile('study-backup-'+today()+'.json',JSON.stringify({app:'2L_Fall26',at:Date.now(),D,LB:LB.dump(),WS:window.hubDump()}),'application/json').then(x=>x&&toast('Backup saved'));
 async function restore(f){try{const o=JSON.parse(await f.text());if(o.pack&&window.WEB){await WEB.savePack(o.pack);return}if(o.app!=='2L_Fall26'||!o.D)throw 0;for(const k in D)for(const id in o.D[k]||{}){const l=D[k][id],r=o.D[k][id];const m=l?mergeIn(k,l,r):r;put(k,id,m)}LB.load(o.LB);window.hubLoad(o.WS);toast('Backup restored. Newer work was kept.');draw()}catch(e){toast('That file is not a backup from this app.')}}
 
@@ -2373,7 +2417,7 @@ async function restore(f){try{const o=JSON.parse(await f.text());if(o.pack&&wind
    Finger, mouse drag and trackpad share one path: find what is under the finger, follow it, then act past a set distance.
    Buttons still do everything a swipe does. */
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-const TABS=['today','calendar','cards','practice','settings'];
+const TABS=LIBON()?['today','calendar','notes','cards','settings']:['today','calendar','cards','practice','settings'];
 const sideways=(t,stop)=>{for(let e=t;e&&e!==stop;e=e.parentElement)if(e.scrollWidth>e.clientWidth+4&&/auto|scroll/.test(getComputedStyle(e).overflowX))return true;return false};
 const slideIn=(el,dir)=>{if(!el||calm())return;el.classList.remove('inL','inR');void el.offsetWidth;el.classList.add(dir==='left'?'inR':'inL');setTimeout(()=>el.classList.remove('inL','inR'),320)};
 const OUT={right:[2,'Got it','ok'],left:[0,'Missed it','bad'],up:[3,'Easy','ok'],down:[1,'Hard','hot']};
@@ -2392,7 +2436,7 @@ function pageGo(dir){
 }
 /* what a drag starting at t would do. ax: directions it follows. mouse drags work on cards and to-do rows only */
 function under(t,touch,x){
-  if(prefs().swipe===0||!t.closest||t.closest('input:not([type=checkbox]),textarea,select,iframe'))return null;
+  if(prefs().swipe===0||!t.closest||t.closest('input:not([type=checkbox]),textarea,select,iframe,[contenteditable=true],[data-grip]'))return null;
   const edge=touch&&(x<22||x>innerWidth-22),sel=String(getSelection()||'');if(sel&&touch)return null;
   if($('dlg').open){const d=$('dlg');return touch&&d.contains(t)&&d.scrollTop<=0&&!sideways(t,d)?{el:d,ax:['down'],far:110,go(){if(d.dataset.dirty)return;const n=d.querySelector('[data-no]');n?n.click():shut()}}:null}
   if(ST){const el=$('over').querySelector('.stage .fc');if(!el||!ST.cur||ST.fly||!el.contains(t))return null;const b=ST.back;
@@ -2441,9 +2485,9 @@ addEventListener('wheel',e=>{
 $('dlg').addEventListener('input',()=>{$('dlg').dataset.dirty=1});
 
 /* ---------- start ---------- */
-window.APP={D,put,drop,view:()=>view,draw,today,plus,clock,allCards,classes,saveFile,backupFile,addClass:n=>{saveClass(n,{on:true,gone:false});draw()}};if(window.WEB)WEB.pages.watch();
+window.APP={D,put,drop,view:()=>view,draw,today,plus,clock,allCards,classes,saveFile,backupFile,addClass:n=>{saveClass(n,{on:true,gone:false,sem:nowTerm().name});draw()},nm,ttl,color,past,semL,bySem,term,nowTerm,clsOpts,tally,gold,emb,emSvg,patOf,tdRow,openTd,evRow,cdRow,nice,nid,go,study,dialog,shut,sure,classForm,evForm,on,prefs,setPrefs,openLib:n=>{lib={cls:n,sec:'',q:'',n:40};go('cards')},newCard:(cls,t,b,sec)=>{cardForm(null,cls);$('cT').value=t||'';$('cB').value=b||'';$('cS').value=sec||''}};if(window.WEB)WEB.pages.watch();
 window.addClassFor=(n,p,d)=>{saveClass(n,{prof:p.replace(/^Prof(s|essor)?\.?\s+/i,'')});if(d&&!Object.values(D.ev).some(e=>e.type==='exam'&&e.cls===n&&e.date===d))put('ev',nid(),{type:'exam',title:n+' final',cls:n,date:d,days:[]})};
-window.LBextra=()=>prefs().classes.filter(c=>!c.gone).map(c=>c.n);
+window.LBextra=()=>prefs().classes.filter(c=>!c.gone&&!past(c)).map(c=>c.n);window.clsName=nm;
 const hot=typeof claude!=='undefined'&&claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>{const v={};if(dlgInfo)$('dlg').querySelectorAll('input[id],textarea[id],select[id]').forEach(e=>v[e.id]=e.type==='checkbox'?e.checked:e.value);return{view,cal,dlg:dlgInfo,v}});
 function boot(d){
