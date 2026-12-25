@@ -49,7 +49,7 @@ function text(o,t){String(t||'').split('\n').forEach(x=>{x=x.trim();if(!x)return
 const runs=(x,all)=>String(x).split(/(\*\*.+?\*\*)/).filter(Boolean).map(s=>/^\*\*.+\*\*$/.test(s)?{b:1,x:s.slice(2,-2)}:{b:all,x:s});
 
 /* Word: a .docx is a zip of small text files, stored without compression */
-const xml=s=>esc(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]|[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g,'');
+const xml=s=>esc(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g,'').replace(/[\ud800-\udbff][\udc00-\udfff]|[\ud800-\udfff]/g,m=>m.length>1?m:'');
 function zip(files){
   const T=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;T[n]=c>>>0}
   const crc=b=>{let c=-1;for(let i=0;i<b.length;i++)c=T[(c^b[i])&255]^(c>>>8);return(c^-1)>>>0},te=new TextEncoder(),out=[],dir=[];let pos=0;
