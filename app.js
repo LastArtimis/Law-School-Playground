@@ -1633,7 +1633,7 @@ const DECK=window.PACK?PACK.deck||[]:JSON.parse($('deckData').textContent);
 
 /* ---------- saved data: every kind of record keeps a copy on the device and one in the account ---------- */
 const LSK='lb_app_v2';
-let D={app:{},ev:{},pl:{},fc:{},srs:{},log:{},gr:{},blt:{},ex:{},sit:{},td:{},nt:{},cb:{},ln:{},fl:{},pc:{}},SY={};
+let D={app:{},ev:{},pl:{},fc:{},srs:{},log:{},gr:{},blt:{},ex:{},sit:{},td:{},nt:{},cb:{},ln:{},fl:{},pc:{},tb:{}},SY={};
 try{const o=JSON.parse(localStorage.getItem(LSK)||'null');if(o){Object.assign(D,o.D||{});SY=o.SY||{}}}catch(e){}
 let lsT=0;
 function lsNow(){clearTimeout(lsT);try{localStorage.setItem(LSK,JSON.stringify({D,SY}))}catch(e){}}
@@ -1746,10 +1746,10 @@ const DRAW={};
   const af=NAV.findIndex(x=>x[0]===p.after);if(!p.hid)NAV.splice(af<0?NAV.length:af+1,0,[p.k,p.l]);IC[p.k]=p.ic;DRAW[p.k]=p.draw;const s=document.createElement('section');s.className='view';s.id='v-'+p.k;s.hidden=true;$('content').append(s);
   s.addEventListener('click',p.click||(e=>{const b=e.target.closest('[data-m]');if(b)WEB.pages.click(b.dataset.m,b)}));s.addEventListener('input',p.input||WEB.pages.input);s.addEventListener('change',p.input||WEB.pages.input);
 });
-const GROUPS=[['',['today','calendar','record']],['Your work',['notes','briefs','cabinet','links']],['Study',['cards','practice','games','progress']],['Test and write',['exam','write','rules']],['You',['files','account','owner','settings']]];
+const GROUPS=[['',['today','calendar','record']],['Your work',['notes','briefs','cabinet','links']],['Study',['cards','practice','games','progress']],['Test and write',['exam','write','rules']],['You',['guide','files','account','owner','settings']]];
 const LIBON=()=>!!PAGE('notes');
 const PAGE=k=>((window.WEB&&WEB.pages||{}).views||[]).find(p=>p.k===k);
-function draw(){look();nav();if(view==='practice'){LB.render();return}const f=DRAW[view];if(f){const el=$('v-'+view),sx=[...el.querySelectorAll('.books')].map(b=>b.scrollLeft);el.innerHTML=f();if(view==='today')el.querySelectorAll('.books').forEach((b,i)=>{const n=b.querySelector('.sem.now');b.scrollLeft=sx[i]!=null?sx[i]:n?n.offsetLeft-b.offsetLeft-16:0});const pg=PAGE(view);if(pg&&pg.after2)pg.after2()}if(view==='progress')tipBind()}
+function draw(){look();nav();if(view==='practice'){LB.render();return}const f=DRAW[view];if(f){const el=$('v-'+view),sx=[...el.querySelectorAll('.books')].map(b=>b.scrollLeft);el.innerHTML=f();if(view==='today')el.querySelectorAll('.books').forEach((b,i)=>{const n=b.querySelector('.sem.now');b.scrollLeft=sx[i]!=null?sx[i]:n?n.offsetLeft-b.offsetLeft-16:0});const pg=PAGE(view);if(pg&&pg.after2)pg.after2();if(view==='calendar'&&cal.v==='blocks')TBX().after()}if(view==='progress')tipBind()}
 Sync.watch(()=>{document.querySelectorAll('.syncstat').forEach(e=>e.textContent=Sync.text())});
 
 /* ====================================================================== FLASH CARDS
@@ -1975,9 +1975,11 @@ function evRow(e,d){return `<div class="li"><span class="when">${e.start?clock(e
 function dayPanel(d){const ev=on(d),ts=tasksOn(d),td=tdOn(d);return `<div class="panel"><div class="vh" style="margin-bottom:6px;align-items:center"><h3 style="margin:0">${nice(d,{weekday:'long',month:'long',day:'numeric'})}</h3><button class="sm" data-k="add" data-d="${d}">Add</button></div>${ev.map(e=>evRow(e,d)).join('')}${ts.map(([p,t])=>taskRow(p,t)).join('')}${td.map(x=>tdRow(x,{noDate:1})).join('')}${ev.length+ts.length+td.length?'':'<div class="emp">Nothing planned.</div>'}</div>`}
 function sems(){const s=prefs().sems.slice();if(!s.length){const y=new Date().getFullYear(),m=new Date().getMonth();s.push(m<5?{name:'Spring '+y,start:y+'-01-10',end:y+'-05-15'}:m<7?{name:'Summer '+y,start:y+'-05-20',end:y+'-08-10'}:{name:'Fall '+y,start:y+'-08-18',end:y+'-12-15'})}return s.sort((a,b)=>a.start<b.start?-1:1)}
 function weekStart(d){return plus(d,-dt(d).getDay())}
+const TBX=()=>window.WEB&&WEB.pages&&WEB.pages.tb;
 DRAW.calendar=function(){
-  const v=cal.v,t=today();let title,body;
+  if(cal.v==='blocks'&&!TBX())cal.v='month';const v=cal.v,t=today();let title,body;
   if(v==='todo'){title='';body=todoView()}
+  else if(v==='blocks'){body=TBX().view(cal.d);title=TBX().title()}
   else if(v==='week'){
     const s=weekStart(cal.d);title=nice(s,{month:'short',day:'numeric'})+' to '+nice(plus(s,6),{month:'short',day:'numeric'});
     body='<div class="wk calswipe">'+[0,1,2,3,4,5,6].map(i=>{const d=plus(s,i),ev=on(d),ts=tasksOn(d);return `<div class="day${d===t?' today':''}"><div class="dh"><span>${DOW[i]}</span><b>${dt(d).getDate()}</b><button data-k="add" data-d="${d}" aria-label="Add on ${nice(d)}">+</button></div><div>${ev.map(e=>`<button class="chip2${KEY(e)?' big':''}" style="--c:${evColor(e)}" data-k="ev" data-id="${esc(e.id)}" data-d="${d}">${esc(e.title)}<small>${e.start?when(e):''}${e.start&&e.loc?' · ':''}${esc(e.loc||'')}</small></button>`).join('')}${ts.map(([p,x])=>`<button class="chip2 t${x.done?' done':''}" style="--c:${color(p.cls)}" data-k="plan" data-id="${esc(p.id)}">${esc(x.t)}<small>${x.m} min</small></button>`).join('')}${tdOn(d).map(x=>`<button class="chip2 t td${x.done?' done':''}" style="--c:${tdColor(x)}" data-k="tde" data-id="${esc(x.id)}">${esc(x.t)}${x.at?`<small>${clock(x.at)}</small>`:''}</button>`).join('')}</div></div>`}).join('')+'</div>';
@@ -1994,14 +1996,15 @@ DRAW.calendar=function(){
     body='<div class="panel calswipe">'+r+'</div>';
   }
   const up=upcoming(6),ps=Object.values(D.pl);
-  return `<div class="vh"><div><h2>Calendar</h2><p>Put in school dates and your own life. Add an exam or a due date and it builds a study plan around both.</p></div><div class="row" style="margin:0"><button class="pri" data-k="add">Add a date</button></div></div>
-  <div class="calbar"><div class="seg2">${[['week','Week'],['month','Month'],['sem','Semester'],['todo','To-do']].map(([k,l])=>`<button data-k="v" data-v="${k}" aria-pressed="${v===k}">${l}</button>`).join('')}</div>${v==='todo'?'':`<h3>${esc(title)}</h3><button class="ib" data-k="mv" data-n="-1" aria-label="Earlier">‹</button><button data-k="now">Today</button><button class="ib" data-k="mv" data-n="1" aria-label="Later">›</button>`}</div>${body}
-  ${v==='todo'?'':`<div class="g2" style="margin-top:16px"><div>${todoPanel()}</div><div><div class="panel"><h3>Coming up</h3>${up.map(cdRow).join('')||'<div class="emp">No exams or due dates yet.<br><button class="pri" data-k="add">Add your first date</button></div>'}</div><div class="panel"><h3>Study plans</h3>${ps.map(planRow).join('')||'<div class="emp">Add an exam or due date, then press Make a plan.</div>'}<div class="row"><button class="sm" data-k="ics">Export to phone calendar</button><button class="sm" data-k="sems">Semester dates</button></div></div></div></div>`}`;
+  return `<div class="vh"><div><h2>Calendar</h2><p>${v==='blocks'?'Give each part of your day a start and an end. Your classes are here already.':'Put in school dates and your own life. Add an exam or a due date and it builds a study plan around both.'}</p></div><div class="row" style="margin:0">${v==='blocks'?'<button class="pri" data-k="tb-add">Add a time block</button>':'<button class="pri" data-k="add">Add a date</button>'}</div></div>
+  <div class="calbar"><div class="seg2">${(TBX()?[['blocks','Time blocks']]:[]).concat([['week','Week'],['month','Month'],['sem','Semester'],['todo','To-do']]).map(([k,l])=>`<button data-k="v" data-v="${k}" aria-pressed="${v===k}">${l}</button>`).join('')}</div>${v==='todo'?'':`<h3>${esc(title)}</h3><button class="ib" data-k="mv" data-n="-1" aria-label="Earlier">‹</button><button data-k="now">Today</button><button class="ib" data-k="mv" data-n="1" aria-label="Later">›</button>`}</div>${body}
+  ${v==='todo'||v==='blocks'?'':`<div class="g2" style="margin-top:16px"><div>${todoPanel()}</div><div><div class="panel"><h3>Coming up</h3>${up.map(cdRow).join('')||'<div class="emp">No exams or due dates yet.<br><button class="pri" data-k="add">Add your first date</button></div>'}</div><div class="panel"><h3>Study plans</h3>${ps.map(planRow).join('')||'<div class="emp">Add an exam or due date, then press Make a plan.</div>'}<div class="row"><button class="sm" data-k="ics">Export to phone calendar</button><button class="sm" data-k="sems">Semester dates</button></div></div></div></div>`}`;
 };
 function planRow(p){const d=p.tasks.filter(t=>t.done).length,late=p.tasks.filter(t=>!t.done&&t.d<today()).length;return `<div class="li"><div class="tx"><b>${esc(p.title)}</b><small>${d} of ${p.tasks.length} done${late?' · '+late+' behind':''}</small><div class="bar2" style="margin-top:7px"><i style="width:${p.tasks.length?d/p.tasks.length*100:0}%"></i></div></div>${late?`<button class="sm pri" data-k="catch" data-id="${esc(p.id)}">Catch me up</button>`:''}<button class="sm" data-k="plan" data-id="${esc(p.id)}">Open</button></div>`}
 function follow(g){const i=g.indexOf(':'),k=g.slice(0,i),c=g.slice(i+1);shut();if(k==='cards')study({cls:c});else if(k==='quiz'){LB.setClass(c);go('practice')}else if(k==='write'){window.openHub(c)}}
 function calClick(e){
   const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,id=b.dataset.id,d=b.dataset.d;
+  if(k.startsWith('tb-')){TBX().click(k.slice(3),b);return}
   if(k==='tdx')tdTick(id,b.checked);
   else if(k==='tde')tdForm(tdOf(id));
   else if(k==='tdf'){tdF=b.dataset.v;draw()}
@@ -2010,7 +2013,7 @@ function calClick(e){
   else if(k==='tdn')Notification.requestPermission().then(draw);
   else if(k==='tdv'){cal.v='todo';tdF='open';go('calendar')}
   else if(k==='v'){cal.v=b.dataset.v;try{localStorage.setItem('lb_calv',cal.v)}catch(x){}draw()}
-  else if(k==='mv'){const n=+b.dataset.n;if(cal.v==='week')cal.d=plus(cal.d,7*n);else if(cal.v==='month'){const x=dt(cal.d.slice(0,7)+'-01');x.setMonth(x.getMonth()+n);cal.d=iso(x);if(cal.d.slice(0,7)===today().slice(0,7))cal.d=today()}else cal.sem=clamp(cal.sem+n,0,sems().length-1);draw()}
+  else if(k==='mv'){const n=+b.dataset.n;if(cal.v==='week'||cal.v==='blocks')cal.d=plus(cal.d,(cal.v==='week'||TBX().week()?7:1)*n);else if(cal.v==='month'){const x=dt(cal.d.slice(0,7)+'-01');x.setMonth(x.getMonth()+n);cal.d=iso(x);if(cal.d.slice(0,7)===today().slice(0,7))cal.d=today()}else cal.sem=clamp(cal.sem+n,0,sems().length-1);draw()}
   else if(k==='now'){cal.d=today();cal.sem=null;draw()}
   else if(k==='day'){cal.d=d;draw()}
   else if(k==='gow'){cal.d=d;cal.v='week';draw()}
@@ -2059,6 +2062,7 @@ async function ics(){
   Object.values(D.ev).forEach(e=>{if((e.days||[]).length){const last=e.until||plus(e.date,180);for(let d=e.date,i=0;d<=last&&i<400;d=plus(d,1),i++)if(on(d).includes(e))add(e.id+d,e.title,d,Object.assign({},e,{end:''}))}else add(e.id,e.title,e.date,e)});
   Object.values(D.pl).forEach(p=>p.tasks.forEach(t=>{if(!t.done&&t.d>=today())add(t.id,'Study: '+t.t+' ('+t.m+' min)',t.d,{})}));
   openTd().forEach(t=>{if(t.d&&t.d>=today())for(let i=0,d=t.d;i<(t.rep==='day'?60:t.rep?20:1);i++,d=plus(d,t.rep==='day'?1:7))add('td'+t.id+i,(t.cls&&!t.t.includes(t.cls)?t.cls+': ':'')+t.t,d,{start:t.at||''},1)});
+  if(TBX())TBX().dates(today(),56).forEach(([b,d,s,e],i)=>add('tb'+b.id+d,b.t,d,{start:s,end2:e}));
   L.push('END:VCALENDAR');await saveFile('study-calendar.ics',L.join('\r\n'),'text/calendar');
 }
 async function saveFile(name,text,type){
@@ -2277,7 +2281,7 @@ DRAW.today=function(){
   const line=run?'You have a quiz in progress.':late.length?pl(late.length,'task')+' slipped. One tap moves them forward.':left?pl(left,'study task')+' on your plan today.':due?pl(due,'card')+' ready for review.':up.length?'Next big date: '+up[0].title+', '+(gap(t,up[0].date)<=0?'today':'in '+pl(gap(t,up[0].date),'day'))+'.':'Add a date or start a few cards.';
   if(!cs.length)return firstRun();
   return `<div class="shelf"><div class="top"><div><h2>${h<12?'Good morning':h<18?'Good afternoon':'Good evening'}</h2><p>${esc(line)}</p></div><div class="stats"><div><b>${streak()}</b><span>day streak</span></div><div><b>${done}</b><span>of ${goal} min</span></div><div><b>${lg.cards||0}</b><span>cards today</span></div></div></div><div class="row"><button data-t="five" class="start">${lg.five?'Do 5 more minutes':'Start today’s 5 minutes'}</button>${run?'<button data-t="quiz">Finish your quiz</button>':''}<button data-t="cards">Study ${due+nl?'today’s cards':'cards'}</button><button data-t="timer">${TM.on?'Timer running':'Start a timer'}</button></div><p class="goldn">${freeNote()?freeNote()+'. ':''}Each book turns gold as you learn its cards.</p>${shelves()}</div>${LIBON()?WEB.pages.quick():''}
-  <div class="g2"><div><div class="panel"><div class="vh" style="margin-bottom:4px;align-items:center"><h3 style="margin:0">${nice(t,{weekday:'long',month:'long',day:'numeric'})}</h3><button class="sm" data-k="add" data-d="${t}">Add</button></div>${late.length?`<div class="row" style="margin:6px 0">${[...new Set(late.map(x=>x[0]))].map(p=>`<button class="sm pri" data-k="catch" data-id="${esc(p.id)}">Catch me up: ${esc(p.title)}</button>`).join('')}</div>`:''}${ev.map(e=>evRow(e,t)).join('')}${ts.map(([p,x])=>taskRow(p,x)).join('')}<div class="li"><span class="when">Cards</span><div class="tx"><b>${due?pl(due,'card')+' due':'No reviews due'}</b><small>${nl?'and up to '+nl+' new':'New cards are done for today'}</small></div>${due+nl?'<button class="sm" data-t="cards">Start</button>':''}</div></div>${todoPanel()}${weakPanel()}</div>
+  <div class="g2"><div><div class="panel"><div class="vh" style="margin-bottom:4px;align-items:center"><h3 style="margin:0">${nice(t,{weekday:'long',month:'long',day:'numeric'})}</h3><button class="sm" data-k="add" data-d="${t}">Add</button></div>${late.length?`<div class="row" style="margin:6px 0">${[...new Set(late.map(x=>x[0]))].map(p=>`<button class="sm pri" data-k="catch" data-id="${esc(p.id)}">Catch me up: ${esc(p.title)}</button>`).join('')}</div>`:''}${ev.map(e=>evRow(e,t)).join('')}${ts.map(([p,x])=>taskRow(p,x)).join('')}<div class="li"><span class="when">Cards</span><div class="tx"><b>${due?pl(due,'card')+' due':'No reviews due'}</b><small>${nl?'and up to '+nl+' new':'New cards are done for today'}</small></div>${due+nl?'<button class="sm" data-t="cards">Start</button>':''}</div></div>${TBX()?TBX().todayPanel():''}${todoPanel()}${weakPanel()}</div>
   <div><div class="panel"><h3>Coming up</h3>${up.map(cdRow).join('')||'<div class="emp">Put in your exams and due dates, and each one gets a countdown and a study plan.<br><button class="pri" data-k="add">Add a date</button></div>'}</div>${tomorrow()}</div></div>`;
 };
 /* emblems and cover styles for the books. A class gets one from its name until the student picks another */
@@ -2326,7 +2330,7 @@ $('v-games').addEventListener('click',e=>{const b=e.target.closest('[data-g]');i
 const frame=(t,b,f)=>{$('over').innerHTML=`<div class="full"><div class="fh"><button class="ib" data-x aria-label="Close">×</button><b style="flex:1">${t}</b><span id="gS"></span></div>${b}${f||''}</div>`;$('over').querySelector('[data-x]').onclick=closeGame};
 let gT=0;function closeGame(){clearInterval(gT);$('over').innerHTML='';draw()}
 /* typing: the full Black Letter Typing page, in its own frame. Its history is saved with everything else. */
-function typing(){frame('Black Letter Typing','<iframe id="tyf" src="typing.html?v=my24vdh2" title="Black Letter Typing"></iframe>')}
+function typing(){frame('Black Letter Typing','<iframe id="tyf" src="typing.html?v=my3b37hl" title="Black Letter Typing"></iframe>')}
 function sendTyping(){const f=$('tyf');if(!f||!f.contentWindow)return;const names={};
   f.contentWindow.postMessage({blt:'load',state:(D.blt.state||{}).s||null,rules:allCards().filter(c=>(c.r||c.mine)&&c.b.length<900).map(c=>({id:'x-'+c.id,subj:names[c.cls]||c.cls,title:c.t.slice(0,90),text:c.b.replace(/\*\*/g,'')}))},'*')}
 addEventListener('message',e=>{const f=$('tyf');if(!f||e.source!==f.contentWindow||!e.data)return;if(e.data.blt==='ready')sendTyping();else if(e.data.blt==='save'){const s=e.data.state,o=((D.blt.state||{}).s||{}).days||{},t=today();const add=((s.days||{})[t]||0)-(o[t]||0);if(add>0)bump({min:add/60,type:1});if(s.history&&s.history.length>600)s.history=s.history.slice(-600);put('blt','state',{s},true)}});
@@ -2487,7 +2491,7 @@ addEventListener('wheel',e=>{
 $('dlg').addEventListener('input',()=>{$('dlg').dataset.dirty=1});
 
 /* ---------- start ---------- */
-window.APP={get D(){return D},saveClass,sems,spell,put,drop,view:()=>view,draw,today,plus,clock,allCards,classes,saveFile,backupFile,addClass:n=>{saveClass(n,{on:true,gone:false,sem:nowTerm().name});draw()},nm,ttl,color,past,semL,bySem,term,nowTerm,clsOpts,tally,gold,emb,emSvg,patOf,tdRow,openTd,evRow,cdRow,nice,nid,go,study,dialog,shut,sure,classForm,evForm,on,prefs,setPrefs,openLib:n=>{lib={cls:n,sec:'',q:'',n:40};go('cards')},newCard:(cls,t,b,sec)=>{cardForm(null,cls);$('cT').value=t||'';$('cB').value=b||'';$('cS').value=sec||''}};if(window.WEB)WEB.pages.watch();
+window.APP={get D(){return D},loaded:()=>!!SY.app,tasksOn,tdOn,tdTick,bump,calTo:d=>{cal.d=d},calView:(v,d)=>{cal.v=v;cal.d=d||cal.d;cal.sem=null;go('calendar')},saveClass,sems,spell,put,drop,view:()=>view,draw,today,plus,clock,allCards,classes,saveFile,backupFile,addClass:n=>{saveClass(n,{on:true,gone:false,sem:nowTerm().name});draw()},nm,ttl,color,past,semL,bySem,term,nowTerm,clsOpts,tally,gold,emb,emSvg,patOf,tdRow,openTd,evRow,cdRow,nice,nid,go,study,dialog,shut,sure,classForm,evForm,on,prefs,setPrefs,openLib:n=>{lib={cls:n,sec:'',q:'',n:40};go('cards')},newCard:(cls,t,b,sec)=>{cardForm(null,cls);$('cT').value=t||'';$('cB').value=b||'';$('cS').value=sec||''}};if(window.WEB)WEB.pages.watch();
 window.addClassFor=(n,p,d)=>{saveClass(n,{prof:p.replace(/^Prof(s|essor)?\.?\s+/i,'')});if(d&&!Object.values(D.ev).some(e=>e.type==='exam'&&e.cls===n&&e.date===d))put('ev',nid(),{type:'exam',title:n+' final',cls:n,date:d,days:[]})};
 window.LBextra=()=>prefs().classes.filter(c=>!c.gone&&!past(c)).map(c=>c.n);window.clsName=nm;
 const hot=typeof claude!=='undefined'&&claude.hot;
