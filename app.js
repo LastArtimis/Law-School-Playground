@@ -1234,21 +1234,23 @@ function rbCopyText(p){
 var tick=null;
 function draftFor(id){
   var d=st.drafts[id];
-  if(!d){d=st.drafts[id]={itemId:id,answer:'',outline:'',start:Date.now(),paused:0,pausedAt:null};lsave()}
+  if(!d){d=st.drafts[id]={itemId:id,answer:'',outline:'',start:Date.now(),paused:0,pausedAt:null,x:XT()};lsave()}
   return d;
 }
+function XM(it,d){return Math.round(F(it,'minutes')*((d&&d.x)||1))}
+function XT(){return window.xtra?window.xtra():1}
 function usedSec(d){var now=d.pausedAt||Date.now();return Math.max(0,(now-d.start-d.paused)/1000)}
 function vWrite(){
   var it=item(view.id),p=prof(it.prof),d=draftFor(it.id),ex=view.examId?st.exam:null;
   $('wsTitle').textContent=(ex?'Exam · ':'')+F(it,'title');
   var h='';
   if(ex){
-    h+='<div class="qnav">'+ex.items.map(function(id,i){var q=item(id),dd=st.drafts[id];return '<button data-w="examq" data-id="'+esc(id)+'" class="'+(id===it.id?'on':'')+'">Q'+(i+1)+' · '+(q?F(q,'minutes'):'?')+'m'+(dd&&dd.answer?' ✓':'')+'</button>'}).join('')+'<button class="sm pri" data-w="endexam">End exam</button></div>';
+    h+='<div class="qnav">'+ex.items.map(function(id,i){var q=item(id),dd=st.drafts[id];return '<button data-w="examq" data-id="'+esc(id)+'" class="'+(id===it.id?'on':'')+'">Q'+(i+1)+' · '+(q?XM(q,dd):'?')+'m'+(dd&&dd.answer?' ✓':'')+'</button>'}).join('')+'<button class="sm pri" data-w="endexam">End exam</button></div>';
   }
   h+='<div class="tbar" id="tbar"><span class="ph plan" id="tPh">PLAN</span><span class="big" id="tBig">0:00</span><div class="prog"><i id="tProg"></i><b style="left:'+Math.round((p.exam.plan||0.25)*100)+'%"></b></div><span class="wsub" id="tSub"></span>'+
     (ex?'':'<button class="sm" data-w="pause" id="tPause">'+(d.pausedAt?'Resume':'Pause')+'</button>')+'</div>';
-  h+='<details class="wd wcard" open><summary>Question — '+F(it,'minutes')+' minutes'+(F(it,'words')?' · '+F(it,'words')+' word limit':'')+'</summary><div class="pre" style="margin-top:6px">'+esc(F(it,'prompt'))+'</div></details>';
-  h+='<div class="wcard"><h4>Scrap paper (plan here first)</h4><div class="wsub">Parties · call · issues · elements in order · mark the DISPUTED ones ★. Spend about '+Math.round(F(it,'minutes')*(p.exam.plan||0.25))+' minutes here.</div><textarea class="wta scrap" id="wOut" placeholder="CALL: …&#10;I. Claim — roadmap: …&#10;  1. … ★">'+esc(d.outline)+'</textarea></div>';
+  h+='<details class="wd wcard" open><summary>Question — '+XM(it,d)+' minutes'+(d.x>1?' with your extra time':'')+(F(it,'words')?' · '+F(it,'words')+' word limit':'')+'</summary><div class="pre" style="margin-top:6px">'+esc(F(it,'prompt'))+'</div></details>';
+  h+='<div class="wcard"><h4>Scrap paper (plan here first)</h4><div class="wsub">Parties · call · issues · elements in order · mark the DISPUTED ones ★. Spend about '+Math.round(XM(it,d)*(p.exam.plan||0.25))+' minutes here.</div><textarea class="wta scrap" id="wOut" placeholder="CALL: …&#10;I. Claim — roadmap: …&#10;  1. … ★">'+esc(d.outline)+'</textarea></div>';
   h+='<div class="wcard"><div style="display:flex;justify-content:space-between;align-items:center"><h4>Your answer</h4><span class="wc" id="wWc"></span></div><textarea class="wta" id="wAns" placeholder="Write your answer here…">'+esc(d.answer)+'</textarea>'+
     '<div class="row">'+(ex?'':'<button class="pri" data-w="submit">Submit</button><button data-w="savedraft">Save & leave (timer keeps running)</button><button data-w="discard">Discard</button>')+'</div></div>';
   return h;
@@ -1260,7 +1262,7 @@ function updWc(){
 function tickWrite(){
   if(!view||view.name!=='write')return;
   var it=item(view.id),p=prof(it.prof),d=st.drafts[it.id];if(!d)return;
-  var total=F(it,'minutes')*60,used=usedSec(d),plan=total*(p.exam.plan||0.25),left=total-used;
+  var total=XM(it,d)*60,used=usedSec(d),plan=total*(p.exam.plan||0.25),left=total-used;
   var ph=$('tPh'),big=$('tBig'),bar=$('tbar'),pr=$('tProg'),sub=$('tSub');if(!ph)return;
   if(used<plan){ph.className='ph plan';ph.textContent='PLAN';sub.textContent='start writing in '+mmss(plan-used)}
   else if(left>=0){ph.className='ph write';ph.textContent='WRITE';sub.textContent='of '+mmss(total)+' total'}
@@ -1286,8 +1288,8 @@ function persistDraft(){
 // ---------- EXAM ----------
 function startExam(ids,p){
   ids=ids.filter(function(id){return item(id)});if(!ids.length)return;
-  var tot=ids.reduce(function(s,id){return s+F(item(id),'minutes')},0);
-  ids.forEach(function(id){st.drafts[id]={itemId:id,answer:'',outline:'',start:Date.now(),paused:0,pausedAt:null,examSpent:0}});
+  var tot=ids.reduce(function(s,id){return s+XM(item(id),{x:XT()})},0);
+  ids.forEach(function(id){st.drafts[id]={itemId:id,answer:'',outline:'',start:Date.now(),paused:0,pausedAt:null,examSpent:0,x:XT()}});
   st.exam={id:uid('x'),profId:p.id,items:ids,start:Date.now(),totalMin:tot,cur:ids[0],curSince:Date.now(),done:false};lsave();
   go({name:'write',id:ids[0],examId:st.exam.id});
 }
@@ -1320,14 +1322,14 @@ function vExamRes(){
   atts.forEach(function(a,i){var it=item(a.itemId);
     h+='<div class="wcard" data-w="openres" data-id="'+esc(a.id)+'" style="cursor:pointer"><div style="display:flex;justify-content:space-between;gap:8px"><b>Q'+(i+1)+' · '+esc(it?F(it,'title'):'')+'</b>'+
     (a.grade?'<span class="pill '+(a.grade.pct>=60?'ok':a.grade.pct>=40?'acc':'no')+'">'+fmtPts(a.grade.total)+'/'+fmtPts(a.grade.max)+'</span>':a.answer.trim()?(a.gradeErr?'<span class="pill no">not graded</span>':'<span class="pill">grading…</span>'):'<span class="pill no">blank · 0</span>')+'</div>'+
-    '<div class="wsub">'+mmss(a.secondsUsed)+' used of '+(it?F(it,'minutes'):'?')+' min · '+wc(a.answer)+' words</div></div>'});
+    '<div class="wsub">'+mmss(a.secondsUsed)+' used of '+(it?XM(it,a):'?')+' min · '+wc(a.answer)+' words</div></div>'});
   return h;
 }
 
 // ---------- SUBMIT / ATTEMPTS ----------
 function makeAttempt(id,examId){
   var it=item(id),d=st.drafts[id]||{answer:'',outline:'',start:Date.now(),paused:0};
-  var a={id:uid('w'),kind:'attempt',profId:it.prof,itemId:id,answer:d.answer||'',outline:d.outline||'',secondsUsed:Math.round(examId?(d.examSpent||0):usedSec(d)),submittedAt:Date.now(),ts:Date.now(),examId:examId||null,grade:null};
+  var a={id:uid('w'),kind:'attempt',profId:it.prof,itemId:id,answer:d.answer||'',outline:d.outline||'',secondsUsed:Math.round(examId?(d.examSpent||0):usedSec(d)),x:d.x||1,submittedAt:Date.now(),ts:Date.now(),examId:examId||null,grade:null};
   dropDraft(id);st.attempts.unshift(a);saveAttempt(a);if(window.logStudy)logStudy({write:1,min:Math.round(Math.min(a.secondsUsed,14400)/60)});return a;
 }
 async function submit(){
@@ -1360,7 +1362,7 @@ function buildPrompt(a){
    rub.map(function(r,i){return (i+1)+'. ['+r.pts+' pts] '+r.item}).join('\n'),
    (F(it,'gnotes')?'\n=== GRADING NOTES THAT COME WITH THIS RUBRIC ===\n'+F(it,'gnotes'):''),
    '',
-   '=== STUDENT ANSWER ('+wc(a.answer)+' words; '+Math.round(a.secondsUsed/60)+' of '+F(it,'minutes')+' minutes used) ===',
+   '=== STUDENT ANSWER ('+wc(a.answer)+' words; '+Math.round(a.secondsUsed/60)+' of '+XM(it,a)+' minutes used) ===',
    '<<<',a.answer,'>>>',
    '',
    'GRADING RULES:',
@@ -1414,7 +1416,7 @@ function vResult(){
   var it=item(a.itemId),p=prof(a.profId);$('wsTitle').textContent='Result · '+F(it,'title');
   var g=a.grade,h='';
   // score header
-  h+='<div class="wcard" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div class="bignum">'+(g?Math.round(g.pct)+'%':'—')+'</div><div style="flex:1;min-width:180px"><b>'+(g?fmtPts(g.total)+' / '+fmtPts(g.max)+' points':grading[a.id]?'Grading in progress…':'Not graded yet')+'</b><div class="wsub">'+esc(fmtDate(a.submittedAt))+' · '+wc(a.answer)+(F(it,'words')?' / '+F(it,'words'):'')+' words · '+mmss(a.secondsUsed)+' of '+F(it,'minutes')+':00 used</div><div class="wsub">'+esc((p.exam||{}).calibration||'')+'</div></div>'+
+  h+='<div class="wcard" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div class="bignum">'+(g?Math.round(g.pct)+'%':'—')+'</div><div style="flex:1;min-width:180px"><b>'+(g?fmtPts(g.total)+' / '+fmtPts(g.max)+' points':grading[a.id]?'Grading in progress…':'Not graded yet')+'</b><div class="wsub">'+esc(fmtDate(a.submittedAt))+' · '+wc(a.answer)+(F(it,'words')?' / '+F(it,'words'):'')+' words · '+mmss(a.secondsUsed)+' of '+XM(it,a)+':00 used</div><div class="wsub">'+esc((p.exam||{}).calibration||'')+'</div></div>'+
     '<div class="row" style="margin:0"><button class="sm" data-w="retry" data-id="'+esc(it.id)+'">Try again</button>'+(window.AI_ON&&!grading[a.id]?'<button class="sm" data-w="regrade" data-id="'+esc(a.id)+'">'+(g?'Regrade':'Grade me')+'</button>':'')+'</div></div>';
   if(grading[a.id])h+='<div class="wcard" style="border-color:#e0b64a;background:light-dark(#fffbf0,#3f361b)"><b>Grading against '+esc(p.prof)+'’s rubric…</b> <span class="wsub">usually 30–90 seconds. Read the outline and answer below meanwhile.</span></div>';
   if(a.gradeErr&&!grading[a.id])h+='<div class="wcard" style="border-color:var(--bad);background:light-dark(#fff6f5,#3e1e1b)">'+a.gradeErr+'</div>';
@@ -1497,7 +1499,7 @@ function after(){
     if(a)a.oninput=function(){updWc();sv()};if(o)o.oninput=sv;
   }
   var pick=$('exPick');
-  if(pick)pick.onchange=function(){var ids=[].slice.call(pick.querySelectorAll('input:checked')).map(function(i){return i.value});var m=ids.reduce(function(s,id){return s+F(item(id),'minutes')},0);$('exTot').textContent=ids.length?ids.length+' questions · '+m+' minutes ('+mmss(m*60)+')':'Pick questions above.'};
+  if(pick)pick.onchange=function(){var ids=[].slice.call(pick.querySelectorAll('input:checked')).map(function(i){return i.value});var m=ids.reduce(function(s,id){return s+F(item(id),'minutes')},0);$('exTot').textContent=ids.length?ids.length+' questions · '+m+' minutes'+(XT()>1?' ('+Math.round(m*XT())+' with your extra time)':''):'Pick questions above.'};
 }
 $('wsBody').addEventListener('click',function(e){
   var b=e.target.closest('[data-w]');if(!b)return;
@@ -2288,7 +2290,7 @@ DRAW.today=function(){
   const lg=dayLog(t),done=Math.round(lg.min||0),goal=prefs().goal,left=ts.filter(x=>!x[1].done).length,run=LB.running(),up=upcoming(4);
   const line=run?'You have a quiz in progress.':late.length?pl(late.length,'task')+' slipped. One tap moves them forward.':left?pl(left,'study task')+' on your plan today.':due?pl(due,'card')+' ready for review.':up.length?'Next big date: '+up[0].title+', '+(gap(t,up[0].date)<=0?'today':'in '+pl(gap(t,up[0].date),'day'))+'.':'Add a date or start a few cards.';
   if(!cs.length)return firstRun();
-  return `<div class="shelf"><div class="top"><div><h2>${h<12?'Good morning':h<18?'Good afternoon':'Good evening'}</h2><p>${esc(line)}</p></div><div class="stats"><div><b>${streak()}</b><span>day streak</span></div><div><b>${done}</b><span>of ${goal} min</span></div><div><b>${lg.cards||0}</b><span>cards today</span></div></div></div><div class="row"><button data-t="five" class="start">${lg.five?'Do 5 more minutes':'Start today’s 5 minutes'}</button>${run?'<button data-t="quiz">Finish your quiz</button>':''}<button data-t="cards">Study ${due+nl?'today’s cards':'cards'}</button><button data-t="timer">${TM.on?'Timer running':'Start a timer'}</button></div><p class="goldn">${freeNote()?freeNote()+'. ':''}Each book turns gold as you learn its cards.</p>${shelves()}</div>${SDX()?SDX().notice():''}${LIBON()?WEB.pages.quick():''}
+  return `<div class="shelf"><div class="top"><div><h2>${h<12?'Good morning':h<18?'Good afternoon':'Good evening'}</h2><p>${esc(line)}</p></div><div class="stats"><div><b>${streak()}</b><span>day streak</span></div><div><b>${done}</b><span>of ${goal} min</span></div><div><b>${lg.cards||0}</b><span>cards today</span></div></div></div><div class="row"><button data-t="five" class="start">${lg.five?'Do 5 more minutes':'Start today’s 5 minutes'}</button>${run?'<button data-t="quiz">Finish your quiz</button>':''}<button data-t="cards">Study ${due+nl?'today’s cards':'cards'}</button><button data-t="timer">${TM.done?'Time is up':tmOn()?'Timer running':'Start a timer'}</button></div><p class="goldn">${freeNote()?freeNote()+'. ':''}Each book turns gold as you learn its cards.</p>${shelves()}</div>${SDX()?SDX().notice():''}${LIBON()?WEB.pages.quick():''}
   <div class="g2"><div><div class="panel"><div class="vh" style="margin-bottom:4px;align-items:center"><h3 style="margin:0">${nice(t,{weekday:'long',month:'long',day:'numeric'})}</h3><button class="sm" data-k="add" data-d="${t}">Add</button></div>${late.length?`<div class="row" style="margin:6px 0">${[...new Set(late.map(x=>x[0]))].map(p=>`<button class="sm pri" data-k="catch" data-id="${esc(p.id)}">Catch me up: ${esc(p.title)}</button>`).join('')}</div>`:''}${ev.map(e=>evRow(e,t)).join('')}${ts.map(([p,x])=>taskRow(p,x)).join('')}<div class="li"><span class="when">Cards</span><div class="tx"><b>${due?pl(due,'card')+' due':'No reviews due'}</b><small>${nl?'and up to '+nl+' new':'New cards are done for today'}</small></div>${due+nl?'<button class="sm" data-t="cards">Start</button>':''}</div></div>${TBX()?TBX().todayPanel():''}${todoPanel()}${weakPanel()}</div>
   <div><div class="panel"><h3>Coming up</h3>${up.map(cdRow).join('')||'<div class="emp">Put in your exams and due dates, and each one gets a countdown and a study plan.<br><button class="pri" data-k="add">Add a date</button></div>'}</div>${tomorrow()}</div></div>`;
 };
@@ -2314,17 +2316,64 @@ $('v-today').addEventListener('click',e=>{const b=e.target.closest('[data-t],[da
   if(b.dataset.dr){drill(b);return}
   const t=b.dataset.t;if(t==='five')five();else if(t==='cards')study({});else if(t==='quiz')go('practice');else if(t==='timer')timerForm();else if(t==='fcls')classForm();else if(t==='fhub'){openHub('');}else if(t==='fdate')evForm(null,today())});
 
-/* ---------- timer ---------- */
-let TM={};try{TM=JSON.parse(localStorage.getItem('lb_timer')||'{}')||{}}catch(e){}
+/* ---------- timer. TM: min total minutes, base before extra time, x the multiplier, used seconds counted before the last pause, on when it last started (0 = paused), done once time is up, brk for a break ---------- */
+let TM={};const tmLoad=()=>{try{TM=JSON.parse(localStorage.getItem('lb_timer')||'{}')||{}}catch(e){TM={}}};tmLoad();
 const tmSave=()=>{try{localStorage.setItem('lb_timer',JSON.stringify(TM))}catch(e){}};
-function timerForm(){
-  if(TM.on){dialog(`<h3>${esc(TM.cls||'Study')} timer</h3><div class="timer" id="tmT" style="margin:14px 0"></div><p class="sub">It keeps counting if you leave this screen.</p><div class="row"><button type="button" class="pri" id="tmS">Stop and save</button><button type="button" data-ok>Keep going</button><button type="button" id="tmX">Discard</button></div>`);tmTick();$('tmS').onclick=()=>{tmEnd()};$('tmX').onclick=()=>{TM={};tmSave();shut();draw()};$('dlg').querySelector('[data-ok]').onclick=shut;return}
-  dialog(`<h3>Start a timer</h3><label for="tC">Class</label><select id="tC">${clsOpts('','Any class')}</select><label for="tM">How long</label><select id="tM"><option value="25">25 minutes, then a 5 minute break</option><option value="50">50 minutes, then a 10 minute break</option><option value="90">90 minutes</option><option value="180">3 hours, full exam</option></select><div class="row"><button type="button" class="pri" data-ok>Start</button><button type="button" data-no>Cancel</button></div>`);
-  $('dlg').querySelector('[data-no]').onclick=shut;$('dlg').querySelector('[data-ok]').onclick=()=>{TM={on:Date.now(),min:+$('tM').value,cls:$('tC').value};tmSave();shut();draw();toast('Timer started')};
+addEventListener('storage',e=>{if(e.key==='lb_timer'){tmLoad();tmTick()}});
+const tmUsed=()=>(TM.used||0)+(TM.on?(Date.now()-TM.on)/1000:0),tmLeft=()=>TM.min*60-tmUsed(),tmOn=()=>!!TM.min&&!TM.done;
+const xtra=()=>{const v=+(D.app.exam||{}).x;return v>=1&&v<=4?v:1};window.xtra=xtra;
+const tmM=m=>{m=Math.round(m);const h=Math.floor(m/60);return (h?pl(h,'hour'):'')+(h&&m%60?' ':'')+(m%60||!h?pl(m%60,'minute'):'')};
+const clk=s=>{s=Math.max(0,Math.ceil(s));const h=Math.floor(s/3600);return (h?h+':'+pad(Math.floor(s/60)%60):Math.floor(s/60))+':'+pad(s%60)};
+const atT=ms=>new Date(ms).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+const XN={1:'Regular time',1.25:'Time and a quarter (25% more)',1.5:'Time and a half (50% more)',2:'Double time (100% more)'},xN=x=>x===1?'':(XN[x]||Math.round((x-1)*100)+'% extra time').replace(/ \(.*/,'').toLowerCase();
+/* the extra time picker, shared with the Writing hub: xPick(id, value) draws it, xRead(id) reads it, xWire(id, changed) runs it */
+const xPick=(id,x)=>`<label for="${id}">Extra time</label><select id="${id}">${Object.keys(XN).sort((a,b)=>a-b).map(k=>`<option value="${k}" ${+k===x?'selected':''}>${XN[k]}</option>`).join('')}<option value="own" ${XN[x]?'':'selected'}>My own amount</option></select><div id="${id}o" ${XN[x]?'hidden':''}><label for="${id}p">Percent more time</label><input id="${id}p" type="number" inputmode="numeric" min="0" max="300" value="${XN[x]?'':Math.round((x-1)*100)}" placeholder="Such as 75"></div>`;
+const xRead=id=>{const v=$(id).value;return v==='own'?1+Math.max(0,Math.min(300,+$(id+'p').value||0))/100:+v};
+const xWire=(id,f)=>{$(id).onchange=()=>{const o=$(id).value==='own';$(id+'o').hidden=!o;if(o)$(id+'p').focus();f()};$(id+'p').oninput=f};
+const xKeep=x=>{if(x!==xtra())put('app','exam',Object.assign({},D.app.exam||{},{x}))};
+/* one form for every timer. o: base, x, cls (undefined hides the class), title, go(base,x,cls,quiet), off() to take a timer away */
+function timeForm(o){
+  const L=[5,10,15,25,30,45,50,60,90,120,180,240],own=o.base&&!L.includes(o.base);
+  dialog(`<h3>${o.title||'Start a timer'}</h3>${o.cls===undefined?'':`<label for="tC">Class</label><select id="tC">${clsOpts(o.cls,'Any class')}</select>`}<label for="tM">How long, before extra time</label><select id="tM">${L.map(m=>`<option value="${m}" ${m===(o.base||25)?'selected':''}>${tmM(m)}</option>`).join('')}<option value="own" ${own?'selected':''}>Set my own time</option></select><div id="tOw" class="two" ${own?'':'hidden'}><div><label for="tH">Hours</label><input id="tH" type="number" inputmode="numeric" min="0" max="12" value="${own&&o.base>=60?Math.floor(o.base/60):''}" placeholder="0"></div><div><label for="tO">Minutes</label><input id="tO" type="number" inputmode="numeric" min="0" max="720" value="${own?o.base%60:''}" placeholder="0"></div></div>${xPick('tX',o.x||xtra())}<p class="tsay" id="tSay" role="status"></p><label class="ck" id="tKw" hidden><input type="checkbox" id="tK" checked>Use this extra time everywhere from now on</label>${o.quiet===undefined?'':`<label class="ck"><input type="checkbox" id="tQ" ${o.quiet?'':'checked'}>Warn me with 10 and 5 minutes left, and play a sound at the end</label>`}<p class="err" id="tE" role="alert"></p><div class="row"><button type="button" class="pri" data-ok>${o.off?'Set':'Start'}</button><button type="button" data-no>Cancel</button>${o.off?'<button type="button" id="tOff">No timer</button>':''}</div>`);
+  const base=()=>$('tM').value==='own'?Math.min(720,Math.max(0,Math.round((+$('tH').value||0)*60+(+$('tO').value||0)))):+$('tM').value;
+  const say=()=>{const b=base(),x=xRead('tX'),m=Math.round(b*x);$('tE').textContent='';$('tSay').textContent=!b?'Put in how long you want.':(x>1?`${tmM(b)} becomes ${tmM(m)}.`:`${tmM(m)}.`)+(o.off?'':` Ends at ${atT(Date.now()+m*6e4)}.`);$('tKw').hidden=x===xtra()};
+  $('tM').onchange=()=>{const w=$('tM').value==='own';$('tOw').hidden=!w;if(w)$('tH').focus();say()};$('tH').oninput=$('tO').oninput=say;xWire('tX',say);say();
+  const q=s=>$('dlg').querySelector(s);q('[data-no]').onclick=shut;if(o.off)$('tOff').onclick=()=>{shut();o.off()};
+  q('[data-ok]').onclick=()=>{const b=base(),x=xRead('tX');if(!b){$('tE').textContent='Put in at least 1 minute.';return}if(!$('tKw').hidden&&$('tK').checked)xKeep(x);const c=$('tC')?$('tC').value:'',qt=$('tQ')?!$('tQ').checked:false;shut();o.go(b,x,c,qt)};
 }
-function tmEnd(){const m=Math.min(TM.min,Math.round((Date.now()-TM.on)/6e4));if(m>0)bump({min:m});TM={};tmSave();shut();draw();toast(m?pl(m,'minute')+' saved':'Under a minute, so nothing was saved')}
-function tmTick(){if(!TM.on)return;const l=TM.min*60-(Date.now()-TM.on)/1000;if(l<=0){const m=TM.min;tmEnd();toast(m+' minutes done. Take a break.');return}const e=$('tmT');if(e)e.textContent=Math.floor(l/60)+':'+pad(Math.floor(l%60))}
-setInterval(tmTick,1000);
+const tmDraw=()=>{tmTick();if(view==='today')later()};
+function tmStart(o){TM=Object.assign({on:Date.now(),used:0},o);tmSave();beep(0);tmDraw()}
+function timerForm(){
+  if(TM.done)return tmOver();
+  if(tmOn()){
+    const inf=()=>`${tmM(TM.min)}${TM.x>1?` (${tmM(TM.base)} with ${xN(TM.x)})`:''}. ${TM.on?'Ends at '+atT(Date.now()+tmLeft()*1000)+'.':'Paused.'}`;
+    dialog(`<h3>${TM.brk?'Break':esc(TM.cls?nm(TM.cls):'Study')+' timer'}</h3><div class="timer" id="tmT" role="timer"></div><div class="tmbar"><i id="tmB"></i></div><p class="sub" id="tmI">${inf()}</p><div class="row"><button type="button" id="tmP">${TM.on?'Pause':'Resume'}</button><button type="button" id="tmA">Add 5 minutes</button></div><div class="row"><button type="button" class="pri" data-ok>Keep going</button><button type="button" id="tmS">${TM.brk?'End break':'Stop and save'}</button>${TM.brk?'':'<button type="button" id="tmX">Discard</button>'}</div><p class="sub">It keeps counting if you leave this screen.</p>`);tmTick();
+    $('tmP').onclick=()=>{if(TM.on){TM.used=tmUsed();TM.on=0}else TM.on=Date.now();tmSave();$('tmP').textContent=TM.on?'Pause':'Resume';$('tmI').textContent=inf();tmTick()};
+    $('tmA').onclick=()=>{TM.min+=5;tmSave();$('tmI').textContent=inf();tmTick()};
+    $('tmS').onclick=()=>{const b=TM.brk,m=tmBank();TM={};tmSave();shut();tmDraw();toast(b?'Break over':m?pl(m,'minute')+' saved':'Under a minute, so nothing was saved')};
+    if($('tmX'))$('tmX').onclick=()=>{const was=TM;TM={};tmSave();shut();tmDraw();toast('Timer discarded','Undo',()=>{TM=was;tmSave();tmDraw()})};
+    $('dlg').querySelector('[data-ok]').onclick=shut;return}
+  timeForm({cls:'',quiet:!!(D.app.exam||{}).quiet,go:(b,x,cls,quiet)=>{tmStart({base:b,x,min:Math.round(b*x),cls,quiet});toast('Timer started: '+tmM(b*x))}});
+}
+/* minutes studied go in the log once; a break never counts */
+function tmBank(){if(TM.brk)return 0;const m=Math.min(TM.min,Math.round(tmUsed()/60));if(m>0)bump({min:m});return m}
+let AC=null;function beep(n){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();for(let i=0;i<n;i++){const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+i*.45;o.frequency.value=i%2?660:880;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+.4);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.42)}}catch(e){}}
+function tmOver(){const b=TM.brk,m=TM.min,rest=TM.base>=50?10:5,again=Object.assign({},TM);
+  const end=f=>()=>{TM={};tmSave();shut();if(f)f();tmDraw()};
+  dialog(`<h3>${b?'Break is over':'Time is up'}</h3><p class="sub">${b?'Ready for the next one?':tmM(TM.got||m)+' saved to today.'}</p><div class="row"><button type="button" class="pri" data-ok>Done</button>${b?'':`<button type="button" id="tmR">Take a ${rest} minute break</button><button type="button" id="tmG">Go again</button>`}</div>`);
+  $('dlg').querySelector('[data-ok]').onclick=end();if(!b){$('tmR').onclick=end(()=>tmStart({brk:1,base:rest,x:1,min:rest,quiet:again.quiet}));$('tmG').onclick=end(()=>tmStart({base:again.base||m,x:again.x||1,min:Math.round((again.base||m)*(again.x||1)),cls:again.cls,quiet:again.quiet}))}}
+function tmTick(){
+  let c=$('tmC');if(!c){c=document.createElement('button');c.id='tmC';c.type='button';c.hidden=true;c.onclick=timerForm;document.body.append(c)}
+  if(tmOn()&&tmLeft()<=0){tmLoad();if(tmOn()&&tmLeft()<=0){TM.got=tmBank();TM.done=1;TM.on=0;TM.used=TM.min*60;tmSave();if(!TM.quiet)beep(3);
+    const a=document.activeElement,mine=$('dlg').open&&$('tmT');if(mine)shut();
+    if($('dlg').open||document.querySelector('dialog[open],#over>*')||a&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))toast(TM.brk?'Your break is over.':'Time is up. Your minutes are saved.');else tmOver();
+    if(view==='today')later()}}
+  const on=tmOn(),l=on?tmLeft():0;
+  if(on&&TM.on&&!TM.brk&&!TM.quiet)for(const m of [10,5])if(l<=m*60&&l>m*60-30&&TM.min>m&&TM.w!==m){TM.w=m;tmSave();toast(m+' minutes left')}
+  c.hidden=!on&&!TM.done;document.body.classList.toggle('tmon',!c.hidden);
+  if(!c.hidden){const t=TM.done?(TM.brk?'Break is over':'Time is up'):(TM.brk?'Break ':'')+clk(l)+(TM.on?'':' paused');if(c.textContent!==t)c.textContent=t;c.setAttribute('aria-label',TM.done?t:'Timer, '+tmM(Math.ceil(l/60))+' left. Open it.');c.classList.toggle('over',!!TM.done||l<300&&TM.min>5)}
+  const e=$('tmT');if(e&&on){e.textContent=clk(l);$('tmB').style.width=Math.max(0,Math.min(100,100-l/(TM.min*60)*100))+'%'}}
+setInterval(tmTick,1000);setTimeout(tmTick,0);
 
 /* ====================================================================== GAMES */
 let gcls='All';
@@ -2338,7 +2387,7 @@ $('v-games').addEventListener('click',e=>{const b=e.target.closest('[data-g]');i
 const frame=(t,b,f)=>{$('over').innerHTML=`<div class="full"><div class="fh"><button class="ib" data-x aria-label="Close">×</button><b style="flex:1">${t}</b><span id="gS"></span></div>${b}${f||''}</div>`;$('over').querySelector('[data-x]').onclick=closeGame};
 let gT=0;function closeGame(){clearInterval(gT);$('over').innerHTML='';draw()}
 /* typing: the full Black Letter Typing page, in its own frame. Its history is saved with everything else. */
-function typing(){frame('Black Letter Typing','<iframe id="tyf" src="typing.html?v=mybqmvcl" title="Black Letter Typing"></iframe>')}
+function typing(){frame('Black Letter Typing','<iframe id="tyf" src="typing.html?v=mybqxi8w" title="Black Letter Typing"></iframe>')}
 function sendTyping(){const f=$('tyf');if(!f||!f.contentWindow)return;const names={};
   f.contentWindow.postMessage({blt:'load',state:(D.blt.state||{}).s||null,rules:allCards().filter(c=>(c.r||c.mine)&&c.b.length<900).map(c=>({id:'x-'+c.id,subj:names[c.cls]||c.cls,title:c.t.slice(0,90),text:c.b.replace(/\*\*/g,'')}))},'*')}
 addEventListener('message',e=>{const f=$('tyf');if(!f||e.source!==f.contentWindow||!e.data)return;if(e.data.blt==='ready')sendTyping();else if(e.data.blt==='save'){const s=e.data.state,o=((D.blt.state||{}).s||{}).days||{},t=today();const add=((s.days||{})[t]||0)-(o[t]||0);if(add>0)bump({min:add/60,type:1});if(s.history&&s.history.length>600)s.history=s.history.slice(-600);put('blt','state',{s},true)}});
@@ -2500,7 +2549,7 @@ addEventListener('wheel',e=>{
 $('dlg').addEventListener('input',()=>{$('dlg').dataset.dirty=1});
 
 /* ---------- start ---------- */
-window.APP={setSb,sb:SB,get D(){return D},loaded:()=>!!SY.app,tasksOn,tdOn,tdTick,bump,calTo:d=>{cal.d=d},ics,calView:(v,d)=>{cal.v=v;cal.d=d||cal.d;cal.sem=null;go('calendar')},saveClass,sems,spell,put,drop,view:()=>view,draw,today,plus,clock,allCards,classes,saveFile,backupFile,addClass:n=>{saveClass(n,{on:true,gone:false,sem:nowTerm().name});draw()},nm,ttl,color,past,semL,bySem,term,nowTerm,clsOpts,tally,gold,emb,emSvg,patOf,tdRow,openTd,evRow,cdRow,nice,nid,go,study,dialog,shut,sure,classForm,evForm,on,prefs,setPrefs,openLib:n=>{lib={cls:n,sec:'',q:'',n:40};go('cards')},newCard:(cls,t,b,sec)=>{cardForm(null,cls);$('cT').value=t||'';$('cB').value=b||'';$('cS').value=sec||''}};if(window.WEB)WEB.pages.watch();
+window.APP={xtra,timeForm,xKeep,xPick,xRead,xWire,mins:tmM,setSb,sb:SB,get D(){return D},loaded:()=>!!SY.app,tasksOn,tdOn,tdTick,bump,calTo:d=>{cal.d=d},ics,calView:(v,d)=>{cal.v=v;cal.d=d||cal.d;cal.sem=null;go('calendar')},saveClass,sems,spell,put,drop,view:()=>view,draw,today,plus,clock,allCards,classes,saveFile,backupFile,addClass:n=>{saveClass(n,{on:true,gone:false,sem:nowTerm().name});draw()},nm,ttl,color,past,semL,bySem,term,nowTerm,clsOpts,tally,gold,emb,emSvg,patOf,tdRow,openTd,evRow,cdRow,nice,nid,go,study,dialog,shut,sure,classForm,evForm,on,prefs,setPrefs,openLib:n=>{lib={cls:n,sec:'',q:'',n:40};go('cards')},newCard:(cls,t,b,sec)=>{cardForm(null,cls);$('cT').value=t||'';$('cB').value=b||'';$('cS').value=sec||''}};if(window.WEB)WEB.pages.watch();
 window.addClassFor=(n,p,d)=>{saveClass(n,{prof:p.replace(/^Prof(s|essor)?\.?\s+/i,'')});if(d&&!Object.values(D.ev).some(e=>e.type==='exam'&&e.cls===n&&e.date===d))put('ev',nid(),{type:'exam',title:n+' final',cls:n,date:d,days:[]})};
 window.LBextra=()=>prefs().classes.filter(c=>!c.gone&&!past(c)).map(c=>c.n);window.clsName=nm;
 const hot=typeof claude!=='undefined'&&claude.hot;

@@ -13,6 +13,7 @@ const C=[
   {s:'#side,#tabs',t:'This is your menu',b:()=>phone()?'These five buttons are always here. Everything else is under More.':'Every page is in this list, grouped by what you are doing. It stays here wherever you go. Want more room? Press Smaller for icons only, or Hide.'},
   {s:'.shelf .books',t:'Your bookshelf',b:'Each class is a book. Press one to open that class, with its notes, briefs, files, cards and dates together.'},
   {s:'[data-t=five]',t:'No idea where to start?',b:'Press this. It gives you five minutes of cards, then stops.'},
+  {s:'[data-t=timer]',t:'Study timer, with extra time',b:'Pick a time or set your own, then regular time, time and a half, double, or your own percent. It shows the new total, and the clock stays in the corner on every page. Tap it to pause or add time.'},
   {s:'#side [data-find],#tabs [data-v=settings]',t:'Find anything',b:()=>phone()?'Press More, then Find anything. It searches your notes, briefs, files, links and cards at once.':'Search your notes, briefs, files, links and cards at once.'}]},
  {id:'classes',t:'Add your classes',d:'Past, current and possible ones, with grades and your GPA.',st:()=>{const c=A().classes().filter(c=>c.on).length;return c?pl(c,'class').replace('classs','classes')+' on your shelf':''},at:go('record'),steps:[
   {s:'#v-record [data-m=radd]',t:'Add a class',b:'Put in the name, professor, semester and class times. It goes on your bookshelf and in your calendar.'},
