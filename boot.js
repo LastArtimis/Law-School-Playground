@@ -55,6 +55,7 @@ window.claude={use:async n=>n==='db'?db:n==='user'?{id:async()=>me}:n==='downloa
 
 const arm=(b,t)=>{if(b.dataset.arm)return true;const o=b.textContent;b.dataset.arm=1;b.textContent=t;setTimeout(()=>{delete b.dataset.arm;b.textContent=o},5000);return false};
 const pending=()=>{try{return Object.keys(JSON.parse(localStorage.getItem('lb_pending_v1')||'{}')).length}catch(e){return 0}};
+Terms(sb,session.user);
 window.WEB={
   pages:DeskPages(sb,session.user,own.data===true),
   settled:async()=>{if(document.activeElement)document.activeElement.blur();for(let i=0;i<12;i++){await new Promise(r=>setTimeout(r,i?500:1600));if(!pending())return true}return false},
