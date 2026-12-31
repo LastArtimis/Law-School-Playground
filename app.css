@@ -639,6 +639,10 @@ input.rb{appearance:none;width:24px;height:24px;border:2.5px solid var(--c);bord
 #bK{max-width:820px;margin:14px 0}
 @media(max-width:640px){.mfa,.mpf{grid-template-columns:minmax(0,1fr)}}
 #rbbody .rbs.brk{margin-left:8px;background:none;border-color:var(--line);color:var(--ink)}
+.gstep{display:flex;gap:6px;align-items:center;margin:4px 0 6px}.gt.goal .gstep input{width:70px;min-width:0;margin:0;text-align:center;padding-inline:4px;height:44px}.gstep button{flex:none;width:44px;height:44px;padding:0;font-size:22px;line-height:1;border-radius:50%}
+/* the browser's own tiny number arrows are off everywhere */
+input[type=number]{appearance:textfield;-moz-appearance:textfield}input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+@media(max-width:480px){.gstep{flex-wrap:wrap}.gt.goal .gstep input{order:-1;flex:1 0 100%;width:100%}.gstep button{flex:1;min-width:44px;border-radius:22px}}
 
 /* The reading room. White pages, black type, and one grand picture: a lacquered library at the hour it really is.
    The books are the only color. Gold is kept for what has been learned. Loads after app.css. */
