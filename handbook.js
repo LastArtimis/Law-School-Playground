@@ -1,0 +1,128 @@
+/* Student handbook: keeps the link to the school's official handbook, reads the handbook, sets the GPA rules from it, and answers questions with its own words and page numbers.
+   Saved in app-hb: page (where the school posts it), pdf (the copy that was read), src, name, date, path (its words, in private storage), R (rules), ok (the student checked them), div, req, chk, next. */
+window.Handbook=function(sb,user,lib){
+'use strict';
+const A=()=>window.APP,D=()=>A().D,$=i=>document.getElementById(i),C=HandCore(),V=(window.DESK||{}).v||'',pl=(n,w)=>n+' '+w+(n===1?'':'s');
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hb=()=>D().app.hb||{},save=o=>A().put('app','hb',Object.assign({},hb(),o)),host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return ''}};
+let P=null,Pv='',busy='',mode='',q='',ans=null,draft=null,err='';
+const at=()=>A()&&['handbook'].includes(A().view()),redraw=()=>{if(at())A().draw()};
+
+/* ---------- a copy on this device, so it opens at once and works offline ---------- */
+const idb=(m,f)=>new Promise((ok,no)=>{const o=indexedDB.open('desk_hb',1);o.onupgradeneeded=()=>o.result.createObjectStore('t');o.onerror=()=>no(o.error);o.onsuccess=()=>{const t=o.result.transaction('t',m),r=f(t.objectStore('t'));t.oncomplete=()=>{o.result.close();ok(r&&r.result)};t.onerror=()=>{o.result.close();no(t.error)}}});
+const bucket=()=>sb.storage.from('files');
+
+/* ---------- reading ---------- */
+async function readPdf(buf,say){const M=await import(new URL('pdf.min.mjs?v=4.10.38',document.baseURI).href);M.GlobalWorkerOptions.workerSrc=new URL('pdf.worker.min.mjs?v=4.10.38',document.baseURI).href;
+  const task=M.getDocument({data:new Uint8Array(buf),isEvalSupported:false,disableFontFace:true}),d=await task.promise,o=[];
+  try{for(let i=1;i<=d.numPages;i++){const g=await d.getPage(i),c=await g.getTextContent();o.push({n:i,l:C.linesOf(c.items.filter(x=>x.str).map(x=>[x.str,x.transform[4],x.transform[5],x.height]))});g.cleanup();if(i%20===0)say('Reading page '+i+' of '+d.numPages)}}finally{task.destroy()}
+  return o}
+const plain=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent};
+async function readFile(f,say){if(/\.pdf$/i.test(f.name)||f.type==='application/pdf')return readPdf(await f.arrayBuffer(),say);
+  const l=(await lib.t.readDoc(f)).map(b=>({t:plain(b.x).trim(),hd:/^h/.test(b.k)})).filter(x=>x.t);return[{n:0,l}]}
+/* turns pages into passages and rules, and keeps the words in the student's private storage */
+async function take(pages,o){const p=C.passages(pages),size=p.reduce((n,x)=>n+x.t.length,0);if(size<1500)throw 'scan';
+  const R=C.rules(p),first=pages.slice(0,2).flatMap(g=>g.l.map(x=>x.t)).join(' '),old=hb(),path=user.id+'/handbook/'+A().nid()+'.txt',body=JSON.stringify(p),v=path;
+  const m=first.match(/(?:date of this (?:manual|handbook)|revised|updated|effective)\s*:?\s*([A-Z][a-z]+ \d{1,2},? \d{4})/i),y=(first+' '+o.name).match(/20\d\d\s*[-–\/]\s*(?:20)?\d\d/);
+  P=p;Pv=v;idb('readwrite',s=>{s.clear();s.put({v,p},user.id)}).catch(()=>{});
+  const up=await bucket().upload(path,new Blob([body],{type:'text/plain'}),{contentType:'text/plain'}).then(r=>r,e=>({error:e}));
+  const keep=up.error?'':path;if(old.path&&old.path!==keep)bucket().remove([old.path]).then(()=>{},()=>{});
+  save(Object.assign({pdf:'',fl:''},o,{path:keep,v,n:pages.length,date:m?m[1]:'',yr:y?y[0].replace(/\s/g,''):'',R,was:old.R||null,ok:0,next:'',at:Date.now(),chk:A().today()}));draft=null;ans=null}
+async function words(){const h=hb();if(!h.v)return null;if(P&&Pv===h.v)return P;
+  const c=await idb('readonly',s=>s.get(user.id)).catch(()=>null);if(c&&c.v===h.v){P=c.p;Pv=c.v;return P}
+  if(h.path){const {data,error}=await bucket().download(h.path).then(r=>r,e=>({error:e}));if(!error&&data)try{P=JSON.parse(await data.text());Pv=h.v}catch(e){}}
+  if((!P||Pv!==h.v)&&h.pdf){const b=await grab(h.pdf);P=C.passages(await readPdf(await b.arrayBuffer(),()=>{}));Pv=h.v}
+  if(P&&Pv===h.v){idb('readwrite',s=>{s.clear();s.put({v:h.v,p:P},user.id)}).catch(()=>{});return P}return null}
+const WHY={scan:'That file has no words in it to read. It may be a scan, which is a picture of the pages. Download the handbook from your school’s site and use that one.',net:'Your school’s site does not let other sites read its files. Download the handbook there, then upload it here. Your link is saved.',none:'There is no handbook link on that page. Paste the page that lists it, or upload the file.'};
+async function work(f){if(busy)return;err='';busy='Getting your handbook';redraw();const say=t=>{busy=t;const e=$('hbB');if(e)e.textContent=t};
+  try{await f(say);busy='';mode='check';if(at()){A().draw();scrollTo(0,0)}}catch(e){busy='';if(typeof e!=='string')console.error(e);err=WHY[e]||'That file could not be read. PDF and Word (.docx) files work here.';redraw()}}
+
+/* ---------- the school's own page ---------- */
+async function grab(u){const c=new AbortController(),t=setTimeout(()=>c.abort(),45000);try{const r=await fetch(u,{credentials:'omit',referrerPolicy:'no-referrer',signal:c.signal});if(!r.ok)throw 0;return await r.blob()}catch(e){throw 'net'}finally{clearTimeout(t)}}
+const isPdf=u=>/\.pdf($|[?#])/i.test(u);
+function findLink(html,base){const d=new DOMParser().parseFromString(html,'text/html'),l=[...d.querySelectorAll('a[href]')].map(a=>{let u='';try{u=new URL(a.getAttribute('href'),base).href}catch(e){}const t=(a.textContent+' '+decodeURIComponent(u.split('/').pop()||'')).toLowerCase().replace(/[-_]/g,' ');return{u,s:(/handbook/.test(t)?4:/student (manual|guide)|academic (rules|policies)/.test(t)?2:0)&&(/handbook/.test(t)?4:2)+(/student/.test(t)?2:0)+(isPdf(u)?3:0)+(/law/.test(t)?1:0)-(/faculty|staff|employee|parent|housing|graduate student/.test(t)?5:0)}}).filter(x=>/^https?:/.test(x.u)&&x.s>3).sort((a,b)=>b.s-a.s);return l[0]?l[0].u.split('#')[0]:''}
+async function fromWeb(page,say){save({page});let u=page;if(!isPdf(page)){const b=await grab(page);if(/pdf/.test(b.type)){return take(await readPdf(await b.arrayBuffer(),say),{page,pdf:page,src:'web',name:host(page)})}u=findLink(await b.text(),page);if(!u)throw 'none'}
+  say('Downloading');const b=await grab(u);if(!/pdf/i.test(b.type)&&!isPdf(u))throw 'none';await take(await readPdf(await b.arrayBuffer(),say),{page,pdf:u,src:'web',name:decodeURIComponent(u.split('/').pop()).replace(/\.pdf.*$/i,'').replace(/[-_]+/g,' ')})}
+/* looks for a newer handbook on the school's page, at most once a day */
+let looked=false;
+async function look(loud){const h=hb();if(!h.page||isPdf(h.page)||busy)return;if(!loud&&(looked||h.chk===A().today()))return;looked=true;
+  try{const u=findLink(await (await grab(h.page)).text(),h.page);const n=u&&h.pdf&&u!==h.pdf?u:'';save({chk:A().today(),next:n});if(loud&&!n)toast('You have the newest one. Checked just now.');redraw()}catch(e){if(loud)toast('Your school’s page did not answer. Try again later.')}}
+
+/* ---------- opening it at a page ---------- */
+const official=()=>hb().next||hb().pdf||hb().page||'';
+async function open(p){const h=hb();if(h.pdf){window.open(h.pdf+(p?'#page='+p:''),'_blank','noopener');return}const f=h.fl&&D().fl[h.fl];if(!f){if(h.page)window.open(h.page,'_blank','noopener');return}
+  const w=window.open('','_blank');if(w)w.opener=null;const {data,error}=await bucket().createSignedUrl(f.path,3600).then(r=>r,e=>({error:e}));if(error||!data){if(w)w.close();return toast('That file did not open. Check your connection and try again.')}const u=data.signedUrl+(p?'#page='+p:'');if(w)w.location=u;else location.href=u}
+const cite=l=>l&&(l.p||l.pr)?`<button type="button" class="hbp" data-hbp="${+l.p||''}">page ${esc(l.pr||l.p)}</button>`:'';
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-hbp]');if(b){e.preventDefault();open(b.dataset.hbp)}});
+async function upload(f){if(!f)return;if(f.size>50*1048576){err='That file is over 50 MB. Save it as a smaller PDF first.';return redraw()}
+  await work(async say=>{const pages=await readFile(f,say),id=A().nid(),path=user.id+'/'+id+'/'+(f.name.normalize('NFKD').replace(/[^\w.() -]+/g,'').trim().slice(-90)||'handbook');say('Saving your copy');
+    const {error}=await bucket().upload(path,f,{contentType:f.type||'application/octet-stream'}).then(r=>r,e=>({error:e}));if(!error)A().put('fl',id,{cls:'',n:f.name,size:f.size,type:f.type||'',path,fold:'Student handbook',at:Date.now()});
+    await take(pages,{src:'file',fl:error?'':id,name:f.name.replace(/\.\w+$/,'').replace(/[-_]+/g,' ')})})}
+const pick=()=>{const i=document.createElement('input');i.type='file';i.accept='.pdf,.docx,.txt';i.id='hbFile';i.hidden=true;i.onchange=()=>{upload(i.files[0]);i.remove()};document.body.append(i);i.click()};
+
+/* ---------- the page ---------- */
+const CHIPS=['What happens if my GPA drops below 2.0?','Can I retake a class?','How many classes can I miss?','How many credits do I need to graduate?','What if I am sick on exam day?','How do I drop a class?','What GPA do I need for honors?','Can I use AI on my work?','How do I appeal a grade?'];
+const mark=(p)=>p.t.map(s=>p.best.includes(s)?`<mark>${esc(s.t)}</mark>`:esc(s.t)).join(' ');
+function answer(){if(!ans)return '';if(ans.wait)return '<div class="hba"><p class="emp">Looking…</p></div>';
+  const none=!ans.l.length&&!ans.k.length,miss=ans.miss.length&&!ans.k.length?`<p class="hbm">The handbook never uses ${ans.miss.map(w=>'“'+esc(w)+'”').join(' or ')}. This is the closest it has.</p>`:'';
+  if(none)return `<div class="hba"><p class="emp">Nothing in your handbook matches that. Try the words your school would use, like “withdraw” or “attendance”.</p></div>`;
+  const top=ans.k.length?ans.k:ans.l[0]?ans.l[0].best.map(b=>({q:b.t,p:b.p,pr:b.pr})):[],rest=ans.k.length?ans.l:ans.l.slice(0);
+  return `<div class="hba" aria-live="polite"><h3>${esc(ans.q)}</h3>${miss}${top.map(l=>`<blockquote>${esc(l.q)} ${cite(l)}</blockquote>`).join('')}<div class="row"><button class="sm" data-m="hcopy">Copy for Claude or ChatGPT</button></div>
+  <h4>Where it says so</h4>${rest.slice(0,4).map((p,i)=>`<details class="hbs"${!i&&!ans.k.length?' open':''}><summary><b>${esc(p.h||'Handbook')}</b>${p.pr||p.p?`<small>page ${esc(p.pr||p.p)}</small>`:''}</summary><p>${mark(p)}</p>${p.p?`<button type="button" class="hbp" data-hbp="${p.p}">Open this page</button>`:''}</details>`).join('')}<p class="sub">These are your handbook’s own words, not advice. When it matters, check with your registrar or student affairs office.</p></div>`}
+async function askIt(t){q=String(t||'').trim();if(q.length<2)return;ans={q,wait:1};show();let p=null;try{p=await words()}catch(e){}if(!p){ans=null;err='Your handbook could not be opened. Check your connection, or upload it again.';return redraw()}
+  const l=C.ask(q,p);ans={q,l,k:hb().R?C.quick(q,rules()):[],miss:C.missing(q)};const o=(D().app.hbq||{}).l||[];A().put('app','hbq',{l:[q].concat(o.filter(x=>x.toLowerCase()!==q.toLowerCase())).slice(0,8)});show()}
+function show(){const e=$('hbA');if(!e)return redraw();e.innerHTML=answer();const i=$('hbQ');if(i&&i.value!==q)i.value=q}
+const copyText=()=>'My question about my law school’s student handbook: '+ans.q+'\n\nAnswer using only these parts of the handbook, and tell me the page.\n\n'+ans.k.map(l=>`[page ${l.pr||l.p}] ${l.q}`).concat(ans.l.slice(0,4).map(p=>`[${p.h}, page ${p.pr||p.p}] ${p.t.map(s=>s.t).join(' ')}`)).join('\n\n');
+
+const srcForm=h=>`<div class="g2 hbg"><div class="panel"><h3>Get it from your school</h3><p class="sub">Paste the page where your school posts its handbook. The link stays the same when a new handbook comes out, so you always have the newest one.</p><label for="hbU">Web address</label><input id="hbU" inputmode="url" value="${esc(h.page||'')}" placeholder="https://"><div class="row"><button class="pri" data-m="hget">Get it</button></div></div>
+  <div class="panel"><h3>Or upload it</h3><p class="sub">A PDF or Word file. It is kept in your File cabinet, and only you can open it.</p><div class="row"><button data-m="hup">Upload a handbook</button></div></div></div>`;
+function view(){const h=hb(),has=!!h.v;if(!busy&&!has&&h.page&&!err&&!view.tried){view.tried=1;setTimeout(()=>work(say=>fromWeb(h.page,say)))}
+  if(mode==='check'&&has)return checkView();
+  const hero=`<div class="vh hero h-handbook"><div class="ht"><h2>Student handbook</h2><p>${has?'Ask it anything. You get your school’s own words, with the page.':'Your school’s rules, in one place you can search. It also sets up your GPA calculator.'}</p></div><div class="row" style="margin:0">${official()?`<a class="btn pri" href="${esc(official())}" target="_blank" rel="noopener noreferrer">Open the official handbook</a>`:''}${has?'<button data-m="hset">Change handbook</button>':''}</div></div>`;
+  const e=err?`<p class="hbe" role="alert">${esc(err)}</p>`:'';
+  if(busy)return hero+`<div class="panel hbw"><b id="hbB" role="status">${esc(busy)}</b><p class="sub">This takes a few seconds. Keep this page open.</p></div>`;
+  if(!has||mode==='set')return hero+e+srcForm(h)+(has?'<div class="row"><button data-m="hback">Back to questions</button></div>':'');
+  const nw=h.next?`<div class="hbn"><div><b>Your school posted a newer handbook.</b><p>Read it now and see which rules changed.</p></div><button class="pri" data-m="hnew">Read the new one</button></div>`:'',past=((D().app.hbq||{}).l||[]).slice(0,5);
+  return hero+e+nw+(h.ok?'':`<div class="hbn"><div><b>Your GPA calculator can use this handbook.</b><p>Look over the rules it found, then turn them on.</p></div><button class="pri" data-m="hcheck">Check the rules</button></div>`)+
+  `<div class="hbask"><form id="hbF"><label for="hbQ">Ask your handbook</label><div><input id="hbQ" type="search" value="${esc(q)}" placeholder="How many classes can I miss?" autocomplete="off" enterkeyhint="search"><button class="pri" data-m="hask" type="button">Ask</button></div></form><div class="chips">${CHIPS.map(c=>`<button class="sm" data-m="hchip">${esc(c)}</button>`).join('')}</div></div><div id="hbA">${answer()}</div>
+  <div class="g2 hbg"><div class="panel"><h3>GPA rules from it</h3>${h.ok?summary():'<p class="sub">Not turned on yet.</p>'}<div class="row"><button class="sm" data-m="hcheck">${h.ok?'Change these':'Check the rules'}</button><button class="sm" data-m="hrec">Open Classes and GPA</button></div></div>
+  <div><div class="panel"><h3>Your handbook</h3><p><b>${esc(h.name||'Student handbook')}</b></p><p class="sub">${esc([h.date?'Dated '+h.date:h.yr,h.n>1?h.n+' pages':'',h.src==='web'?'from '+host(h.pdf||h.page):'uploaded by you'].filter(Boolean).join(' · '))}</p>${h.page?`<p class="sub">Checked for a newer one ${h.chk===A().today()?'today':'on '+A().nice(h.chk)}.</p>`:''}<div class="row">${h.page&&!isPdf(h.page)?'<button class="sm" data-m="hlook">Check again</button>':''}<button class="sm" data-hbp="">Open it</button></div></div>
+  ${past.length?`<div class="panel"><h3>Asked before</h3>${past.map(x=>`<button class="link hbl" data-m="hchip">${esc(x)}</button>`).join('')}</div>`:''}<div class="panel"><h3>Want a full chat with it?</h3><p class="sub">NotebookLM is free from Google. Add your handbook there as a source and it writes out answers. Answers written by AI can be wrong, so check the page.</p><div class="row"><a class="btn sm" href="https://notebooklm.google.com" target="_blank" rel="noopener noreferrer">Open NotebookLM</a>${h.pdf?'<button class="sm" data-m="hlink">Copy the handbook link</button>':''}</div></div></div></div>`}
+
+/* ---------- checking the rules ---------- */
+const KIND={out:'Dismissal',prob:'Probation',stand:'Good standing',must:'You must act',other:'Opens something'},RT={avg:'Average the grades and count the class once',both:'Count both grades',last:'Count only the newest grade'};
+/* rules as the student left them */
+const rules=()=>{const h=hb(),R=h.R||{lines:[],req:[]};return R};
+const lineSay=l=>({out:'Below '+l.v.toFixed(2)+', you can be dismissed',prob:'Below '+l.v.toFixed(2)+', you go on academic probation',stand:'You need '+l.v.toFixed(2)+' to be in good standing',must:'Below '+l.v.toFixed(2)+', your school makes you do something',other:'You need '+l.v.toFixed(2)}[l.k])+(l.n?', after semester '+l.n:'')+(l.cr?', after '+l.cr+' credits':'')+(l.div==='ft'?' (full-time)':l.div==='pt'?' (part-time)':'');
+function summary(){const R=rules(),c=D().app.rec||{},r=[];if(R.need)r.push(['Credits to graduate',R.need.v,R.need]);if(R.retake)r.push(['Taking a class twice',RT[c.retake||R.retake.v],R.retake]);if(R.reqMin)r.push(['Lowest grade that counts, required class',R.reqMin.v,R.reqMin]);if(R.elMin)r.push(['Lowest grade that counts, elective',R.elMin.v,R.elMin]);const ld=(R.load||{})[hb().div||'ft'];if(ld)r.push(['Credits in a semester',ld.min+' to '+ld.max,ld]);
+  R.lines.filter(l=>!l.off&&['out','prob','must','stand'].includes(l.k)&&(!l.div||l.div===(hb().div||'ft'))).sort((a,b)=>a.v-b.v).forEach(l=>r.push([KIND[l.k],lineSay(l),l]));return `<dl class="hbr">${r.map(([a,b,l])=>`<div><dt>${esc(a)}</dt><dd>${esc(b)} ${cite(l)}</dd></div>`).join('')}</dl>`}
+function start(){const h=hb(),c=D().app.rec||{},R=JSON.parse(JSON.stringify(h.R));const y=+(D().app.prefs||{}).y1||0;let g=h.req;if(g==null||!R.req[g]){g=R.req.findIndex(x=>{const ys=(x.l.match(/20\d\d/g)||[]).map(Number);return ys.includes(y)||/and after|or later/i.test(x.l)&&y>=Math.min(...ys)});if(g<0)g=R.req.length?0:-1}
+  draft={R,div:h.div||'ft',req:g,retake:R.retake?R.retake.v:c.retake||'avg',need:R.need?R.need.v:c.need||'',scale:Object.assign({},c.scale||{},R.scale?R.scale.v:{})}}
+const NOF='<p class="hbx">Not found in this handbook. Check this one yourself.</p>',quote=l=>l?`<p class="hbq">“${esc(l.q)}” ${cite(l)}</p>`:NOF;
+function changed(){const h=hb(),a=h.was,b=h.R;if(!a)return '';const o=[],v=(n,x,y)=>{if(JSON.stringify(x)!==JSON.stringify(y))o.push(n)},ln=R=>R.lines.filter(l=>l.k!=='other').map(l=>l.k+l.v+(l.n||'')+(l.cr||'')+(l.div||'')).sort();v('grade points',a.scale&&a.scale.v,b.scale&&b.scale.v);v('credits to graduate',a.need&&a.need.v,b.need&&b.need.v);v('how retakes count',a.retake&&a.retake.v,b.retake&&b.retake.v);v('lowest grades that count',[a.reqMin&&a.reqMin.v,a.elMin&&a.elMin.v],[b.reqMin&&b.reqMin.v,b.elMin&&b.elMin.v]);v('probation, dismissal or standing lines',ln(a),ln(b));v('required classes',a.req.map(g=>g.c),b.req.map(g=>g.c));
+  return `<p class="hbm">${o.length?'Different from your last handbook: '+o.join(', ')+'.':'Nothing changed from your last handbook.'}</p>`}
+function checkView(){if(!draft)start();const d=draft,R=d.R,op=(o,v)=>o.map(([k,l])=>`<option value="${esc(k)}" ${String(k)===String(v)?'selected':''}>${esc(l)}</option>`).join(''),G=C.ORDER.map(k=>[k,'']),ks=C.ORDER.filter(k=>k in d.scale);
+  const grp=k=>R.lines.map((l,i)=>[l,i]).filter(([l])=>k.includes(l.k)).sort((a,b)=>a[0].v-b[0].v).map(([l,i])=>`<label class="opt2 hbo"><input type="checkbox" data-hl="${i}" ${l.off?'':'checked'}><span><b>${esc(lineSay(l))}</b><small>“${esc(l.q)}”</small></span></label><div class="hbc">${cite(l)}</div>`).join('');
+  return `<div class="row" style="margin:0 0 14px"><button data-m="hback">Back</button></div><div class="vh hero h-handbook"><div class="ht"><h2>Check your rules</h2><p>This is what your handbook says. Fix anything that looks wrong, then turn it on.</p></div><button class="pri" data-m="huse">Use these rules</button></div>${changed()}
+  <div class="g2 hbg"><div><div class="panel"><h3>About you</h3><div class="two"><div><label for="hd">I go</label><select id="hd" data-hd="div">${op([['ft','Full-time'],['pt','Part-time']],d.div)}</select></div>${R.req.length?`<div><label for="hq">Required classes</label><select id="hq" data-hd="req">${R.req.map((g,i)=>`<option value="${i}" ${i===+d.req?'selected':''}>${esc(g.l.replace(/^required courses?( for)?( students?)?( who)?\s*/i,'').replace(/^./,x=>x.toUpperCase())||'Everyone')}</option>`).join('')}</select></div>`:''}</div>${R.req[d.req]?`<p class="hbq">${esc(R.req[d.req].c.map(c=>c.t).join(', '))} ${cite(R.req[d.req])}</p>`:''}</div>
+  <div class="panel"><h3>Credits and retakes</h3><label for="hn">Credits to graduate</label><input id="hn" data-hd="need" inputmode="decimal" value="${esc(d.need)}">${quote(R.need)}<label for="hr">When I take a class twice</label><select id="hr" data-hd="retake">${op(Object.entries(RT),d.retake)}</select>${quote(R.retake)}${R.retake&&R.retake.also?quote(R.retake.also):''}${R.norep?quote(R.norep):''}
+  <div class="two"><div><label for="hm">Lowest grade, required class</label><select id="hm" data-hm="reqMin">${op([['','No rule']].concat(C.ORDER.map(k=>[k,k])),R.reqMin?R.reqMin.v:'')}</select></div><div><label for="he">Lowest grade, elective</label><select id="he" data-hm="elMin">${op([['','No rule']].concat(C.ORDER.map(k=>[k,k])),R.elMin?R.elMin.v:'')}</select></div></div>${R.reqMin&&R.reqMin.q?quote(R.reqMin):''}</div>
+  <div class="panel"><h3>What each grade is worth</h3>${R.scale?`<p class="sub">From ${cite(R.scale)}</p>`:NOF}<div class="gscale">${(ks.length?ks:C.ORDER).map(k=>`<div><label for="hg_${k}">${k}</label><input id="hg_${k}" data-hg="${k}" inputmode="decimal" value="${d.scale[k]==null?'':d.scale[k]}"></div>`).join('')}</div></div></div>
+  <div><div class="panel"><h3>GPA lines to watch</h3><p class="sub">You get a warning when you are under one, or close to it. Untick any that are not about you.</p>${grp(['out','prob','stand','must'])||NOF}</div>${grp(['other'])?`<div class="panel"><h3>What a GPA opens</h3>${grp(['other'])}</div>`:''}</div></div><p class="err" id="hE" hidden></p><div class="row"><button class="pri" data-m="huse">Use these rules</button></div>`}
+function use(){const d=draft,s={};let bad=!(+d.need>0);Object.keys(d.scale).forEach(k=>{const v=d.scale[k];if(v===''||v==null)return;if(!(+v>=0&&+v<=5))bad=true;s[k]=+v});if(bad||Object.keys(s).length<5){const e=$('hE');e.hidden=false;e.textContent='Credits to graduate and every grade need a number.';e.scrollIntoView({block:'center'});return}
+  A().put('app','rec',Object.assign({},D().app.rec||{},{scale:s,full:1,retake:d.retake,need:+d.need}));save({R:d.R,div:d.div,req:+d.req,ok:Date.now(),was:null});draft=null;mode='';A().go('record');toast('Your GPA calculator now follows your handbook')}
+
+function click(e){const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;({
+  hget:()=>{let u=$('hbU').value.trim();if(u&&!/^https?:/i.test(u))u='https://'+u;if(!host(u)||!/\./.test(host(u))){err='That does not look like a web address. Copy it from the top of the page you want.';return redraw()}u=u.replace(/^http:/i,'https:');mode='';work(say=>fromWeb(u,say))},
+  hup:pick,hset:()=>{mode='set';err='';redraw()},hback:()=>{mode='';err='';draft=null;redraw()},hcheck:()=>{mode='check';draft=null;redraw();scrollTo(0,0)},huse:use,hrec:()=>A().go('record'),hlook:()=>look(true),hnew:()=>work(say=>fromWeb(hb().page,say)),
+  hask:()=>askIt($('hbQ').value),hchip:()=>{askIt(b.textContent);const x=$('hbQ');if(x)x.scrollIntoView({block:'start',behavior:'smooth'})},
+  hcopy:async()=>{try{await navigator.clipboard.writeText(copyText());toast('Copied, with the pages. Paste it into any AI chat.')}catch(e){toast('Your browser blocked copying.')}},hlink:async()=>{try{await navigator.clipboard.writeText(hb().pdf);toast('Link copied. In NotebookLM, add a source and paste it.')}catch(e){toast('Your browser blocked copying.')}}
+}[m]||(()=>{}))()}
+function input(e){const t=e.target,d=t.dataset;if(!draft)return;if(d.hg)draft.scale[d.hg]=t.value.trim();if(d.hd){draft[d.hd]=t.value;if(e.type==='change'&&d.hd==='req')redraw()}if(e.type==='change'&&d.hm){if(t.value)draft.R[d.hm]=Object.assign({},draft.R[d.hm],{v:t.value});else delete draft.R[d.hm]}if(e.type==='change'&&d.hl!=null)draft.R.lines[+d.hl].off=t.checked?0:1}
+document.addEventListener('submit',e=>{if(e.target.id==='hbF'){e.preventDefault();askIt($('hbQ').value)}});
+/* the tile at the top of Links */
+function tiles(){const h=hb(),u=h.page||h.pdf;return `<h3 class="fold">My school</h3><div class="ltiles">${u||h.v?`<div class="ltile"><a ${u?`href="${esc(h.next||h.pdf||h.page)}" target="_blank" rel="noopener noreferrer"`:'href="#" data-hbp=""'}><span class="ll" style="--c:#2450b8">H</span><span><b>Student handbook</b><small>${esc([h.yr||h.date||'',h.next?'newer one posted':h.page?'always the newest':'your copy'].filter(Boolean).join(' · '))}</small></span></a></div>`+(h.page&&!isPdf(h.page)?`<div class="ltile"><a href="${esc(h.page)}" target="_blank" rel="noopener noreferrer"><span class="ll" style="--c:#0b6480">P</span><span><b>School policies page</b><small>${esc(host(h.page))}</small></span></a></div>`:''):''}<div class="ltile"><button data-m="to" data-id="handbook"><span class="ll" style="--c:#0a6b58">?</span><span><b>${h.v?'Ask your handbook':'Add your student handbook'}</b><small>${h.v?'Quick answers, with the page':'Paste the link or upload it'}</small></span></button></div></div>`}
+const forget=()=>{P=null;try{indexedDB.deleteDatabase('desk_hb')}catch(e){}};
+return{view:{k:'handbook',l:'Student handbook',ic:'<path d="M5 4.500h11.500a2 2 0 0 1 2 2V20H7a2 2 0 0 1-2-2zM5 17.500a2 2 0 0 1 2-1.500h11.500M9 8.500h5.500M9 11.500h4"/>',after:'record',draw:view,open(){mode='';err='';setTimeout(()=>look(false),1500)},click,input},tiles,cite,lineSay,forget,look,ask:t=>{q=t;A().go('handbook');askIt(t)},
+  /* the rules, once the student turned them on */
+  rules:()=>hb().ok&&hb().R?Object.assign({},hb().R,{div:hb().div||'ft',cls:(hb().R.req||[])[hb().req]||null,lines:hb().R.lines.filter(l=>!l.off&&(!l.div||l.div===(hb().div||'ft')))}):null,state:hb,t:{core:C,findLink,words}}};

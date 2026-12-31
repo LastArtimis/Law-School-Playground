@@ -18,7 +18,12 @@ const C=[
   {s:'#v-record [data-m=radd]',t:'Add a class',b:'Put in the name, professor, semester and class times. It goes on your bookshelf and in your calendar.'},
   {s:'#v-record [data-m=rin]',t:'Already have a spreadsheet?',b:'Copy the rows from Google Sheets or Excel and paste them here. You check them before anything is saved.'},
   {s:'#v-record .rt,#v-record .blank',t:'Type right in the sheet',b:'Change any box and it saves. Pick a grade when it comes in, and set Status to Thinking or Wait-listed for classes you might take.'},
-  {s:'#v-record .gtiles',t:'Your GPA',b:'It works itself out from your grades and credits. Press GPA rules to match how your school counts.'}]},
+  {s:'#v-record .gtiles',t:'Your GPA',b:'It works itself out from your grades and credits. Press GPA rules to match how your school counts.'},
+  {s:'#v-record [data-m=rchg]',t:'Switched a class?',b:'Press this to swap, drop or fix any class you are taking. Your notes and cards from the old one are kept.'}]},
+ {id:'handbook',t:'Add your student handbook',d:'It sets your GPA rules, warns you early, and answers questions.',st:()=>(D().app.hb||{}).v?'Handbook added':'',at:go('handbook'),steps:[
+  {s:'#hbF,#hbU',t:'Your school’s own rules',b:()=>(D().app.hb||{}).v?'Ask a question in your own words. You get the handbook’s words back, with the page.':'Paste the page where your school posts its handbook, or upload the file. Then you can ask it questions.'},
+  {s:'#rW .stand',at:go('record'),t:'Where you stand',b:'Once the handbook rules are on, this says if you are in good standing, what to retake, and what to do next.'},
+  {s:'#v-record .rsec',at:go('record'),t:'Every semester is kept',b:'Semesters shows your GPA after each one. What if shows what a retake or a good semester would do.'}]},
  {id:'dates',t:'Put in your exams and due dates',d:'Each one gets a countdown and a study plan.',st:()=>{const c=ev(['exam','due']);return c?pl(c,'exam or due date').replace(/dates?$/,c===1?'date':'dates'):''},at:cal('month'),steps:[
   {s:'#v-calendar [data-k=add]',t:'Add a date',b:'Exams, papers, readings, office hours, work, birthdays. Pick what it is, and choose Repeats every week for things like a shift.'},
   {s:'.mo',t:'Press any day',b:'What is on that day shows beside the month, or under it on a phone.'},
