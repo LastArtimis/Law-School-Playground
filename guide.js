@@ -57,7 +57,8 @@ const C=[
   {s:'#v-briefs input[type=search]',t:'Your case library',b:'Every brief is kept here. Search by case name, rule or fact.'}]},
  {id:'files',t:'Keep your files and links',d:'A drawer for each class, and one press to Westlaw or Lexis.',st:()=>n('fl')?pl(n('fl'),'file'):'',at:go('cabinet'),steps:[
   {s:'[data-m=fup]',t:'Upload files',b:'Casebook pages, slides, handouts, old exams. Up to 50 MB each, and only you can open them.'},
-  {s:'.drawers',t:'One drawer for each class',b:'Open a drawer to see what is in it.'},
+  {s:'.drawers',t:'One drawer for each class',b:'Open a drawer to see what is in it. Each class has a spot at the top for its outlines.'},
+  {s:'.cabseg',t:'Past semesters',b:'When a semester ends, its classes move here by themselves. You can bring one back any time.'},
   {s:'[data-m=ladd]',at:go('links'),t:'Your links',b:'Westlaw, Lexis, free case law and study help are here already. Add your school’s Canvas page too. They open with your own sign-in.'}]}]],
 ['Study',[
  {id:'cards',t:'Flash cards',d:'They come back right before you would forget them.',st:()=>n('fc')?pl(n('fc'),'card')+' of your own':'',at:go('cards'),steps:[
