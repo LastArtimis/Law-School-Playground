@@ -10,7 +10,7 @@ const cal=v=>()=>A().calView(v,A().today()),go=v=>()=>A().go(v);
 const C=[
 ['Set up',[
  {id:'around',t:'Find your way around',d:'The menu, your bookshelf and the search.',at:go('today'),steps:[
-  {s:'#side,#tabs',t:'This is your menu',b:()=>phone()?'These five buttons are always here. Everything else is under More.':'Every page is in this list, grouped by what you are doing. It stays here wherever you go. Want more room? Press Smaller for icons only, or Hide.'},
+  {s:'#side,#tabs',t:'This is your menu',b:()=>phone()?'These buttons are always here. Everything else is under More. Hold one to change it, move the whole bar, or put your to-dos and reminders in it.':'Every page is in this list, grouped by what you are doing. It stays here wherever you go. Drag things around, make folders, or right-click anything to change it. The small buttons at the top shrink it, hide it and edit it. When it is hidden, move your mouse to the edge of the screen and it slides out.'},
   {s:'.shelf .books',t:'Your bookshelf',b:'Each class is a book. Press one to open that class, with its notes, briefs, files, cards and dates together.'},
   {s:'[data-t=five]',t:'No idea where to start?',b:'Press this. It gives you five minutes of cards, then stops.'},
   {s:'[data-t=timer]',t:'Study timer, with extra time',b:'Pick a time or set your own, then regular time, time and a half, double, or your own percent. It shows the new total, and the clock stays in the corner on every page. Tap it to pause or add time.'},
@@ -40,6 +40,10 @@ const C=[
   {s:'[data-k=tb-tpl]',t:'Start from a template',b:'There is one for a day with classes, a free day, finals, a workday and more. It fits around the classes in your calendar.'},
   {s:'[data-k=tb-ex]',t:'See a full example',b:'A whole week, filled in. Look around, then copy it into your own week if you like it.'},
   {s:'#v-calendar .tbg .panel',t:'Tick blocks as you finish',b:'This adds up your day. Study tasks and to-dos with no time yet wait here, and Place puts one in your next free time.'}]},
+ {id:'home',t:'Build your home page',d:'Clocks, countdowns, music, your own picture, and templates.',st:()=>(D().app.home||{}).w?'Changed':'',at:go('today'),steps:[
+  {s:'#v-today [data-hx=edit]',t:'Edit your home page',b:()=>'Press this to add, move or remove anything on the page. You can also '+(phone()?'hold':'right-click')+' any part of it.'},
+  {s:'.hwt,#v-today [data-hx=edit]',t:'Clocks and countdowns',b:'Count down to an exam, a paper or graduation, or count up from any date. Choose what it shows, from months to seconds.'},
+  {s:'#hset',at:go('settings'),t:'Every setting in one place',b:'Time zone, clocks, background, day or night, templates, and where the tabs sit.'}]},
  {id:'look',t:'Make it yours',d:'Colors, daily goal and how many new cards you see.',at:go('settings'),steps:[
   {s:'.looks',t:'Pick a color look',b:'It changes the whole site, right away.'},
   {s:'#s_goal',t:'Your daily goal',b:'How many minutes you want to study each day. The number at the top of Today counts toward it.'},

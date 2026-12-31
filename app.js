@@ -1617,7 +1617,8 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const pad=n=>String(n).padStart(2,'0'),DAY=864e5;
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const dt=s=>{const p=String(s).split('-');return new Date(+p[0],p[1]-1,+p[2],12)};
-const today=()=>iso(new Date());
+const NOW=()=>window.siteNow?window.siteNow():new Date();
+const today=()=>iso(NOW());
 const plus=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return iso(d)};
 const gap=(a,b)=>Math.round((dt(b)-dt(a))/DAY);
 const nice=(s,o)=>dt(s).toLocaleDateString([],o||{weekday:'short',month:'short',day:'numeric'});
@@ -1681,7 +1682,7 @@ const nm=n=>{if(!n)return'';const l=classes(),c=l.find(x=>x.n===n),t=c?ttl(c):sp
 /* semesters: a school year runs from fall to summer, so 1L is fall, spring, summer, then 2L starts */
 const TERMS=['Winter','Spring','Summer','Fall'];
 const term=s=>{const m=String(s||'').match(/(winter|spring|summer|fall|autumn)\D*(\d{4})/i);if(!m)return null;const t=/autumn/i.test(m[1])?3:TERMS.findIndex(x=>x.toLowerCase()===m[1].toLowerCase()),y=+m[2];return{t,y,k:y*4+t,ay:t===3?y:y-1,name:TERMS[t]+' '+y}};
-function nowTerm(){const t=today(),s=sems().find(x=>x.end>=t),a=s&&term(s.name);if(a)return a;const d=new Date(),m=d.getMonth();return term((m<5?'Spring ':m<7?'Summer ':'Fall ')+d.getFullYear())}
+function nowTerm(){const t=today(),s=sems().find(x=>x.end>=t),a=s&&term(s.name);if(a)return a;const d=NOW(),m=d.getMonth();return term((m<5?'Spring ':m<7?'Summer ':'Fall ')+d.getFullYear())}
 const year1=()=>+prefs().y1||Math.min(...prefs().classes.filter(c=>!c.gone).map(c=>term(c.sem)).filter(Boolean).map(x=>x.ay).concat(nowTerm().ay));
 const semL=c=>{const x=term(c&&c.sem);return x?Math.max(1,x.ay-year1()+1)+'L '+TERMS[x.t]:''};
 const past=c=>{const x=term(c&&c.sem);return!!x&&x.k<nowTerm().k};
@@ -1737,6 +1738,7 @@ try{document.documentElement.dataset.side=['sm','off'].includes(localStorage.get
 const SBI={less:'<path d="M14 6l-6 6 6 6M19 6l-6 6 6 6"/>',more:'<path d="M10 6l6 6-6 6M5 6l6 6-6 6"/>',hide:'<path d="M4 5h16v14H4zM9 5v14M17 10l-3 2 3 2"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>'},sbi=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+SBI[k]+'</svg>';
 function nav(){
   const sb=window.WEB&&WEB.pages&&WEB.pages.sd&&SY.app&&WEB.pages.sd.badge()?'<span class="n" aria-label="New">!</span>':'',due=dueCount(),n=due?`<span class="n">${due>99?'99+':due}</span>`:'';
+  if(window.MENU&&window.WEB&&LIBON()){MENU.draw({nav:NAV,ic:IC,gr:GROUPS,due,sb:!!sb,sync:Sync.text()});return}
   $('side').innerHTML=(window.WEB?'<div class="brand">Study Desk<small>For law school</small></div>':'<div class="brand">2L_Fall26<small>Law school study desk</small></div>')+`<div class="sbc">${SB()==='sm'?`<button data-sb="" title="Make the menu bigger" aria-label="Make the menu bigger">${sbi('more')}</button>`:`<button data-sb="sm" title="Show only the icons">${sbi('less')}Smaller</button>`}<button data-sb="off" title="Hide the menu" aria-label="Hide the menu">${sbi('hide')}${SB()==='sm'?'':'Hide'}</button></div>`+(LIBON()?`<button data-find title="Find anything">${ic('find')}<span class="lb">Find anything</span></button>`:'')+GROUPS.map(([g,ks])=>{const it=ks.map(k=>NAV.find(x=>x[0]===k)).filter(Boolean);return it.length?(g?`<h6>${g}</h6>`:'')+it.map(([k,l])=>`<button data-v="${k}" class="h-${k}" title="${l}" aria-current="${view===k}">${ic(k)}<span class="lb">${l}</span>${k==='cards'?n:k==='calendar'?sb:''}</button>`).join(''):''}).join('')+'<div class="syncstat">'+esc(Sync.text())+'</div>';
   const T5=LIBON()?[['today','Today'],['calendar','Calendar'],['notes','Notes'],['cards','Cards'],['settings','More']]:[['today','Today'],['calendar','Calendar'],['cards','Cards'],['practice','Practice'],['settings','More']],at=['briefs','cabinet','links'].includes(view)?'notes':view==='book'?'today':T5.some(x=>x[0]===view)?view:'settings';
   $('tabs').innerHTML=T5.map(([k,l])=>`<button data-v="${k}" aria-current="${at===k}">${ic(k==='settings'?'more':k)}${l}${k==='cards'?n:k==='calendar'?sb:''}</button>`).join('');
@@ -1751,7 +1753,7 @@ function go(v,hist){
 /* The phone's or browser's Back button. It closes what is open first, then goes to the page before; it never leaves an exam or throws away typing. */
 let went=0;
 function backOne(){const seen=e=>e&&e.offsetWidth;
-  if($('dlg').open){if($('dlg').dataset.dirty)toast('Save or cancel this first.');else shut();return true}
+  if(window.MENU&&MENU.back())return true;if($('dlg').open){if($('dlg').dataset.dirty)toast('Save or cancel this first.');else shut();return true}
   if(document.querySelector('dialog[open]'))return true;
   const x=$('xroom');if(x&&!x.hidden){toast('You are in an exam. Use the buttons on the page to leave.');return true}
   const r=$('rbook');if(seen(r)){$('rbClose').click();return true}
@@ -1773,7 +1775,7 @@ const DRAW={};
 const GROUPS=[['',['today','calendar','record','handbook']],['Your work',['notes','briefs','cabinet','links']],['Study',['cards','practice','games','progress']],['Test and write',['exam','write','rules']],['You',['guide','files','account','owner','settings']]];
 const LIBON=()=>!!PAGE('notes');
 const PAGE=k=>((window.WEB&&WEB.pages||{}).views||[]).find(p=>p.k===k);
-function draw(){look();nav();if(view==='practice'){LB.render();return}const f=DRAW[view];if(f){const el=$('v-'+view),sx=[...el.querySelectorAll('.books')].map(b=>b.scrollLeft);el.innerHTML=f();if(view==='today')el.querySelectorAll('.books').forEach((b,i)=>{const n=b.querySelector('.sem.now');b.scrollLeft=sx[i]!=null?sx[i]:n?n.offsetLeft-b.offsetLeft-16:0});const pg=PAGE(view);if(pg&&pg.after2)pg.after2();if(view==='calendar'&&cal.v==='blocks')TBX().after()}if(view==='progress')tipBind()}
+function draw(){look();nav();if(view==='practice'){LB.render();return}const f=DRAW[view];if(f){const el=$('v-'+view),sx=[...el.querySelectorAll('.books')].map(b=>b.scrollLeft);el.innerHTML=f();if(view==='today')el.querySelectorAll('.books').forEach((b,i)=>{const n=b.querySelector('.sem.now');b.scrollLeft=sx[i]!=null?sx[i]:n?n.offsetLeft-b.offsetLeft-16:0});const pg=PAGE(view);if(pg&&pg.after2)pg.after2();if(view==='calendar'&&cal.v==='blocks')TBX().after()}if(view==='progress')tipBind();if(view==='today'&&window.HOME&&LIBON()&&SY.app)HOME.after()}
 Sync.watch(()=>{document.querySelectorAll('.syncstat').forEach(e=>e.textContent=Sync.text())});
 
 /* ====================================================================== FLASH CARDS
@@ -1997,7 +1999,7 @@ function cdRow(e){const n=gap(today(),e.date),p=planOf(e.id),can=['exam','due'].
 function taskRow(p,t,late){return `<div class="swr" data-sw="task"><div class="li${t.done?' done':''}"><input type="checkbox" data-k="tick" data-p="${esc(p.id)}" data-t="${esc(t.id)}" ${t.done?'checked':''} aria-label="Done"><div class="tx"><b>${esc(t.t)}</b><small>${late?'From '+nice(t.d)+' · ':''}${t.m} min · ${esc(p.title)}${p.day1?', day '+(gap(p.day1,t.d)+1):''}</small></div>${t.go&&!t.done?`<button class="sm" data-k="go" data-go="${esc(t.go)}">Start</button>`:''}</div></div>`}
 function evRow(e,d){return `<div class="li"><span class="when">${e.start?clock(e.start):'All day'}</span><span class="dot" style="--c:${evColor(e)}"></span><div class="tx"><b>${esc(e.title)}</b><small>${esc([e.end2?'until '+clock(e.end2):'',e.loc,e.type==='class'?'':(TYPES[e.type]||[''])[0]].filter(Boolean).join(' · '))}</small></div><button class="sm" data-k="ev" data-id="${esc(e.id)}" data-d="${d}">Open</button></div>`}
 function dayPanel(d){const ev=on(d),ts=tasksOn(d),td=tdOn(d);return `<div class="panel"><div class="vh" style="margin-bottom:6px;align-items:center"><h3 style="margin:0">${nice(d,{weekday:'long',month:'long',day:'numeric'})}</h3><button class="sm" data-k="add" data-d="${d}">Add</button></div>${ev.map(e=>evRow(e,d)).join('')}${ts.map(([p,t])=>taskRow(p,t)).join('')}${td.map(x=>tdRow(x,{noDate:1})).join('')}${ev.length+ts.length+td.length?'':'<div class="emp">Nothing planned.</div>'}</div>`}
-function sems(){const s=prefs().sems.slice();if(!s.length){const y=new Date().getFullYear(),m=new Date().getMonth();s.push(m<5?{name:'Spring '+y,start:y+'-01-10',end:y+'-05-15'}:m<7?{name:'Summer '+y,start:y+'-05-20',end:y+'-08-10'}:{name:'Fall '+y,start:y+'-08-18',end:y+'-12-15'})}return s.sort((a,b)=>a.start<b.start?-1:1)}
+function sems(){const s=prefs().sems.slice();if(!s.length){const y=NOW().getFullYear(),m=NOW().getMonth();s.push(m<5?{name:'Spring '+y,start:y+'-01-10',end:y+'-05-15'}:m<7?{name:'Summer '+y,start:y+'-05-20',end:y+'-08-10'}:{name:'Fall '+y,start:y+'-08-18',end:y+'-12-15'})}return s.sort((a,b)=>a.start<b.start?-1:1)}
 function weekStart(d){return plus(d,-dt(d).getDay())}
 const TBX=()=>window.WEB&&WEB.pages&&WEB.pages.tb,SDX=()=>window.WEB&&WEB.pages&&WEB.pages.sd;
 DRAW.calendar=function(){
@@ -2150,7 +2152,7 @@ function readTodo(s){
     if(!d)cut(lead+'\\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:,?\\s+(20\\d\\d))?\\b',m=>day(MO.indexOf(m[1].toLowerCase()),+m[2],m[3]));
     if(!d)cut(lead+'\\b(\\d{1,2})/(\\d{1,2})(?:/(\\d{2,4}))?\\b',m=>day(m[1]-1,+m[2],m[3]));
   }
-  if(at&&!d){const n=new Date();d=pad(n.getHours())+':'+pad(n.getMinutes())<at?t:plus(t,1)}
+  if(at&&!d){const n=NOW();d=pad(n.getHours())+':'+pad(n.getMinutes())<at?t:plus(t,1)}
   if(rep&&!d)d=t;
   x=x.replace(/^\s*(?:please\s+)?remind me (?:to|about|that)?\s*/i,'').replace(/\s+/g,' ').replace(/\s+([,.;])/g,'$1').replace(/^[\s,;.-]+|[\s,;-]+$|\s+(?:due|by|on|at)$/gi,'').trim()||s.trim();
   return{t:x[0]?x[0].toUpperCase()+x.slice(1):'',d,at,rep};
@@ -2189,7 +2191,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('submit',e=>{
   if(!e.target.matches('.tdadd'))return;e.preventDefault();if(!tdD.t.trim()){e.target.querySelector('.tdq').focus();return}
-  const g=tdGuess(),id=nid();put('td',id,g);tdD={t:'',cls:null};draw();const q=$('v-'+view).querySelector('.tdq');if(q)q.focus({preventScroll:true});
+  const g=tdGuess(),id=nid();put('td',id,g);tdD={t:'',cls:null};draw();const q=$('v-'+view).querySelector('.tdq');if(q&&!(window.MENU&&$('msh')&&$('msh').open))q.focus({preventScroll:true});
   toast((g.cls?'Added to '+g.cls:'Added')+(g.d?', '+dayWord(g.d)+(g.at?' at '+clock(g.at):''):''),'Undo',()=>{drop('td',id);draw()});
 });
 function tdTick(id,on){
@@ -2219,7 +2221,7 @@ function todoPanel(){
 /* a timed reminder shows on screen when its minute comes, once per device */
 let rung={};try{rung=JSON.parse(localStorage.getItem('lb_rung')||'{}')}catch(e){}
 function ring(){
-  const n=new Date(),t=today(),hm=pad(n.getHours())+':'+pad(n.getMinutes());
+  const n=NOW(),t=today(),hm=pad(n.getHours())+':'+pad(n.getMinutes());
   todos().forEach(x=>{if(x.done||x.gone||!x.at||x.d!==t||x.at>hm||mins(hm)-mins(x.at)>60||rung[x.id]===t+x.at)return;
     rung[x.id]=t+x.at;for(const k in rung)if(!tdOf(k))delete rung[k];try{localStorage.setItem('lb_rung',JSON.stringify(rung))}catch(e){}
     toast('Reminder: '+x.t,'Done',()=>tdTick(x.id,true));
@@ -2300,11 +2302,12 @@ function catchUp(id){
 
 /* ====================================================================== TODAY */
 DRAW.today=function(){
-  const t=today(),h=new Date().getHours(),cs=classes(),act=cs.filter(c=>c.on),due=dueCount(),nl=newLeft(),ev=on(t),ts=tasksOn(t),late=[];
+  const t=today(),h=NOW().getHours(),cs=classes(),act=cs.filter(c=>c.on),due=dueCount(),nl=newLeft(),ev=on(t),ts=tasksOn(t),late=[];
   Object.values(D.pl).forEach(p=>p.tasks.forEach(x=>{if(!x.done&&x.d<t)late.push([p,x])}));
   const lg=dayLog(t),done=Math.round(lg.min||0),goal=prefs().goal,left=ts.filter(x=>!x[1].done).length,run=LB.running(),up=upcoming(4);
   const line=run?'You have a quiz in progress.':late.length?pl(late.length,'task')+' slipped. One tap moves them forward.':left?pl(left,'study task')+' on your plan today.':due?pl(due,'card')+' ready for review.':up.length?'Next big date: '+up[0].title+', '+(gap(t,up[0].date)<=0?'today':'in '+pl(gap(t,up[0].date),'day'))+'.':'Add a date or start a few cards.';
   if(!cs.length)return firstRun();
+  if(window.HOME&&LIBON())return HOME.today({head:`<h2>${h<12?'Good morning':h<18?'Good afternoon':'Good evening'}</h2><p>${esc(line)}</p>`,stats:`<div class="stats"><div><b>${streak()}</b><span>day streak</span></div><div><b>${done}</b><span>of ${goal} min</span></div><div><b>${lg.cards||0}</b><span>cards today</span></div></div>`,btns:`<div class="row"><button data-t="five" class="start">${lg.five?'Do 5 more minutes':'Start today’s 5 minutes'}</button>${run?'<button data-t="quiz">Finish your quiz</button>':''}<button data-t="cards">Study ${due+nl?'today’s cards':'cards'}</button><button data-t="timer">${TM.done?'Time is up':tmOn()?'Timer running':'Start a timer'}</button></div>`,books:`<p class="goldn">${freeNote()?freeNote()+'. ':''}Each book turns gold as you learn its cards.</p>${shelves()}`,notice:SDX()?SDX().notice():'',quote:()=>window.QT?QT.card():'',quick:()=>WEB.pages.quick(),day:()=>`<div class="panel"><div class="vh" style="margin-bottom:4px;align-items:center"><h3 style="margin:0">${nice(t,{weekday:'long',month:'long',day:'numeric'})}</h3><button class="sm" data-k="add" data-d="${t}">Add</button></div>${late.length?`<div class="row" style="margin:6px 0">${[...new Set(late.map(x=>x[0]))].map(p=>`<button class="sm pri" data-k="catch" data-id="${esc(p.id)}">Catch me up: ${esc(p.title)}</button>`).join('')}</div>`:''}${ev.map(e=>evRow(e,t)).join('')}${ts.map(([p,x])=>taskRow(p,x)).join('')}<div class="li"><span class="when">Cards</span><div class="tx"><b>${due?pl(due,'card')+' due':'No reviews due'}</b><small>${nl?'and up to '+nl+' new':'New cards are done for today'}</small></div>${due+nl?'<button class="sm" data-t="cards">Start</button>':''}</div></div>`,blocks:()=>TBX()?TBX().todayPanel():'',todo:todoPanel,weak:weakPanel,up:()=>`<div class="panel"><h3>Coming up</h3>${up.map(cdRow).join('')||'<div class="emp">Put in your exams and due dates, and each one gets a countdown and a study plan.<br><button class="pri" data-k="add">Add a date</button></div>'}</div>`,tom:tomorrow});
   return `<div class="shelf"><div class="top"><div><h2>${h<12?'Good morning':h<18?'Good afternoon':'Good evening'}</h2><p>${esc(line)}</p></div><div class="stats"><div><b>${streak()}</b><span>day streak</span></div><div><b>${done}</b><span>of ${goal} min</span></div><div><b>${lg.cards||0}</b><span>cards today</span></div></div></div><div class="row"><button data-t="five" class="start">${lg.five?'Do 5 more minutes':'Start today’s 5 minutes'}</button>${run?'<button data-t="quiz">Finish your quiz</button>':''}<button data-t="cards">Study ${due+nl?'today’s cards':'cards'}</button><button data-t="timer">${TM.done?'Time is up':tmOn()?'Timer running':'Start a timer'}</button></div><p class="goldn">${freeNote()?freeNote()+'. ':''}Each book turns gold as you learn its cards.</p>${shelves()}</div>${window.QT?QT.card():''}${SDX()?SDX().notice():''}${LIBON()?WEB.pages.quick():''}
   <div class="g2"><div><div class="panel"><div class="vh" style="margin-bottom:4px;align-items:center"><h3 style="margin:0">${nice(t,{weekday:'long',month:'long',day:'numeric'})}</h3><button class="sm" data-k="add" data-d="${t}">Add</button></div>${late.length?`<div class="row" style="margin:6px 0">${[...new Set(late.map(x=>x[0]))].map(p=>`<button class="sm pri" data-k="catch" data-id="${esc(p.id)}">Catch me up: ${esc(p.title)}</button>`).join('')}</div>`:''}${ev.map(e=>evRow(e,t)).join('')}${ts.map(([p,x])=>taskRow(p,x)).join('')}<div class="li"><span class="when">Cards</span><div class="tx"><b>${due?pl(due,'card')+' due':'No reviews due'}</b><small>${nl?'and up to '+nl+' new':'New cards are done for today'}</small></div>${due+nl?'<button class="sm" data-t="cards">Start</button>':''}</div></div>${TBX()?TBX().todayPanel():''}${todoPanel()}${weakPanel()}</div>
   <div><div class="panel"><h3>Coming up</h3>${up.map(cdRow).join('')||'<div class="emp">Put in your exams and due dates, and each one gets a countdown and a study plan.<br><button class="pri" data-k="add">Add a date</button></div>'}</div>${tomorrow()}</div></div>`;
@@ -2402,7 +2405,7 @@ $('v-games').addEventListener('click',e=>{const b=e.target.closest('[data-g]');i
 const frame=(t,b,f)=>{$('over').innerHTML=`<div class="full"><div class="fh"><button class="ib" data-x aria-label="Close">×</button><b style="flex:1">${t}</b><span id="gS"></span></div>${b}${f||''}</div>`;$('over').querySelector('[data-x]').onclick=closeGame};
 let gT=0;function closeGame(){clearInterval(gT);$('over').innerHTML='';draw()}
 /* typing: the full Black Letter Typing page, in its own frame. Its history is saved with everything else. */
-function typing(){frame('Black Letter Typing','<iframe id="tyf" src="typing.html?v=mybu3aof" title="Black Letter Typing"></iframe>')}
+function typing(){frame('Black Letter Typing','<iframe id="tyf" src="typing.html?v=mybuw0tu" title="Black Letter Typing"></iframe>')}
 function sendTyping(){const f=$('tyf');if(!f||!f.contentWindow)return;const names={};
   f.contentWindow.postMessage({blt:'load',state:(D.blt.state||{}).s||null,rules:allCards().filter(c=>(c.r||c.mine)&&c.b.length<900).map(c=>({id:'x-'+c.id,subj:names[c.cls]||c.cls,title:c.t.slice(0,90),text:c.b.replace(/\*\*/g,'')}))},'*')}
 addEventListener('message',e=>{const f=$('tyf');if(!f||e.source!==f.contentWindow||!e.data)return;if(e.data.blt==='ready')sendTyping();else if(e.data.blt==='save'){const s=e.data.state,o=((D.blt.state||{}).s||{}).days||{},t=today();const add=((s.days||{})[t]||0)-(o[t]||0);if(add>0)bump({min:add/60,type:1});if(s.history&&s.history.length>600)s.history=s.history.slice(-600);put('blt','state',{s},true)}});
@@ -2466,13 +2469,13 @@ DRAW.settings=function(){
   const p=prefs(),num=(k,l,o)=>`<label class="fl" for="s_${k}">${l}</label><select id="s_${k}" data-pf="${k}">${o.map(([v,t])=>`<option value="${v}" ${v===p[k]?'selected':''}>${t}</option>`).join('')}</select>`,th=document.documentElement.dataset.theme0;
   return `<div class="vh"><div><h2>More</h2></div></div><div class="moregrid">${(LIBON()?[['find','Find anything']]:[]).concat(GROUPS.flatMap(g=>g[1]).map(k=>NAV.find(x=>x[0]===k)).filter(x=>x&&!['today','calendar','settings'].includes(x[0]))).map(([k,l])=>`<button data-m="${k}">${ic(k)}${l}</button>`).join('')}</div>
   <div class="g2"><div><div class="panel"><h3>Your classes</h3><p class="sub">Switched-on classes are on your shelf and in the daily cards.</p>${bySem(classes()).map(c=>`<div class="cl"><input type="color" value="${c.color}" data-co="${esc(c.n)}" aria-label="Color for ${esc(c.n)}"><div><b>${esc(nm(c.n))}</b><small>${esc([c.prof,semL(c)&&semL(c)+' ('+c.sem+')'].filter(Boolean).join(' · '))}</small></div><div class="row" style="margin:0;align-items:center"><button class="sm" data-ce="${esc(c.n)}">Edit</button><input type="checkbox" data-cn="${esc(c.n)}" ${c.on?'checked':''} aria-label="${esc(c.n)} on"></div></div>`).join('')}<div class="row"><button data-m="cls">Add a class</button></div></div></div>
-  <div><div class="panel"><h3>Colors</h3><p class="sub">Pick your reading room. You can change it any time.</p><div class="looks">${ROOMS.map(([k,l,sw])=>`<button data-room="${k}" aria-pressed="${(p.room||'claret')===k}"><i style="background:linear-gradient(150deg,${sw},color-mix(in srgb,${sw} 60%,#000))"></i>${l}</button>`).join('')}</div></div><div class="panel"><h3>Study habits</h3>${num('y1','Started law school in fall',['',...Array.from({length:7},(_,i)=>new Date().getFullYear()-6+i)].map(y=>[y||0,y||'Work it out from my classes']))}${num('newDay','New flash cards a day',[5,10,15,20,30,40].map(n=>[n,n]))}${num('goal','Daily study goal',[15,30,45,60,90,120,180].map(n=>[n,dur(n)]))}${num('swipe','Swiping',[[1,'On'],[0,'Off, buttons only']])}${num('maxDay','Most study to plan in one day',[120,180,240,300,360,480].map(n=>[n,dur(n)]))}</div>
+  <div>${window.HOME&&LIBON()?HOME.settings():''}<div class="panel"><h3>Colors</h3><p class="sub">Pick your reading room. You can change it any time.</p><div class="looks">${ROOMS.map(([k,l,sw])=>`<button data-room="${k}" aria-pressed="${(p.room||'claret')===k}"><i style="background:linear-gradient(150deg,${sw},color-mix(in srgb,${sw} 60%,#000))"></i>${l}</button>`).join('')}</div></div><div class="panel"><h3>Study habits</h3>${num('y1','Started law school in fall',['',...Array.from({length:7},(_,i)=>NOW().getFullYear()-6+i)].map(y=>[y||0,y||'Work it out from my classes']))}${num('newDay','New flash cards a day',[5,10,15,20,30,40].map(n=>[n,n]))}${num('goal','Daily study goal',[15,30,45,60,90,120,180].map(n=>[n,dur(n)]))}${num('swipe','Swiping',[[1,'On'],[0,'Off, buttons only']])}${num('maxDay','Most study to plan in one day',[120,180,240,300,360,480].map(n=>[n,dur(n)]))}</div>
   <div class="panel"><h3>Saving and backup</h3><p class="syncstat">${esc(Sync.text())}</p><div class="row"><button data-m="bk">Save a backup file</button><button data-m="rs">Restore a backup</button></div><input type="file" id="bkf" accept=".json,application/json" hidden></div>${window.legalPanel?legalPanel():''}</div></div>`;
 };
 $('v-settings').addEventListener('change',e=>{const d=e.target.dataset;if(d.pf){setPrefs({[d.pf]:+e.target.value});toast('Saved')}else if(d.co){saveClass(d.co,{color:e.target.value})}else if(d.cn){saveClass(d.cn,{on:e.target.checked});nav()}else if(e.target.id==='bkf'&&e.target.files[0])restore(e.target.files[0])});
-$('v-settings').addEventListener('click',e=>{const b=e.target.closest('[data-m],[data-ce],[data-look],[data-room]');if(!b)return;if(b.dataset.room){setPrefs({room:b.dataset.room});look();draw();return}if(b.dataset.look){setPrefs({look:b.dataset.look});look();draw();return}if(b.dataset.ce){classForm(classes().find(c=>c.n===b.dataset.ce));return}const m=b.dataset.m;if(m==='cls')classForm();else if(m==='bk')backupFile();else if(m==='rs')$('bkf').click();else if(m==='find')WEB.pages.find();else go(m)});
+$('v-settings').addEventListener('click',e=>{const mb=e.target.closest('[data-plp],[data-pld],[data-act]');if(mb&&window.MENU&&MENU.settingsClick(mb))return;const b=e.target.closest('[data-m],[data-ce],button[data-look],button[data-room]');if(!b)return;if(b.dataset.room){setPrefs({room:b.dataset.room});look();draw();return}if(b.dataset.look){setPrefs({look:b.dataset.look});look();draw();return}if(b.dataset.ce){classForm(classes().find(c=>c.n===b.dataset.ce));return}const m=b.dataset.m;if(m==='cls')classForm();else if(m==='bk')backupFile();else if(m==='rs')$('bkf').click();else if(m==='find')WEB.pages.find();else go(m)});
 function classForm(c){
-  const x=term(c&&c.sem)||(c?null:nowTerm()),y0=new Date().getFullYear();let em=c&&c.em||'',pat=c&&c.pat||'',co=c&&c.color||'';
+  const x=term(c&&c.sem)||(c?null:nowTerm()),y0=NOW().getFullYear();let em=c&&c.em||'',pat=c&&c.pat||'',co=c&&c.color||'';
   dialog(`<h3>${c?'Edit class':'Add a class'}</h3><label for="kN">Name</label><input id="kN" list="kL" autocomplete="off" value="${esc(ttl(c))}" placeholder="Civil Procedure I"><datalist id="kL">${FULL.map(n=>`<option value="${n}">`).join('')}</datalist><label for="kP">Professor</label><input id="kP" value="${esc(c&&c.prof||'')}"><div class="two"><div><label for="kS">Semester</label><select id="kS"><option value="">Not sure yet</option>${[3,0,1,2].map(t=>`<option ${x&&x.t===t?'selected':''}>${TERMS[t]}</option>`).join('')}</select></div><div><label for="kY">Year</label><select id="kY">${Array.from({length:10},(_,i)=>y0-5+i).map(y=>`<option ${y===(x?x.y:y0)?'selected':''}>${y}</option>`).join('')}</select></div></div>
   <label>Cover color</label><div class="pick" id="kC">${PAL.map(p=>`<button type="button" data-x="${p}" style="background:${p}" aria-label="${p}" aria-pressed="${p===co}"></button>`).join('')}<input type="color" id="kO" value="${co||PAL[0]}" aria-label="Any color"></div>
   <label>Cover style</label><div class="pick w" id="kT">${PATS.map(p=>`<button type="button" data-x="${p}" aria-pressed="${p===(c?patOf(c):'')}">${PATN[p]}</button>`).join('')}</div>
@@ -2496,7 +2499,7 @@ async function restore(f){try{const o=JSON.parse(await f.text());if(o.pack&&wind
    Finger, mouse drag and trackpad share one path: find what is under the finger, follow it, then act past a set distance.
    Buttons still do everything a swipe does. */
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-const TABS=LIBON()?['today','calendar','notes','cards','settings']:['today','calendar','cards','practice','settings'];
+const TABS0=LIBON()?['today','calendar','notes','cards','settings']:['today','calendar','cards','practice','settings'];
 const sideways=(t,stop)=>{for(let e=t;e&&e!==stop;e=e.parentElement)if(e.scrollWidth>e.clientWidth+4&&/auto|scroll/.test(getComputedStyle(e).overflowX))return true;return false};
 const slideIn=(el,dir)=>{if(!el||calm())return;el.classList.remove('inL','inR');void el.offsetWidth;el.classList.add(dir==='left'?'inR':'inL');setTimeout(()=>el.classList.remove('inL','inR'),320)};
 const OUT={right:[2,'Got it','ok'],left:[0,'Missed it','bad'],up:[3,'Easy','ok'],down:[1,'Hard','hot']};
@@ -2511,7 +2514,7 @@ const stageFits=()=>{const s=$('over').querySelector('.stage');return!s||s.scrol
 function calGo(dir){const b=$('v-calendar').querySelector(`[data-k=mv][data-n="${dir==='left'?1:-1}"]`);if(!b)return;b.click();slideIn($('v-calendar').querySelector('.calswipe'),dir)}
 function pageGo(dir){
   if(view==='cards'&&lib.cls){if(dir==='right'){lib.cls='';draw();scrollTo(0,0);slideIn($('v-cards'),dir)}return}
-  const i=TABS.indexOf(view),v=i<0?(dir==='right'?'settings':''):TABS[i+(dir==='left'?1:-1)];if(v){go(v);slideIn($('v-'+v),dir)}
+  const TABS=window.MENU&&LIBON()?MENU.order():TABS0,i=TABS.indexOf(view),v=i<0?(dir==='right'?'settings':''):TABS[i+(dir==='left'?1:-1)];if(v){go(v);slideIn($('v-'+v),dir)}
 }
 /* what a drag starting at t would do. ax: directions it follows. mouse drags work on cards and to-do rows only */
 function under(t,touch,x){
@@ -2564,7 +2567,7 @@ addEventListener('wheel',e=>{
 $('dlg').addEventListener('input',()=>{$('dlg').dataset.dirty=1});
 
 /* ---------- start ---------- */
-window.APP={xtra,timeForm,xKeep,xPick,xRead,xWire,mins:tmM,setSb,sb:SB,get D(){return D},loaded:()=>!!SY.app,tasksOn,tdOn,tdTick,bump,calTo:d=>{cal.d=d},ics,calView:(v,d)=>{cal.v=v;cal.d=d||cal.d;cal.sem=null;go('calendar')},saveClass,sems,spell,put,drop,view:()=>view,draw,today,plus,clock,allCards,classes,saveFile,backupFile,addClass:n=>{saveClass(n,{on:true,gone:false,sem:nowTerm().name});draw()},nm,ttl,color,past,semL,bySem,term,nowTerm,clsOpts,tally,gold,emb,emSvg,patOf,tdRow,openTd,evRow,cdRow,nice,nid,go,study,dialog,shut,sure,classForm,evForm,on,prefs,setPrefs,openLib:n=>{lib={cls:n,sec:'',q:'',n:40};go('cards')},newCard:(cls,t,b,sec)=>{cardForm(null,cls);$('cT').value=t||'';$('cB').value=b||'';$('cS').value=sec||''}};if(window.WEB)WEB.pages.watch();
+window.APP={rooms:ROOMS,look,redraw:()=>{if($('dlg').open||$('msh')&&$('msh').open)nav();else draw()},now:NOW,taskRow,tdAdd,calClick,timer:timerForm,todoPanel,weakPanel,tomorrow,upcoming,dueCount,evColor,xtra,timeForm,xKeep,xPick,xRead,xWire,mins:tmM,setSb,sb:SB,get D(){return D},loaded:()=>!!SY.app,tasksOn,tdOn,tdTick,bump,calTo:d=>{cal.d=d},ics,calView:(v,d)=>{cal.v=v;cal.d=d||cal.d;cal.sem=null;go('calendar')},saveClass,sems,spell,put,drop,view:()=>view,draw,today,plus,clock,allCards,classes,saveFile,backupFile,addClass:n=>{saveClass(n,{on:true,gone:false,sem:nowTerm().name});draw()},nm,ttl,color,past,semL,bySem,term,nowTerm,clsOpts,tally,gold,emb,emSvg,patOf,tdRow,openTd,evRow,cdRow,nice,nid,go,study,dialog,shut,sure,classForm,evForm,on,prefs,setPrefs,openLib:n=>{lib={cls:n,sec:'',q:'',n:40};go('cards')},newCard:(cls,t,b,sec)=>{cardForm(null,cls);$('cT').value=t||'';$('cB').value=b||'';$('cS').value=sec||''}};if(window.WEB)WEB.pages.watch();
 window.addClassFor=(n,p,d)=>{saveClass(n,{prof:p.replace(/^Prof(s|essor)?\.?\s+/i,'')});if(d&&!Object.values(D.ev).some(e=>e.type==='exam'&&e.cls===n&&e.date===d))put('ev',nid(),{type:'exam',title:n+' final',cls:n,date:d,days:[]})};
 window.LBextra=()=>prefs().classes.filter(c=>!c.gone&&!past(c)).map(c=>c.n);window.clsName=nm;
 const hot=typeof claude!=='undefined'&&claude.hot;

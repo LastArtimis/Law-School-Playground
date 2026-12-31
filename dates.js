@@ -90,7 +90,7 @@ let going=0;async function check(){const s=st();if(going||busy||!A()||!A().loade
 setTimeout(check,3500);setInterval(check,60000*20);
 
 /* ---------- what shows ---------- */
-function upcoming(){const t=A().today(),now=new Date(),y=now.getFullYear(),k0=y*4+(now.getMonth()<5?1:now.getMonth()<7?2:3),o=[];for(let i=0;i<8&&o.length<3;i++){const k=k0+i,s=k%4,yr=(k-s)/4;if(!s)continue;const f=SE[s]+' '+yr,m=myDay(f);if(m){if(m.d>=t||m.open&&m.open>=t)o.push([f,m])}else if(i&&(st().it||[]).length&&!(st().it||[]).some(x=>x.s===f&&x.d<=t))o.push([f,null])}return o}
+function upcoming(){const t=A().today(),now=siteNow(),y=now.getFullYear(),k0=y*4+(now.getMonth()<5?1:now.getMonth()<7?2:3),o=[];for(let i=0;i<8&&o.length<3;i++){const k=k0+i,s=k%4,yr=(k-s)/4;if(!s)continue;const f=SE[s]+' '+yr,m=myDay(f);if(m){if(m.d>=t||m.open&&m.open>=t)o.push([f,m])}else if(i&&(st().it||[]).length&&!(st().it||[]).some(x=>x.s===f&&x.d<=t))o.push([f,null])}return o}
 /* next registration within four weeks, for the notice and the badge */
 const soon=()=>{if(!st().map)return null;const t=A().today(),x=upcoming().find(([,m])=>m&&gap(t,m.d)<=28&&gap(t,m.d)>=-1&&!((st().ok||{})[m.d]));return x?{f:x[0],m:x[1],n:gap(t,x[1].d)}:null};
 const badge=()=>{const s=soon();return s&&s.n<=7?1:(st().news||[]).length?1:0};

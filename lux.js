@@ -24,9 +24,9 @@ function marker(){const s=$('side'),b=s.querySelector('[data-v][aria-current=tru
   if(last&&last.y!==y&&!calm()&&b.animate)try{b.animate([{transform:`translateY(${last.y-y}px) scaleY(${last.h/h})`},{transform:'none'}],{duration:320,easing:EO,pseudoElement:'::before'})}catch(e){}
   last={y,h}}
 /* the picture and the lamp go in every time the desk is drawn; the lamp is lit once there is study time today */
-function room(){const s=document.querySelector('#v-today .shelf');if(!s||!s.querySelector('.books'))return;
+function room(){const s=document.querySelector('#v-today .shelf');if(!s||!s.querySelector('.books,.nobk'))return;
   let r=s.querySelector('.room');if(!r){r=document.createElement('div');r.className='room';s.prepend(r)}paintRoom(r);
-  if(!s.querySelector('.lamp')){const l=document.createElement('div'),m=parseInt((s.querySelectorAll('.stats b')[1]||{}).textContent,10);l.className='lamp'+(m>0?' lit':'');l.innerHTML=LAMP;s.insertBefore(l,s.querySelector('.shelfend'))}rows()}
+  if(s.querySelector('.books')&&!s.querySelector('.lamp')){const l=document.createElement('div'),m=parseInt((s.querySelectorAll('.stats b')[1]||{}).textContent,10);l.className='lamp'+(m>0?' lit':'');l.innerHTML=LAMP;s.insertBefore(l,s.querySelector('.shelfend'))}rows()}
 function rows(){let y=-1;document.querySelectorAll('#v-today .books').forEach(b=>{b.classList.remove('cont');if(b.offsetTop===y)b.classList.add('cont');y=b.offsetTop});const l=document.querySelector('.lamp'),b=[...document.querySelectorAll('#v-today .books')].pop();if(l&&b){l.style.display='';if(Math.abs(l.offsetTop+l.offsetHeight-b.offsetTop-b.offsetHeight)>4)l.style.display='none'}}
 addEventListener('resize',rows);
 
@@ -85,6 +85,15 @@ document.addEventListener('pointerover',e=>{if(!e.target.closest)return;const b=
 document.addEventListener('pointerout',e=>{if(!e.target.closest)return;const b=e.target.closest('.book');if(b&&!b.contains(e.relatedTarget)&&(!peek||!peek.contains(e.relatedTarget)))hide()});
 document.addEventListener('pointerdown',e=>{if(peek&&!peek.hidden&&!peek.contains(e.target)&&!(cur&&cur.contains(e.target)))hide()},true);
 addEventListener('scroll',()=>{if(peek&&!peek.hidden)hide()},true);})();
+
+/* Slide the menu out when the mouse reaches the screen edge, on a computer: only when the menu is hidden, or it's a top/bottom bar so there's no rail to aim at. The saved choice is left alone. It tucks back when you leave, but stays while you tab through it (keyboard focus) or a menu or drag is open (data-mhold). The edge is the right side when the bar lives on the right. */
+(function(){if(!matchMedia('(hover:hover) and (pointer:fine)').matches)return;let lv;
+  const canPeek=()=>{const b=root.dataset.bar,s=root.dataset.side;return s==='off'||b==='top'||b==='bottom'};
+  const edge=()=>root.dataset.bar==='right'?'right':'left';
+  const open=()=>{if(!canPeek())return;clearTimeout(lv);root.dataset.peek=edge()};
+  const close=()=>{clearTimeout(lv);lv=setTimeout(()=>{if(root.dataset.mhold!=null&&root.dataset.mhold!=='')return;const sd=$('side');if(sd&&sd.contains(document.activeElement))return;delete root.dataset.peek},180)};
+  document.addEventListener('pointermove',e=>{if(!canPeek()){if('peek'in root.dataset)close();return}const near=edge()==='right'?e.clientX>=innerWidth-5:e.clientX<=5;if(near&&e.clientY>54)open();else if('peek'in root.dataset){const sd=$('side');if(!sd||!sd.contains(e.target))close()}});
+  const sd=$('side');if(sd){sd.addEventListener('pointerenter',()=>clearTimeout(lv));sd.addEventListener('pointerleave',close);sd.addEventListener('focusin',()=>clearTimeout(lv));sd.addEventListener('focusout',close)}})();
 
 /* the row of books rises toward the mouse */
 const fine=matchMedia('(hover:hover) and (pointer:fine)');let row=null,raf=0;

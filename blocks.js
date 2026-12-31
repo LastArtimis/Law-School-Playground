@@ -47,7 +47,7 @@ function tile(x,d){const h=(x.e-x.s)/60*HH,pos=`top:${(x.s-H0*60)/60*HH}px;heigh
   const b=x.b,done=b.done&&b.done[d],sub=span(x.s,x.e)+(b.cls&&!b.t.includes(A().nm(b.cls))?' · '+A().nm(b.cls):'');
   if(sample)return `<div class="blk${sz}" style="${pos};--c:${b.kind==='cls'&&b.cls?A().color(b.cls):color(b)}"><b>${esc(b.t)}</b><small>${esc(sub)}</small></div>`;
   return `<div class="blk${sz}${done?' done':''}" style="${pos};--c:${color(b)}" data-tb="${esc(b.id)}" data-d="${d}"><button class="tbo" data-k="tb-open" data-id="${esc(b.id)}" data-d="${d}" aria-label="${esc(b.t)}, ${esc(sub)}${done?', done':''}. Open to edit"><b>${esc(b.t)}</b><small>${esc(sub)}${rep(b)&&!week()?' · weekly':''}</small></button><i class="gm" data-grip="move" aria-hidden="true"></i><i class="gz" data-grip="size" aria-hidden="true"></i></div>`}
-function column(d,ex){const l=ex?ex.map(b=>({b,s:b.s,e:b.e})):evs(d).concat(list(d).map(b=>({b,s:b.s,e:b.e}))),now=new Date(),n=now.getHours()*60+now.getMinutes();
+function column(d,ex){const l=ex?ex.map(b=>({b,s:b.s,e:b.e})):evs(d).concat(list(d).map(b=>({b,s:b.s,e:b.e}))),now=siteNow(),n=now.getHours()*60+now.getMinutes();
   return `<div class="tcol" data-col="${d}">${lay(l).map(x=>tile(x,d)).join('')}${!ex&&d===A().today()&&n>=H0*60?`<i class="nowl" style="top:${(n-H0*60)/60*HH}px"></i>`:''}</div>`}
 function days(){const s=wkOf(day);return week()?[0,1,2,3,4,5,6].map(i=>A().plus(s,i)):[day]}
 const title=()=>{const n=A().nice;if(sample)return'Example week';if(!week())return n(day,{weekday:'long',month:'long',day:'numeric'});const s=wkOf(day);return n(s,{month:'short',day:'numeric'})+' to '+n(A().plus(s,6),{month:'short',day:'numeric'})};
@@ -66,14 +66,14 @@ function view(d){
    :`<div class="row tbbar">${phone()?'':`<div class="seg2">${[['','Day'],['1','Week']].map(([k,l])=>`<button data-k="tb-wide" data-v="${k}" aria-pressed="${wide===!!k}">${l}</button>`).join('')}</div>`}<button data-k="tb-tpl">Templates</button><button data-k="tb-ex">See an example</button></div>`;
   return bar+strip+(allDay.length?`<div class="allday">${allDay.map(e=>`<button class="chip2" style="--c:#5c677d" data-k="ev" data-id="${esc(e.id)}" data-d="${day}">${esc(e.title)}<small>All day</small></button>`).join('')}</div>`:'')+(w||ex?grid:`<div class="g2 tbg"><div>${grid}</div><div>${side()}</div></div>`)}
 /* the grid keeps its place when it is redrawn; the first time it opens near now, or near the first block */
-function after(){const g=$('tbG');if(!g)return;const k=(sample?'x':'')+days()[0]+week();if(top&&top.k===k)g.scrollTop=top.y;else{const f=sample?[]:days().flatMap(d=>list(d).concat(evs(d))).map(b=>b.s),n=new Date();let m=f.length?Math.min(...f):8*60;if(!sample&&days().includes(A().today())&&!week())m=Math.max(m,Math.min(20*60,n.getHours()*60-60));g.scrollTop=Math.max(0,(Math.max(m,H0*60)-H0*60)/60*HH-14);top={k,y:g.scrollTop}}g.onscroll=()=>{top={k,y:g.scrollTop}}}
+function after(){const g=$('tbG');if(!g)return;const k=(sample?'x':'')+days()[0]+week();if(top&&top.k===k)g.scrollTop=top.y;else{const f=sample?[]:days().flatMap(d=>list(d).concat(evs(d))).map(b=>b.s),n=siteNow();let m=f.length?Math.min(...f):8*60;if(!sample&&days().includes(A().today())&&!week())m=Math.max(m,Math.min(20*60,n.getHours()*60-60));g.scrollTop=Math.max(0,(Math.max(m,H0*60)-H0*60)/60*HH-14);top={k,y:g.scrollTop}}g.onscroll=()=>{top={k,y:g.scrollTop}}}
 
 /* ---------- finding room ---------- */
 const busy=d=>evs(d).concat(list(d)).map(x=>[x.s,x.e]);
 /* for a weekly block: whatever happens on that weekday any week in the range */
 const busyW=(w,from,until)=>Object.values(D().ev).filter(e=>e.start&&(e.days||[]).includes(w)&&(!e.until||e.until>=from)&&e.date<=until).map(e=>[mm(e.start),e.end2?mm(e.end2):mm(e.start)+60]).concat(Object.values(D().tb).filter(b=>rep(b)&&b.days.includes(w)&&(!b.until||b.until>=from)&&b.date<=until).map(b=>[b.s,b.e]));
 function around(b,bs){let p=[[b.s,b.e]];bs.forEach(([s,e])=>{p=p.flatMap(([a,z])=>e<=a||s>=z?[[a,z]]:[[a,s],[e,z]].filter(([x,y])=>y-x>=15))});return p.map(([s,e])=>Object.assign(copy(b),{s,e}))}
-function room(d,n){const bs=busy(d).sort((a,b)=>a[0]-b[0]),t=new Date();let s=d===A().today()?Math.ceil((t.getHours()*60+t.getMinutes())/15)*15:8*60;s=Math.max(s,8*60);for(const [a,z] of bs){if(a-s>=n)break;s=Math.max(s,z)}return s+n<=1440?s:null}
+function room(d,n){const bs=busy(d).sort((a,b)=>a[0]-b[0]),t=siteNow();let s=d===A().today()?Math.ceil((t.getHours()*60+t.getMinutes())/15)*15:8*60;s=Math.max(s,8*60);for(const [a,z] of bs){if(a-s>=n)break;s=Math.max(s,z)}return s+n<=1440?s:null}
 const semEnd=d=>{const s=A().sems().find(s=>s.end>=d);return s?s.end:A().plus(d,112)};
 /* put a set of blocks on one day, or on weekdays every week. bs is a list, or one list for each weekday */
 function lay_down(o){const made=[],gone=[],per=w=>o.per?o.per[w]:o.b;
@@ -167,7 +167,7 @@ addEventListener('pointerup',e=>{if(P&&e.pointerId===P.pid)stop(true)});addEvent
 addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('#tbG .tcol');if(!c)return;if(Date.now()-ate<350){e.preventDefault();e.stopPropagation();return}if(sample||e.target.closest('.blk'))return;const s=Math.min(1440-STEP,Math.floor(yMin(c,e.clientY)/STEP)*STEP),nx=Math.min(1440,...busy(c.dataset.col).map(x=>x[0]).filter(x=>x>s));form({s,e:Math.min(s+last,Math.max(nx,s+STEP)),kind:'read'},c.dataset.col)},true);
 
 /* ---------- elsewhere in the app ---------- */
-function todayPanel(){const d=A().today(),l=list(d),t=new Date(),n=t.getHours()*60+t.getMinutes(),nx=l.find(b=>b.s>n);
+function todayPanel(){const d=A().today(),l=list(d),t=siteNow(),n=t.getHours()*60+t.getMinutes(),nx=l.find(b=>b.s>n);
   return `<div class="panel"><div class="vh" style="margin-bottom:6px;align-items:center"><h3 style="margin:0">Today by the hour</h3><button class="sm" data-k="tb-go">${l.length?'Open':'Block out my day'}</button></div>${l.length?l.map(b=>`<label class="tick${b.s<=n&&b.e>n?' now':''}" style="--c:${color(b)}"><input type="checkbox" data-k="tb-tick" data-id="${esc(b.id)}" data-d="${d}" ${b.done&&b.done[d]?'checked':''}><span><b>${esc(b.t)}</b><small>${span(b.s,b.e)}${b.s<=n&&b.e>n?' · now':b===nx?' · next':''}</small></span></label>`).join(''):'<p class="sub">Give each part of your day a start and an end, in Calendar.</p>'}</div>`}
 const dates=(from,n)=>{const o=[];for(let i=0,d=from;i<n;i++,d=A().plus(d,1))list(d).forEach(b=>o.push([b,d,hm(b.s),b.e>=1440?'23:59':hm(b.e)]));return o};
 return{view,title,after,click,week,todayPanel,dates,t:{list,around,room,TPL,example,lay_down,span}}};

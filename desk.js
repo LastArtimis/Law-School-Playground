@@ -126,7 +126,7 @@ async function loadAccount(){
   const [p,b,u]=await Promise.all([sb.from('docs').select('data').eq('id','me-profile').maybeSingle(),sb.from('backups').select('id,items,created_at').order('created_at',{ascending:false}),sb.from('activity').select('day,page,opens,seconds').eq('user_id',user.id).order('day',{ascending:false}).limit(1000)]).catch(()=>[{},{},{}]);
   if(p.error===null&&!meT)me=(p.data||{}).data||{};if(b.error===null)backs=b.data;if(u.error===null)usage=u.data;redraw('account')}
 let meT=0;
-function saveMe(){clearTimeout(meT);meT=setTimeout(async()=>{const s=$('meS');if(s)s.textContent='Saving…';const r=await sb.from('docs').upsert({user_id:user.id,id:'me-profile',data:me}).then(r=>r,e=>({error:e}));meT=0;const t=$('meS');if(t)t.textContent=r.error?'Not saved. Check your connection.':'Saved'},700)}
+function saveMe(){if(window.MENU)MENU.setWho(me.name);clearTimeout(meT);meT=setTimeout(async()=>{const s=$('meS');if(s)s.textContent='Saving…';const r=await sb.from('docs').upsert({user_id:user.id,id:'me-profile',data:me}).then(r=>r,e=>({error:e}));meT=0;const t=$('meS');if(t)t.textContent=r.error?'Not saved. Check your connection.':'Saved'},700)}
 function accountView(){
   const m=me||{},wk=(usage||[]).filter(x=>x.day>A().plus(A().today(),-7)&&!/^did-/.test(x.page)),by={};wk.forEach(x=>by[x.page]=(by[x.page]||0)+x.seconds);const top=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,6);
   return `<div class="vh"><div><h2>Account</h2><p>Signed in as ${esc(user.email||'')}.</p></div><button data-m="out">Sign out</button></div>
@@ -175,6 +175,7 @@ function input(e){const k=e.target.dataset.me;if(k&&me){me[k]=e.target.value;con
   if(e.type==='change'){if(e.target.name==='dlset'){pickd.set=e.target.value;pickd.doc=false;e.target.blur();redraw('files')}else if(e.target.id==='dlcls'){pickd.cls=e.target.value;pickd.doc=false;e.target.blur();redraw('files')}}}
 window.EXAMS=ExamCenter();const LIB=Library(sb,user,give);Object.assign(SETS,LIB.SETS);const REC=ClassRecord(zip,xml,LIB),HBK=Handbook(sb,user,LIB);const SD=SchoolDates(HBK,REC.t),RB=RuleBooks(),TB=TimeBlocks(),GD=Guide(),WH=WritingHub(give);SETS.drafts=WH.set;const V=[WH.view,REC.view,HBK.view,GD.view].concat(LIB.views,[EXAMS.view,{k:'files',l:'Downloads',ic:'<path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 20h14"/>',draw:filesView,open(){pickd.doc=false}},{k:'account',l:'Account',ic:'<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20c1-4 4-6 7.5-6s6.500 2 7.500 6"/>',draw:accountView,open:loadAccount}]);
 if(owner)V.push({k:'owner',l:'Owner',ic:'<path d="M12 3.500 20 7v5c0 4.500-3.200 7.500-8 9-4.800-1.500-8-4.500-8-9V7zM8.500 12l2.500 2.500 4.500-4.500"/>',draw:ownerView,open:loadOwner});
+if(window.HOME)HOME.wire(sb,user);if(window.MENU)setTimeout(()=>sb.from('docs').select('data').eq('id','me-profile').maybeSingle().then(r=>{const d=r.data&&r.data.data;if(d&&d.name)MENU.setWho(d.name)},()=>{}),900);
 return{views:V,click,input,watch,sendUse,quick:LIB.quick,find:LIB.find,book:LIB.book,wipeFiles:LIB.wipeFiles,lib:LIB.t,rec:REC.t,hb:HBK,sd:SD,tb:TB,guide:GD.t,write:WH.t,rb:RB,library:LIB}};
 
 /* an open tab keeps running the version it started with, so it looks for a newer one and offers it */
