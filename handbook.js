@@ -137,4 +137,4 @@ function tiles(){const h=hb(),u=h.page||h.pdf;return `<h3 class="fold">My school
 const forget=()=>{P=null;try{indexedDB.deleteDatabase('desk_hb')}catch(e){}};
 return{view:{k:'handbook',l:'Student handbook',ic:'<path d="M5 4.500h11.500a2 2 0 0 1 2 2V20H7a2 2 0 0 1-2-2zM5 17.500a2 2 0 0 1 2-1.500h11.500M9 8.500h5.500M9 11.500h4"/>',after:'record',draw:view,open(){mode='';err='';setTimeout(()=>look(false),1500)},click,input},tiles,cite,source,year,lineSay,forget,look,ask:t=>{q=t;A().go('handbook');askIt(t)},
   /* the rules, once the student turned them on */
-  rules:()=>hb().ok&&hb().R?Object.assign({},hb().R,{div:hb().div||'ft',cls:(hb().R.req||[])[hb().req]||null,lines:hb().R.lines.filter(l=>!l.off&&(!l.div||l.div===(hb().div||'ft')))}):null,state:hb,t:{core:C,findLink,words}}};
+  rules:()=>hb().ok&&hb().R?Object.assign({},hb().R,{div:hb().div||'ft',cls:(hb().R.req||[])[hb().req]||null,lines:hb().R.lines.filter(l=>!l.off&&(!l.div||l.div===(hb().div||'ft')))}):null,state:hb,t:{core:C,findLink,words,readPdf,grab}}};

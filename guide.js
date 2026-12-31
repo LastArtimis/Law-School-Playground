@@ -20,6 +20,9 @@ const C=[
   {s:'#v-record .rt,#v-record .blank',t:'Type right in the sheet',b:'Change any box and it saves. Pick a grade when it comes in, and set Status to Thinking or Wait-listed for classes you might take.'},
   {s:'#v-record .gtiles',t:'Your GPA',b:'It works itself out from your grades and credits. Press GPA rules to match how your school counts.'},
   {s:'#v-record [data-m=rchg]',t:'Switched a class?',b:'Press this to swap, drop or fix any class you are taking. Your notes and cards from the old one are kept.'}]},
+ {id:'dates',t:'Never sign up late',d:'Registration days and school deadlines, with early warnings.',st:()=>(D().app.sd||{}).map?'School dates added':'',at:()=>{A().calView('month',A().today())},steps:[
+  {s:'.sdp',t:'Registration and school dates',b:'Paste your school’s academic calendar page. Its dates go on your calendar, and you get a warning four weeks before registration, then again as it gets close.'},
+  {s:'.sdp .row',t:'Alerts when the site is closed',b:'Once your dates are in, Put alerts on my phone saves a file your phone’s calendar can use, so it alerts you even with this site closed.'}]},
  {id:'handbook',t:'Add your student handbook',d:'It sets your GPA rules, warns you early, and answers questions.',st:()=>(D().app.hb||{}).v?'Handbook added':'',at:go('handbook'),steps:[
   {s:'#hbF,#hbU',t:'Your school’s own rules',b:()=>(D().app.hb||{}).v?'Ask a question in your own words. You get the handbook’s words back, with the page.':'Paste the page where your school posts its handbook, or upload the file. Then you can ask it questions.'},
   {s:'#rW .stand',at:go('record'),t:'Where you stand',b:'Once the handbook rules are on, this says if you are in good standing, what to retake, and what to do next.'},
