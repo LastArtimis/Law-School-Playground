@@ -209,6 +209,7 @@ function find(){A().dialog('<h3>Find anything</h3><input id="fa" type="search" p
     add(A().classes().filter(c=>has(A().ttl(c)+' '+(c.prof||''))),'Class',c=>[A().nm(c.n),c.prof||'',()=>book(c.n)]);
     add(all('cb').filter(b=>has(bAll(b))),'Case brief',b=>[bT(b),nm(b.cls),()=>{B.id=b.id;B.tpl=null;B.read=true;A().go('briefs')}]);
     add(all('nt').filter(n=>has(n.t+' '+text(n))),'Note',n=>[noteT(n),bit(text(n),q),()=>{N.id=n.id;A().go('notes')}]);
+    add(Object.values(D().wd).filter(d=>has(d.t+' '+d.q+' '+JSON.stringify(d.sec))),'Writing',d=>[d.t,nm(d.cls),()=>WEB.pages.write.to({v:'edit',id:d.id})]);
     add(all('fl').filter(f=>has(f.n+' '+(f.fold||''))),'File',f=>[f.n,nm(f.cls),()=>{F.cls=f.cls;F.q='';A().go('cabinet')}]);
     add(Object.values(D().ev).filter(e=>has(e.title||'')),'Date',e=>[e.title,A().nice(e.date),()=>A().evForm(e)]);
     add(all('ln').filter(l=>has(l.t+l.u)),'Link',l=>[l.t,host(l.u),()=>window.open(l.u,'_blank','noopener')]);

@@ -75,8 +75,12 @@ const C=[
  {id:'exam',t:'Walk through a real exam',d:'Your professor’s format, a real clock and your accommodations.',st:()=>n('sit')?pl(n('sit'),'exam')+' taken':'',at:go('exam'),steps:[
   {s:'#v-exam [data-x=new]',t:'Set up an exam',b:'Paste what your professor said about it. It builds the parts and the timing from that.'},
   {s:'#v-exam .g2>div:last-child .panel',t:'Your accommodations',b:'Set extra time, breaks, larger text or read aloud once, and every practice exam uses them.'}]},
- {id:'write',t:'Writing hub',d:'How each professor wants an answer written.',at:go('today'),steps:[
-  {s:'#side [data-v=write],#tabs [data-v=settings]',t:'Open the Writing hub',b:()=>(phone()?'It is under More. ':'')+'Add a professor, then keep their writing style, rules, sample answers and rubric in one place, and write timed answers against it.'}]}]],
+ {id:'write',t:'Writing hub',d:'What you are writing decides how to write it. Lessons, practice, and each professor’s way.',st:()=>n('wd')?pl(n('wd'),'draft'):'',at:go('write'),steps:[
+  {s:'#v-write .wrg',t:'Start with what you are writing',b:'An exam, a take-home, a paper, a law review piece, a memo or a brief. Each one has its own structure, taught one part at a time.'},
+  {s:'#v-write [data-wr=fmt]',t:'Learn IRAC, CRAC and CREAC',b:'The same example in each one, so you can see what changes.'},
+  {s:'#v-write [data-wr=pref],#v-write [data-wr=hubs]',t:'Set how your professor wants it',b:'Pick a format, or type the professor’s own. It is used every time you write for that class.'},
+  {s:'#v-write [data-wr=new]',t:'Write, one part at a time',b:'It checks the shape of your answer as you go. You can save it as a Word file, PDF or Google Doc.'},
+  {s:'#v-write [data-wr=hubs]',t:'Professor hubs',b:()=>'Add a professor, then keep their writing style, rules, sample answers and rubric in one place, and write timed answers against it.'}]}]],
 ['Keep it safe',[
  {id:'safe',t:'Saving, downloads and your account',d:'Take your work with you at any time.',at:go('files'),steps:[
   {s:'#v-files .panel',t:'Download your work',b:'As a Word file, a PDF or a Google Doc. Pick what you want and press the button.'},

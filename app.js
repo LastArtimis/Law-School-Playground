@@ -935,6 +935,7 @@ col.onSnapshot(function(docs,first){
       lsave();if(isOpen()&&view&&['home','prof'].indexOf(view.name)>=0&&!view.editSec&&!view.editRule&&!view.editItem&&!view.recite)render();
 });
 window.openHub=function(cls){var p=profs().filter(function(x){return x.cls===cls&&x.ready})[0];$('ws').classList.add('on');if(p&&!(view&&view.name==='write')){stack=[{name:'home'}];view={name:'prof',id:p.id,tab:'practice'};render()}else open()};
+window.hubStyles=function(){return profs().map(function(p){var s=(p.sections||[]).filter(function(x){return x.key==='framework'||x.key==='format'})[0]||(p.sections||[])[0],t=s?s.title+(s.body?'\n'+secBody(p,s):''):'',m=t.match(/\b(CRuPAC|CREAC|CRAC|IRAC)\b/);return{id:p.id,cls:p.cls,prof:p.prof,ready:p.ready,fmt:p.format||(m?m[1].toUpperCase():/issue\s*→\s*rule[^→]*→[^→]*→\s*conclusion/i.test(t)?'IRAC':''),fw:s?String(t).replace(/\*\*/g,'').replace(/^- /gm,'• '):''}})};
 window.hubRules=function(){var o=[];(st.profiles||[]).forEach(function(p){(p.rulebook||[]).forEach(function(s){s.rules.forEach(function(r){o.push({id:'h-'+p.id+'-'+r.id,cls:p.cls,sec:s.section,t:r.title,q:'State the rule word for word.',b:rbText(p,r),src:p.prof+' rule book',r:1})})})});return o};
 window.hubItems=function(){return WS.items.concat(st.items).map(function(it){var p=prof(it.prof)||{};return{id:it.id,cls:p.cls,qtype:it.qtype,prompt:F(it,'prompt'),minutes:F(it,'minutes'),words:F(it,'words'),outline:F(it,'outline'),model:F(it,'model'),modelLabel:F(it,'modelLabel'),rubric:(F(it,'rubric')||[]).filter(function(r){return r&&r.item}),tried:st.attempts.some(function(a){return a.itemId===it.id})}})};
 window.hubExams=function(){return profs().map(function(p){return{id:p.id,cls:p.cls,prof:p.prof,exam:p.exam||{}}})};
@@ -1633,7 +1634,7 @@ const DECK=window.PACK?PACK.deck||[]:JSON.parse($('deckData').textContent);
 
 /* ---------- saved data: every kind of record keeps a copy on the device and one in the account ---------- */
 const LSK='lb_app_v2';
-let D={app:{},ev:{},pl:{},fc:{},srs:{},log:{},gr:{},blt:{},ex:{},sit:{},td:{},nt:{},cb:{},ln:{},fl:{},pc:{},tb:{}},SY={};
+let D={app:{},ev:{},pl:{},fc:{},srs:{},log:{},gr:{},blt:{},ex:{},sit:{},td:{},nt:{},cb:{},ln:{},fl:{},pc:{},tb:{},wd:{}},SY={};
 try{const o=JSON.parse(localStorage.getItem(LSK)||'null');if(o){Object.assign(D,o.D||{});SY=o.SY||{}}}catch(e){}
 let lsT=0;
 function lsNow(){clearTimeout(lsT);try{localStorage.setItem(LSK,JSON.stringify({D,SY}))}catch(e){}}
@@ -1739,7 +1740,7 @@ function nav(){
   $('tabs').innerHTML=T5.map(([k,l])=>`<button data-v="${k}" aria-current="${at===k}">${ic(k==='settings'?'more':k)}${l}${k==='cards'?n:k==='calendar'?sb:''}</button>`).join('');
 }
 function go(v){
-  if(v==='write'){openHub();return}if(v==='rules'){openRB();return}
+  if(v==='write'&&!PAGE('write')){openHub();return}if(v==='rules'){openRB();return}
   if(!$('v-'+v))v='today';
   view=v;document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);if(PAGE(v))PAGE(v).open();draw();scrollTo(0,0);
   try{history.replaceState(null,'','#'+(v==='settings'?'more':v))}catch(e){}
@@ -2337,7 +2338,7 @@ $('v-games').addEventListener('click',e=>{const b=e.target.closest('[data-g]');i
 const frame=(t,b,f)=>{$('over').innerHTML=`<div class="full"><div class="fh"><button class="ib" data-x aria-label="Close">×</button><b style="flex:1">${t}</b><span id="gS"></span></div>${b}${f||''}</div>`;$('over').querySelector('[data-x]').onclick=closeGame};
 let gT=0;function closeGame(){clearInterval(gT);$('over').innerHTML='';draw()}
 /* typing: the full Black Letter Typing page, in its own frame. Its history is saved with everything else. */
-function typing(){frame('Black Letter Typing','<iframe id="tyf" src="typing.html?v=myaylzxz" title="Black Letter Typing"></iframe>')}
+function typing(){frame('Black Letter Typing','<iframe id="tyf" src="typing.html?v=myaysmfh" title="Black Letter Typing"></iframe>')}
 function sendTyping(){const f=$('tyf');if(!f||!f.contentWindow)return;const names={};
   f.contentWindow.postMessage({blt:'load',state:(D.blt.state||{}).s||null,rules:allCards().filter(c=>(c.r||c.mine)&&c.b.length<900).map(c=>({id:'x-'+c.id,subj:names[c.cls]||c.cls,title:c.t.slice(0,90),text:c.b.replace(/\*\*/g,'')}))},'*')}
 addEventListener('message',e=>{const f=$('tyf');if(!f||e.source!==f.contentWindow||!e.data)return;if(e.data.blt==='ready')sendTyping();else if(e.data.blt==='save'){const s=e.data.state,o=((D.blt.state||{}).s||{}).days||{},t=today();const add=((s.days||{})[t]||0)-(o[t]||0);if(add>0)bump({min:add/60,type:1});if(s.history&&s.history.length>600)s.history=s.history.slice(-600);put('blt','state',{s},true)}});
