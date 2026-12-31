@@ -627,3 +627,15 @@ input.rb{appearance:none;width:24px;height:24px;border:2.5px solid var(--c);bord
 .eft{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.eft #eWc{margin-left:auto;color:var(--mute);font-size:14.5px;font-variant-numeric:tabular-nums}
 @media(max-width:600px){.etb button{padding:0;width:40px}.etb .wd span{display:none}.etb select{max-width:106px;margin:0 2px;padding:0 2px}}
 @media(pointer:coarse){.emenu kbd{display:none}}
+
+/* the way of working: layouts, planner, checks */
+.mly button{text-align:left;display:block;padding:12px 16px;height:auto;white-space:normal}.mly small{display:block;font-weight:400;color:var(--mute);margin-top:2px}
+.mel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}.mel textarea{width:100%}.mel>label:not(.mck),.mfa label{display:block;font-weight:600;margin:10px 0 4px}.mel .mnu{margin:4px 0 0}
+.mfa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px}.mel.easy .mfa textarea{min-height:0}
+.mck{display:flex;gap:10px;align-items:flex-start;padding:7px 0;min-height:36px;color:var(--ink);font-size:16px;font-weight:400;margin:0;cursor:pointer}.mck input{flex:none;margin:2px 0 0}
+.mpf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;background:var(--accent2);border-radius:12px;padding:12px 14px;margin-bottom:10px;font-size:15.5px}.mpf .pre{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:3px}
+.mway{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}.mway li.panel{margin:0;display:flex;flex-direction:column}.mway .row{margin-top:auto;padding-top:12px}.mway h3 i{font-style:normal;color:var(--accent);margin-right:9px}
+.wrpt>.sub{margin:0 0 8px}.mtab{margin:0 0 14px}
+#bK{max-width:820px;margin:14px 0}
+@media(max-width:640px){.mfa,.mpf{grid-template-columns:minmax(0,1fr)}}
+#rbbody .rbs.brk{margin-left:8px;background:none;border-color:var(--line);color:var(--ink)}

@@ -50,10 +50,11 @@ const C=[
  {id:'notes',t:'Take class notes',d:'They save as you type.',st:()=>n('nt')?pl(n('nt'),'note'):'',at:go('notes'),steps:[
   {s:'[data-m=nnew]',t:'Start a note',b:'Pick the class and write. Headings, bold, highlights and lists are along the top. There is no save button because it saves by itself.'},
   {s:'.etb,[data-m=nnew]',t:'Write like a regular document',b:'Undo and redo are the two arrows at the top left. Select words to format them, link them or make a flash card. On a computer you can also right click. The plus sign adds a table, a chart or a checklist.'},
+  {s:'[data-m=nlay],[data-m=nnew]',t:'Start from a layout',b:'Open a note and press Layouts. There is one for reading a case, class notes by topic, breaking down a rule, and turning several cases into one rule.'},
   {s:'[data-m=nup]',t:'Bring in old notes',b:'Upload a Word file and it becomes a note you can edit.'},
   {s:'#nQ',t:'Search them all',b:'It looks inside every note, not only the titles.'}]},
  {id:'briefs',t:'Brief your cases',d:'Your own template, in your own order.',st:()=>n('cb')?pl(n('cb'),'brief'):'',at:go('briefs'),steps:[
-  {s:'[data-m=bnew]',t:'Brief a case',b:'It opens with the parts from your template: facts, issue, holding and so on.'},
+  {s:'[data-m=bnew]',t:'Brief a case',b:'It opens with the parts from your template. Below them, brief checks tell you what is still missing, such as a rule that is too broad or a holding that does not match your issue.'},
   {s:'[data-m=tpl]',t:'Change the template',b:'Rename parts, drag them into a new order, add or remove some. Each class can have its own.'},
   {s:'#v-briefs input[type=search]',t:'Your case library',b:'Every brief is kept here. Search by case name, rule or fact.'}]},
  {id:'files',t:'Keep your files and links',d:'A drawer for each class, and one press to Westlaw or Lexis.',st:()=>n('fl')?pl(n('fl'),'file'):'',at:go('cabinet'),steps:[
@@ -75,11 +76,14 @@ const C=[
   {s:'#v-progress [data-p=add]',t:'Log a grade or score',b:'Midterms, finals and quizzes. A course grade also goes into your GPA.'}]}]],
 ['Exams and writing',[
  {id:'rules',t:'Look up a rule',d:'Civil Procedure, Evidence and Professional Responsibility, word for word.',st:()=>'',at:go('today'),steps:[
-  {s:'[data-v=rules],[data-v=settings]',t:'Open Rule books',b:'On a phone it is under More. Switch between the three books at the top, search any words, and press “Add to my list” on the rules you need to know. Find anything searches them too.'}]},
+  {s:'[data-v=rules],[data-v=settings]',t:'Open Rule books',b:'On a phone it is under More. Switch between the three books at the top, search any words, and press “Add to my list” on the rules you need to know. “Break it down” turns a rule into a note with a row for each part. Find anything searches them too.'}]},
  {id:'exam',t:'Walk through a real exam',d:'Your professor’s format, a real clock and your accommodations.',st:()=>n('sit')?pl(n('sit'),'exam')+' taken':'',at:go('exam'),steps:[
   {s:'#v-exam [data-x=new]',t:'Set up an exam',b:'Paste what your professor said about it. It builds the parts and the timing from that.'},
+  {s:'#v-exam [data-x=plan]',t:'Practice planning',b:'Planning is where the points are found. During an exam, scrap paper has a “Set up my plan” button too.'},
   {s:'#v-exam .g2>div:last-child .panel',t:'Your accommodations',b:'Set extra time, breaks, larger text or read aloud once, and every practice exam uses them.'}]},
  {id:'write',t:'Writing hub',d:'What you are writing decides how to write it. Lessons, practice, and each professor’s way.',st:()=>n('wd')?pl(n('wd'),'draft'):'',at:go('write'),steps:[
+  {s:'#v-write [data-id=plan]',t:'Plan an answer first',b:'Take the rule apart and sort the facts for and against each part. Then it turns your plan into headings, and you write.'},
+  {s:'#v-write [data-wr=method]',t:'The whole method',b:'Seven steps from the reading to the exam. Each one opens the tool for it.'},
   {s:'#v-write .wrg',t:'Start with what you are writing',b:'An exam, a take-home, a paper, a law review piece, a memo or a brief. Each one has its own structure, taught one part at a time.'},
   {s:'#v-write [data-wr=fmt]',t:'Learn IRAC, CRAC and CREAC',b:'The same example in each one, so you can see what changes.'},
   {s:'#v-write [data-wr=pref],#v-write [data-wr=hubs]',t:'Set how your professor wants it',b:'Pick a format, or type the professor’s own. It is used every time you write for that class.'},

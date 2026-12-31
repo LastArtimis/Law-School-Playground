@@ -128,6 +128,7 @@ function home(){
   return hero('Writing hub','Pick what you are writing. You get the structure that fits it, how to write each part, and a place to practice.')+
   `<h3 class="wrh">What are you writing?</h3><div class="wrg">${UO.map(k=>`<button class="wrc" data-wr="use" data-id="${k}" style="--c:${U[k].c}"><b>${U[k].t}</b><span>${U[k].s}</span><em>${U[k].f?'IRAC or CRAC':U[k].ps===PAPER||U[k].ps===NOTE?'An argument in parts':'Sections, with CREAC inside'}</em></button>`).join('')}</div>
   <details class="panel wrd"><summary>Not sure which one you have?</summary><p>Look at the syllabus or the assignment.</p><ul><li>It gives you a story and a clock: <b>a timed exam</b>.</li><li>It gives you a story and a day or more: <b>a take-home exam</b>.</li><li>You choose your own topic and turn in pages: <b>a paper</b>.</li><li>A journal will edit it or publish it: <b>a law review piece</b>.</li><li>It asks what a court would probably do: <b>a memo</b>.</li><li>It asks you to argue for one side: <b>a motion or brief</b>.</li></ul><p>If it still is not clear, ask the professor: “Do you want this written like an exam answer or like a paper?”</p></details>
+  <div class="panel wrcls"><h3>Plan an exam answer</h3><p>Read the question, take the rule apart, and sort the facts for and against each part. Then turn the plan into headings and write.</p><div class="row"><button class="pri" data-wr="way" data-id="plan">Plan an answer</button><button data-wr="method">The whole method</button></div></div>
   <div class="g2"><div>
   <div class="panel"><h3>Learn a format</h3><p class="sub">Step by step, with the same example in each one so you can see the difference.</p>${Object.keys(F).map(k=>`<button class="wrl" data-wr="fmt" data-id="${k}"><b>${F[k].n}</b><span>${F[k].say}</span></button>`).join('')}<div class="row"><button data-wr="cmp">See them side by side</button><button data-wr="drill">Name that part</button></div></div>
   <div class="panel"><h3>Your drafts</h3>${dr.length?dr.slice(0,open.all?999:6).map(d=>`<button class="wrl" data-wr="open" data-id="${d.id}"><b>${esc(d.t||'Untitled')}</b><span>${[d.cls&&A().nm(d.cls),fmtName(d),pl(total(d),'word'),nice(d.ts)].filter(Boolean).map(esc).join(' · ')}</span></button>`).join('')+(dr.length>6&&!open.all?`<div class="row"><button data-wr="alld">Show all ${dr.length}</button></div>`:''):'<p class="emp">Nothing yet. Start one, or try a practice question.</p>'}<div class="row"><button class="pri" data-wr="new">Start writing</button></div></div></div>
@@ -176,17 +177,17 @@ function newView(){const f=fresh,u=U[f.use],p=prefOf(f.cls),hub=window.hubItems?
   <label for="wnT">Name it</label><input id="wnT" data-wi="t" value="${esc(f.t)}" maxlength="120" placeholder="${u.ps?'My '+u.n:'Practice essay'}">
   <label for="wnB">${u.ps?'Your topic or assignment':'The facts and the question'}</label><textarea id="wnB" data-wi="q" rows="6" placeholder="${u.ps?'Paste the assignment, or write your topic.':'Paste the facts here. The checks use them to see if you put facts in your analysis.'}">${esc(f.q)}</textarea>
   <div class="two"><div><label for="wnM">Timer in minutes</label><input id="wnM" data-wi="min" type="number" inputmode="numeric" min="0" max="999" value="${esc(f.min)}" placeholder="No timer"></div><div><label for="wnW">Word limit</label><input id="wnW" data-wi="lim" type="number" inputmode="numeric" min="0" max="99999" value="${esc(f.lim)}" placeholder="No limit"></div></div>
-  <div class="row"><button class="pri" data-wr="make">Start</button></div></div>`}
-function begin(o){const c=o.cls!=null?o.cls:at.cls||'';fresh={use:o.use||'exam',cls:c,fmt:o.fmt||'',t:'',q:'',min:'',lim:'',pq:'',from:at};if(!o.fmt)setFmt();to({v:'new'})}
+  <div class="row">${u.ps?'<button class="pri" data-wr="make">Start</button>':`<button ${f.m?'class="pri" ':''}data-wr="makep">Plan it first</button><button ${f.m?'':'class="pri" '}data-wr="make">Start writing</button>`}</div></div>`}
+function begin(o){const c=o.cls!=null?o.cls:at.cls||'';fresh={use:o.use||'exam',cls:c,fmt:o.fmt||'',t:'',q:'',min:'',lim:'',pq:'',m:o.m||'',from:at};if(!o.fmt)setFmt();to({v:'new'})}
 function setFmt(){const p=prefOf(fresh.cls);fresh.fmt=p&&p.f?p.f:U[fresh.use].f||'IRAC'}
-function make(){const f=fresh,u=U[f.use],id=A().nid(),p=prefOf(f.cls);
-  A().put('wd',id,{t:f.t.trim()||(u.ps?'My '+u.n:'Practice essay'),use:f.use,cls:f.cls,fmt:u.ps?'DOC':f.fmt,own:f.fmt==='OWN'?p.own:undefined,q:f.q.trim(),pq:f.pq,min:Math.max(0,+f.min||0),lim:Math.max(0,+f.lim||0),used:0,d:A().today(),sec:[{h:'',p:{}}]});to({v:'edit',id})}
+function make(mode){const f=fresh,u=U[f.use],id=A().nid(),p=prefOf(f.cls);
+  A().put('wd',id,{t:f.t.trim()||(u.ps?'My '+u.n:'Practice essay'),use:f.use,cls:f.cls,fmt:u.ps?'DOC':f.fmt,own:f.fmt==='OWN'?p.own:undefined,q:f.q.trim(),pq:f.pq,min:Math.max(0,+f.min||0),lim:Math.max(0,+f.lim||0),used:0,d:A().today(),sec:[{h:'',p:{}}]});to({v:'edit',id,m:mode&&!u.ps?mode:''})}
 
 /* ---------- the checks. Each is a simple rule about shape, never about whether the law is right ---------- */
 const STOP=new Set('about after again also another because before being below between both came could does doing down during each even every from further have having here hers herself himself into itself just like make more most must need only other over same shall should since some such than that their them then there these they this those through took under until very want was were what when where which while whom will with would your question liable whether'.split(' '));
 const key=s=>new Set((String(s).toLowerCase().match(/[a-z]{4,}|\d+/g)||[]).filter(w=>!STOP.has(w)).map(w=>w.replace(/(ing|ed|es|s)$/,'')));
 const total=d=>(d.sec||[]).reduce((n,s)=>n+wc(s.h)+Object.values(s.p||{}).reduce((m,t)=>m+wc(t),0),0);
-function checks(d,s){
+function checks(d,s){const el=Methods.elOf(d,s)||{};
   const g=k=>String((s.p||{})[k]||'').trim(),o=[],add=(ok,t,h)=>o.push({ok:!!ok,t,h}),B=/\b(because|since|so|therefore|which means|this shows|as a result)\b/i,CT=/\b(however|although|though|but|nevertheless|on the other hand|may argue|will argue|might argue|could argue|may say|will say|counter|critics|object)/i,SOFT=/\b(clearly|obviously|undoubtedly)\b/i;
   if(d.fmt==='OWN'){partsOf(d).forEach(x=>add(wc(g(x.id))>2,x.n+' is written','Nothing is in this part yet.'));return o}
   if(d.fmt==='DOC'){const l=U[d.use].ps,main=l.find(k=>['anal','nown','disc','barg'].includes(k)),bg=l.filter(k=>['back','facts','bfact'].includes(k)),all=l.map(g).join(' ');
@@ -199,36 +200,42 @@ function checks(d,s){
     add(CT.test(l.includes('count')?g('count'):g(main)),'You answer the other side','State the best argument against you, then answer it.');
     add(/\bv\.\s|§|\bU\.S\.C\.|\[\d+\]|\bsupra\b|\bid\.|https?:/i.test(all),'You cite something','Add your sources as you go.');
     add(wc(g(l[l.length-1]))>4,'It has a conclusion','A few sentences is enough.');return o}
+  if(s.road){add(wc(g(partsOf(d)[0].id))>4,'It opens by answering the question','One sentence is enough.');add(wc(g('R'))>=8,'It gives the whole rule once','List the parts. Hold the smaller rules for later.');return o}
+  if(s.end){add(wc(g('C'))>3&&!/\bdepends\b|both sides|unclear/i.test(g('C')),'It ends with one clear answer','Answer the question that was asked.');return o}
   const l=F[d.fmt].p,R=g('R'),X=g('A'),ex=l.includes('E')?'E':l.includes('PR')?'PR':'';
   if(l.includes('I'))add(/\bwhether\b|\?/i.test(g('I'))&&wc(g('I'))>7,'The issue is a real question with a fact in it','Try “The issue is whether… when…”');
   if(l.includes('C1'))add(wc(g('C1'))>4&&!/\bdepends\b|both sides|unclear/i.test(g('C1')),'You open with a clear answer','Pick a side in one sentence.');
-  add(wc(R)>=12&&!/\bhere,/i.test(R),'The rule is stated in full, with no facts in it',wc(R)<12?'List the elements and define the one you need.':'Move “Here, …” down to the application.');
+  add(wc(R)>=(s.el?5:12)&&!/\bhere,/i.test(R),'The rule is stated in full, with no facts in it',wc(R)<(s.el?5:12)?'List the elements and define the one you need.':'Move “Here, …” down to the application.');
   if(ex)add(/\bv\.\s|\bcourts?\b|\bIn re\b/i.test(g(ex))&&wc(g(ex))>12,'You show how a court used the rule','Give a case, what happened, and why the court decided it that way.');
   add(X&&wc(X)>=wc(R)+wc(g('C'))+wc(g('C1')),'Your application is longer than the rule and conclusion',X?`It is ${pl(wc(X),'word')}. The rule and conclusion are ${wc(R)+wc(g('C'))+wc(g('C1'))}.`:'This is where most of the points are.');
   add(B.test(X),'You explain why, with “because”','Join a fact to an element with “because.”');
   if(d.q){const f=key(d.q),h=[...key(X)].filter(w=>f.has(w)).length;add(h>=4,'You use the facts you were given',h?`Only ${pl(h,'word')} from the facts so far. Bring in more of them.`:'Nothing from the facts is in your application yet.')}
-  add(CT.test(X),'You give the other side a turn','Try “[Other side] will argue… But…”');
+  if(R&&X)add(Methods.share(R,X)>=2,'You use the rule’s own words on the facts','Say the words of the rule again when you apply it, so the reader sees which part you are proving.');
+  if(wc(R)>120)add(false,'The rule may be doing too much at once','Give each smaller rule right before you use it. The Plan tab splits it up for you.');
+  if(!el.e)add(CT.test(X),'You give the other side a turn','Try “[Other side] will argue… But…”');
   if(SOFT.test(X))add(false,'“'+X.match(SOFT)[0]+'” is standing in for a reason','Take it out and say why.');
   add(wc(g('C'))>3&&wc(g('C'))<=45&&!/\bdepends\b|both sides|unclear/i.test(g('C')),'You end with one clear answer',wc(g('C'))>45?'Shorten it to a sentence or two.':'Answer the question that was asked.');
   return o}
-function checkBox(d){const n=Math.min(at.s||0,d.sec.length-1),l=checks(d,d.sec[n]),g=l.filter(x=>x.ok).length;return `<h3>${g} of ${l.length} structure checks</h3>${d.sec.length>1?`<p class="sub">For ${esc(d.sec[n].h||'issue '+(n+1))}</p>`:''}<ul class="wrk2">${l.map(x=>`<li class="${x.ok?'ok':''}"><b>${x.ok?'Done: ':'Not yet: '}</b>${esc(x.t)}${x.ok?'':`<small>${esc(x.h)}</small>`}</li>`).join('')}</ul><p class="sub">These look at the shape of your answer. They cannot tell if the law or the reasoning is right, and they are not a grade.</p>`}
+function checkBox(d){const n=Math.min(at.s||0,d.sec.length-1),l=checks(d,d.sec[n]),g=l.filter(x=>x.ok).length;return `<h3>${g} of ${l.length} structure checks</h3>${d.sec.length>1?`<p class="sub">For ${esc(d.sec[n].h||secL(d,n).toLowerCase())}</p>`:''}<ul class="wrk2">${l.map(x=>`<li class="${x.ok?'ok':''}"><b>${x.ok?'Done: ':'Not yet: '}</b>${esc(x.t)}${x.ok?'':`<small>${esc(x.h)}</small>`}</li>`).join('')}</ul><p class="sub">These look at the shape of your answer. They cannot tell if the law or the reasoning is right, and they are not a grade.</p>`}
 
+const secL=(d,i)=>{const s=d.sec[i];if(s.road)return'Opening';if(s.end)return'Ending';const n=d.sec.slice(0,i+1).filter(x=>!x.road&&!x.end).length;return(s.el?'Part ':'Issue ')+n};
 function editView(){const d=D().wd[at.id];if(!d){at={v:'home'};return home()}
   const ps=partsOf(d),doc=d.fmt==='DOC',q=/^q\d/.test(d.pq||'')?Q[+d.pq.slice(1)]:null,p=prefOf(d.cls);
   return back()+`<div class="wrtop"><input class="wrti" data-we="t" aria-label="Name of this draft" value="${esc(d.t)}" maxlength="120"><div class="wrbar"><span id="wrN">${count(d)}</span>${d.min?`<span id="wrT" role="timer">${clk(d)}</span><button class="sm" data-wr="time">${tick?'Pause':'Start the clock'}</button>`:''}<span class="sub">Saves as you type</span></div></div>
-  <div class="wrw"><div>
+  ${doc?'':`<div class="seg2 mtab" role="group" aria-label="Plan or write"><button data-wr="mode" data-id="plan" aria-pressed="${at.m==='plan'}">Plan</button><button data-wr="mode" data-id="" aria-pressed="${at.m!=='plan'}">Write</button></div>`}
+  ${at.m==='plan'&&!doc?`<details class="panel wrd" ${open.q===false?'':'open'} data-o="q"><summary>The facts and the question</summary><textarea data-we="q" rows="7" aria-label="The facts and the question" placeholder="Paste the facts here so you can plan from them.">${esc(d.q)}</textarea></details>`+Methods.planView(d)+'</div>':''}`+(at.m==='plan'&&!doc?'':`<div class="wrw"><div>
   ${d.q||!doc?`<details class="panel wrd" ${open.q===false?'':'open'} data-o="q"><summary>${doc?'The assignment or topic':'The facts and the question'}</summary><textarea data-we="q" rows="5" aria-label="${doc?'The assignment or topic':'The facts and the question'}">${esc(d.q)}</textarea></details>`:''}
   ${p&&p.fw?`<details class="panel wrd"><summary>How ${esc(p.prof)} wants it</summary><div class="wrfw">${esc(p.fw)}</div></details>`:''}
-  ${d.sec.map((s,i)=>`<div class="wri">${doc?'':`<div class="wrih"><label for="wh${i}">Issue ${i+1}</label><input id="wh${i}" data-we="h" data-s="${i}" value="${esc(s.h)}" placeholder="Heading, such as: Battery, Pat v. Dana" maxlength="160">${d.sec.length>1?`<button class="sm" data-wr="delsec" data-id="${i}">Remove</button>`:''}</div>`}${ps.map(x=>`<div class="wrpt k-${x.k}"><div class="wrpl"><label for="wp${i}${x.id}">${esc(x.n)}</label>${x.how.length?`<button class="sm" data-wr="help" data-id="${i}${x.id}" aria-expanded="${!!open[i+x.id]}">How to</button>`:''}</div>${open[i+x.id]?`<div class="wrhp"><p>${esc(x.what)}</p><ul>${x.how.map(h=>`<li>${esc(h)}</li>`).join('')}</ul></div>`:''}<textarea id="wp${i}${x.id}" data-we="p" data-s="${i}" data-k="${x.id}" rows="${['app','expl'].includes(x.k)?7:3}" placeholder="${esc(x.start)}">${esc((s.p||{})[x.id]||'')}</textarea></div>`).join('')}</div>`).join('')}
+  ${d.sec.map((s,i)=>`<div class="wri">${doc?'':`<div class="wrih"><label for="wh${i}">${secL(d,i)}</label><input id="wh${i}" data-we="h" data-s="${i}" value="${esc(s.h)}" placeholder="Heading, such as: Battery, Pat v. Dana" maxlength="160">${d.sec.length>1?`<button class="sm" data-wr="delsec" data-id="${i}">Remove</button>`:''}</div>`}${Methods.facts(d,s)}${Methods.partsFor(ps,s).map(x=>`<div class="wrpt k-${x.k}"><div class="wrpl"><label for="wp${i}${x.id}">${esc(x.n)}</label>${x.how.length?`<button class="sm" data-wr="help" data-id="${i}${x.id}" aria-expanded="${!!open[i+x.id]}">How to</button>`:''}</div>${open[i+x.id]?`<div class="wrhp"><p>${esc(x.what)}</p><ul>${x.how.map(h=>`<li>${esc(h)}</li>`).join('')}</ul></div>`:''}<textarea id="wp${i}${x.id}" data-we="p" data-s="${i}" data-k="${x.id}" rows="${['app','expl'].includes(x.k)?7:3}" placeholder="${esc(x.start)}">${esc((s.p||{})[x.id]||'')}</textarea></div>`).join('')}</div>`).join('')}
   ${doc?'':'<div class="row"><button data-wr="addsec">Add another issue</button></div>'}
   </div><aside><div class="panel" id="wrK">${checkBox(d)}</div>
   ${q?`<details class="panel wrd"><summary>What a strong answer talks about</summary><p class="sub">Write yours first, then look. Written for this site, not by a professor.</p><ul class="wrul">${q.pts.map(x=>`<li>${x}</li>`).join('')}</ul></details>`:''}
-  <details class="panel wrd"><summary>Before you turn it in</summary><ul class="wrul ck">${U[d.use].check.map(x=>`<li>${x}</li>`).join('')}</ul></details>
-  <div class="panel"><h3>Take it with you</h3><p class="sub">Your headings and writing in one clean document.</p><div class="row"><button data-wr="docx">Word file</button><button data-wr="pdf">PDF</button><button data-wr="gdoc">Google Doc</button></div><div class="row"><button class="danger" data-wr="del">Delete this draft</button></div></div></aside></div>`}
+  <details class="panel wrd"><summary>Before you turn it in</summary>${doc?`<ul class="wrul ck">${U[d.use].check.map(x=>`<li>${x}</li>`).join('')}</ul>`:Methods.selfBox(d.ck,'data-wck')}</details>
+  <div class="panel"><h3>Take it with you</h3><p class="sub">Your headings and writing in one clean document.</p><div class="row"><button data-wr="docx">Word file</button><button data-wr="pdf">PDF</button><button data-wr="gdoc">Google Doc</button></div><div class="row"><button class="danger" data-wr="del">Delete this draft</button></div></div></aside></div></div>`)}
 const count=d=>pl(total(d),'word')+(d.lim?' of '+d.lim+(total(d)>d.lim?', '+(total(d)-d.lim)+' over':''):'');
 const clk=d=>{const l=d.min*60-(d.used||0),a=Math.abs(l);return(l<0?'Over by ':'')+Math.floor(a/60)+':'+String(Math.floor(a%60)).padStart(2,'0')+(l<0?'':' left')};
 function blocks(d){const o=[],doc=d.fmt==='DOC',ps=partsOf(d);if(d.q&&!doc){o.push({k:'lab',x:'Question'});d.q.split('\n').forEach(x=>o.push({k:'p',x}));}
-  d.sec.forEach((s,i)=>{if(!doc&&(s.h||d.sec.length>1))o.push({k:'h2',x:s.h||'Issue '+(i+1)});ps.forEach(x=>{const t=String((s.p||{})[x.id]||'').trim();if(!t)return;if(doc)o.push({k:'h2',x:x.n});t.split('\n').forEach(y=>o.push({k:'p',x:y}))})});return o}
+  d.sec.forEach((s,i)=>{if(!doc&&(s.h||d.sec.length>1))o.push({k:'h2',x:s.h||(s.end?'Conclusion':secL(d,i))});Methods.partsFor(ps,s).forEach(x=>{const t=String((s.p||{})[x.id]||'').trim();if(!t)return;if(doc)o.push({k:'h2',x:x.n});t.split('\n').forEach(y=>o.push({k:'p',x:y}))})});return o}
 
 /* typing saves after a short pause; leaving the page saves at once */
 let pend=null,pT=0;
@@ -249,10 +256,13 @@ function click(e){const b=e.target.closest('[data-wr]');if(!b)return;const m=b.d
   if(m==='drill'||m==='dagain'){newDrill();return to({v:'drill'})}
   if(m==='pick'){const x=drill.l[drill.i],same=id===x.k;if(same){if(!drill.a)drill.ok++;drill.done=1}else if(drill.a){drill.done=1;drill.miss=1}drill.a=id;redraw();const n=root().querySelector('[data-wr=dnext]');if(n)n.focus();return}
   if(m==='dnext'){drill.i++;drill.a='';drill.done=drill.miss=0;if(!drill.l[drill.i])window.logStudy({q:drill.l.length});return redraw()}
+  if(m==='method')return to({v:'way'});if(m==='way'){flush();return Methods.go(id)}
   if(m==='new')return begin({use:id||(at.v==='use'?at.id:'exam'),fmt:b.dataset.f||''});
-  if(m==='make')return make();if(m==='open')return to({v:'edit',id});if(m==='alld'){open.all=1;return redraw()}
+  if(m==='make'||m==='makep')return make(m==='makep'?'plan':'');if(m==='open')return to({v:'edit',id});if(m==='alld'){open.all=1;return redraw()}
   if(m==='pref')return prefForm(id);if(m==='hub'){flush();return openHub(id)}if(m==='hubs'){flush();return openHub()}
   if(!d)return;
+  if(m==='mode'){flush();at.m=id;return redraw()}
+  if(Methods.planClick(m,b,d,{ps:partsOf(d),keep(){later(d);flush()},draw:()=>redraw(),write(){later(d);flush();at.m='';at.s=0;redraw(1)}}))return;
   if(m==='time')return clock();
   if(m==='help'){open[id]=!open[id];redraw();const n=root().querySelector('[data-wr=help][data-id="'+id+'"]');if(n)n.focus();return}
   if(m==='addsec'){d.sec.push({h:'',p:{}});at.s=d.sec.length-1;later(d);flush();redraw();$('wh'+at.s).focus();return}
@@ -264,12 +274,14 @@ function input(e){const t=e.target,k=t.dataset.wi,w=t.dataset.we;
     if(k==='use'||k==='ncls'){if(e.type!=='change')return;fresh[k==='use'?'use':'cls']=v;setFmt();redraw();const n=$(t.id);if(n)n.focus();return}
     if(k==='pickq'){if(e.type!=='change')return;fresh.pq=v;const x=v[0]==='q'?Q[+v.slice(1)]:v?hubItems().find(h=>h.id===v.slice(1)):null;fresh.q=x?x.q||x.prompt:'';fresh.t=x?x.t||x.prompt.replace(/\s+/g,' ').slice(0,50):'';if(x&&x.minutes&&+x.minutes)fresh.min=x.minutes;redraw();$('wnQ').focus();return}
     fresh[k]=v;return}
+  const pd=D().wd[at.id];if(pd&&t.dataset.wck!=null){if(e.type==='change'){pd.ck=Object.assign({},pd.ck,{[t.dataset.wck]:+t.checked});later(pd)}return}
+  if(pd&&t.dataset.wm){if((e.type==='change')!==(t.type==='checkbox'))return;Methods.planInput(t,pd);if(t.tagName==='TEXTAREA')grow(t);later(pd);return}
   if(!w)return;const d=D().wd[at.id];if(!d||e.type==='change')return;
   if(w==='p'||w==='h'){const i=+t.dataset.s,s=d.sec[i];at.s=i;if(w==='h')s.h=t.value;else{const was=total(d);s.p=Object.assign({},s.p,{[t.dataset.k]:t.value});const g=total(d)-was;at.w=(at.w||0)+g;if(at.w>=100){at.w-=100;window.logStudy({write:1})}}}else d[w]=t.value;
   if(w==='p')grow(t);later(d);$('wrN').textContent=count(d);clearTimeout(input.t);input.t=setTimeout(()=>{const x=$('wrK');if(x&&D().wd[at.id])x.innerHTML=checkBox(D().wd[at.id])},300)}
 /* the checks follow the issue you are writing in */
 document.addEventListener('focusin',e=>{const t=e.target;if(t.dataset&&t.dataset.we==='p'&&at.v==='edit'&&+t.dataset.s!==(at.s||0)){at.s=+t.dataset.s;const x=$('wrK'),d=D().wd[at.id];if(x&&d)x.innerHTML=checkBox(d)}});
 document.addEventListener('toggle',e=>{const t=e.target;if(t.dataset&&t.dataset.o)open[t.dataset.o]=t.open},true);
-return{view:{k:'write',l:'Writing hub',hid:1,ic:'<path d="M14.500 5.500l4 4L8 20H4v-4zM12.500 7.500l4 4"/>',after2:()=>root().querySelectorAll('.wrpt textarea').forEach(grow),draw:()=>({home,use:useView,fmt:fmtView,cmp:cmpView,drill:drillView,new:newView,edit:editView}[at.v])(),open(){stop();flush();at={v:'home'};open={}},click,input},
-  t:{F,U,prefOf,checks,to:o=>{A().go('write');to(o)}},
-  set:{l:'Writing drafts',n:c=>drafts().filter(d=>!c||d.cls===c).length,u:'draft',make:c=>drafts().filter(d=>!c||d.cls===c).flatMap(d=>[{k:'h2',x:d.t},{k:'meta',x:[d.cls&&A().nm(d.cls),fmtName(d),pl(total(d),'word')].filter(Boolean).join(' · ')}].concat(blocks(d).map(b=>b.k==='h2'?{k:'h3',x:b.x}:b)))}}};
+return{view:{k:'write',l:'Writing hub',hid:1,ic:'<path d="M14.500 5.500l4 4L8 20H4v-4zM12.500 7.500l4 4"/>',after2:()=>root().querySelectorAll('.wrpt textarea,.mel textarea').forEach(grow),draw:()=>({home,use:useView,fmt:fmtView,cmp:cmpView,drill:drillView,new:newView,edit:editView,way:()=>back()+Methods.way()}[at.v])(),open(){stop();flush();at={v:'home'};open={}},click,input},
+  t:{F,U,prefOf,checks,begin:o=>{A().go('write');begin(o)},to:o=>{A().go('write');to(o)}},
+  set:{l:'Writing drafts',n:c=>drafts().filter(d=>!c||d.cls===c).length,u:'draft',make:c=>drafts().filter(d=>!c||d.cls===c).flatMap(d=>[{k:'h2',x:d.t},{k:'meta',x:[d.cls&&A().nm(d.cls),fmtName(d),pl(total(d),'word')].filter(Boolean).join(' · ')}].concat(blocks(d).map(b=>b.k==='h2'?{k:'h3',x:b.x}:b),Methods.planBlocks(d)))}}};
