@@ -105,4 +105,8 @@ function quick(q,R){const t=q.toLowerCase(),o=[],L=k=>R.lines.filter(l=>k.includ
   if(/(required|have to take|must take|need to take)/.test(t)&&/class|course/.test(t)&&R.req)R.req.slice(0,3).forEach(g=>put({q:g.l+': '+g.c.map(c=>c.t+' ('+c.cr+')').join(', ')+'.',p:g.p,pr:g.pr}));
   return o.slice(0,4)}
 const missing=q=>{if(!IX)return[];return[...new Set(String(q).match(/[A-Za-z]{3,}/g)||[])].filter(w=>{const s=stem(w.toLowerCase());return!STOP.has(w.toLowerCase())&&!IX.df.has(s)&&!SYN.some(g=>g.some(x=>stem(x)===s)&&g.some(x=>tok(x).some(y=>IX.df.has(y))))})};
-return{quick,missing,ORDER,linesOf,passages,sents,rules,ask,tok,looksHead}};
+/* the school named most often in the handbook */
+function school(P){const n=new Map(),re=/((?:University|College) of (?:the )?[A-Z][\w.’'-]+(?:,? (?:at )?[A-Z][\w.’'-]+){0,3}? (?:(?:School|College) of (?:the )?Law|Law School)|(?:[A-Z][\w.&’'-]+ ){1,4}(?:University |College )?(?:(?:School|College) of Law|Law School))\b/g;
+  P.forEach(p=>(p.t.match(re)||[]).forEach(m=>{m=m.replace(/^(?:(?:The|At|In|From|For|By|Of|All|Any|Each|An?|This|That|Your|Our|Other|Another|Welcome|If|When|Students?) )+/,'').trim();if(!/^(?:(?:School|College) of Law|Law School|American|Graduate|Evening|First|ABA|AALS)/.test(m))n.set(m,(n.get(m)||0)+1)}));
+  const l=[...n].sort((a,b)=>b[1]-a[1]);return l[0]&&l[0][1]>1?l[0][0]:''}
+return{school,quick,missing,ORDER,linesOf,passages,sents,rules,ask,tok,looksHead}};
