@@ -12,9 +12,16 @@ const tod=()=>{const p=todPref(),now=(typeof window.siteNow==='function'?window.
 /* the app's home settings call these: a list of choices, the current one, and set(), which recolours and repaints at once */
 window.roomScene={options:()=>TODS.map(([id,label])=>({id,label})),get:todPref,set(id){if(!TODS.some(t=>t[0]===id))return;try{localStorage.setItem('desk_tod',id)}catch(e){}tod();paintRoom()}};
 /* the app draws the student's own picture, or a plain wash, in place of the room when it sets data-homebg; get out of the way cleanly then */
-const homebgHidden=()=>{const b=root.dataset.homebg;return b==='own'||b==='plain'};
-function paintRoom(r){r=r||document.querySelector('#v-today .room');if(!r)return;if(homebgHidden()){if(r.querySelector('svg'))r.innerHTML=''}else if(!r.querySelector('svg')&&typeof ROOM==='function')r.innerHTML=ROOM()}
-new MutationObserver(()=>paintRoom()).observe(root,{attributes:true,attributeFilter:['data-homebg']});
+/* Study-scene backgrounds. The app's home settings set html data-homebg to a scene id (room, office, white, cabin...), or "own"/"plain" for their own picture. data-live="1" turns on a scene's weather. The design here draws the scene and its weather; the app owns the picker, rotate and saving. */
+const sceneId=()=>{const b=root.dataset.homebg;return(window.SCENES&&window.SCENES[b])?b:'room'};
+function weather(id,r){const meta=(window.SCENE_META||[]).find(m=>m.id===id),on=root.dataset.live==='1'||root.dataset.live==='on';const want=(meta&&meta.wx&&on)?meta.wx:'';let wx=r.querySelector('.wx');if(!want){if(wx)wx.remove();return}if(wx&&wx.dataset.k===want)return;if(wx)wx.remove();wx=document.createElement('div');wx.className='wx wx-'+want;wx.dataset.k=want;const n=want==='snow'?70:96;let h='';for(let i=0;i<n;i++){const x=(i*53)%100,dur=want==='snow'?(6+i%5):(0.7+(i%4)*0.18),del=want==='snow'?((i*0.137)%1*9):((i*0.09)%1*1.1);h+=`<i style="left:${x}%;animation-duration:${dur.toFixed(2)}s;animation-delay:-${del.toFixed(2)}s;--o:${(0.3+(i%6)*0.1).toFixed(2)}"></i>`}wx.innerHTML=h;r.appendChild(wx)}
+function paintRoom(r){r=r||document.querySelector('#v-today .room');if(!r)return;const b=root.dataset.homebg;if(b==='own'||b==='plain'){/* their own picture is put in by the app; only the drawing goes */[...r.childNodes].forEach(n=>{if(b==='plain'||n.nodeName!=='IMG')n.remove()});delete r.dataset.scene;return}const id=sceneId();if(r.dataset.scene!==id){const fn=(window.SCENES&&window.SCENES[id])||window.ROOM;r.innerHTML=fn?fn():'';r.dataset.scene=id}weather(id,r)}
+new MutationObserver(()=>paintRoom()).observe(root,{attributes:true,attributeFilter:['data-homebg','data-live','data-tod']});
+/* the app's home picker calls these */
+window.bgScenes={list:()=>(window.SCENE_META||[]).map(m=>({id:m.id,label:m.label,live:!!m.wx})),get:sceneId,
+  set(id){root.dataset.homebg=(window.SCENES&&window.SCENES[id])?id:(id||'');paintRoom()},
+  setLive(on){root.dataset.live=on?'1':'';paintRoom()},
+  rotate(){const ids=Object.keys(window.SCENES||{});if(!ids.length)return;const cur=sceneId();let n=ids[Math.floor(Math.random()*ids.length)],g=0;while(n===cur&&ids.length>1&&g++<6)n=ids[Math.floor(Math.random()*ids.length)];root.dataset.homebg=n;paintRoom();return n}};
 let ghost=null,shown='',arrived=false,opening=false;
 const drop=()=>{if(ghost){ghost.remove();ghost=null}};
 

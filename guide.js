@@ -61,10 +61,23 @@ const C=[
  {id:'briefs',t:'Brief your cases',d:'Your own template, in your own order.',st:()=>n('cb')?pl(n('cb'),'brief'):'',at:go('briefs'),steps:[
   {s:'[data-m=bnew]',t:'Brief a case',b:'It opens with the parts from your template. Below them, brief checks tell you what is still missing, such as a rule that is too broad or a holding that does not match your issue.'},
   {s:'[data-m=tpl]',t:'Change the template',b:'Rename parts, drag them into a new order, add or remove some. Each class can have its own.'},
-  {s:'#v-briefs input[type=search]',t:'Your case library',b:'Every brief is kept here. Search by case name, rule or fact.'}]},
+  {s:'#v-briefs input[type=search]',t:'Your case library',b:'Every brief is kept here. Search by case name or any words, and narrow it by class, professor or type of law.'}]},
+ {id:'outl',t:'Build outlines and maps',d:'Outlines, attack outlines, trees, checklists, flowcharts and mind maps.',st:()=>n('ol')?pl(n('ol'),'outline'):'',at:go('outlines'),steps:[
+  {s:'#v-outlines [data-o=new]',t:'Start one',b:'Pick a folder and a template, or a blank page. Every class has its own set of folders.'},
+  {s:'#v-outlines .olf,#v-outlines .hero',t:'Type a case name',b:'Inside an outline, type the name of a case you briefed and choose it. Its name becomes a link, with the rule and quick facts under it. Type @ to link a rule or a note.'}]},
+ {id:'imp',t:'Catch what the professor says',d:'“This will be on the final.” Write it once and it keeps coming back.',st:()=>n('im')?pl(n('im'),'note'):'',at:go('important'),steps:[
+  {s:'[data-im=new]',t:'Write it down fast',b:'Exam hints, Zoom days, no class, office hours, an email that is coming, or a note to yourself. It works out what kind it is. The round button with the mark on it opens this from any page.'},
+  {s:'.imtb',t:'It does not let you forget',b:'Exam hints become a review list for that exam. Everything else reminds you until you put it in your notes, your outline or your calendar. Once a week you go down what is left.'}]},
+ {id:'off',t:'Shut down for the day',d:'Close school, see what you finished, and pick the time it opens again.',st:()=>'',at:go('shutdown'),steps:[
+  {s:'#v-shutdown .panel',t:'See what you got done',b:'Everything you finished today is listed. What is left can move to tomorrow in one press.'},
+  {s:'[data-of=go]',t:'Close it',b:'Pick when school opens again. Until then nothing on this site reminds you. When it opens, it shows your day and the first thing to do.'}]},
+ {id:'plan',t:'Plan your week, month and semester',d:'A set time to look ahead.',st:()=>n('ci')?pl(n('ci'),'plan'):'',at:go('plan'),steps:[
+  {s:'#v-plan .pnc',t:'Pick the day and time',b:'Turn on the ones you want. It reminds you, shows what is coming, and puts what has to be done on your list.'}]},
+ {id:'ppl',t:'Keep the people who help you',d:'Librarians, professors, classmates.',st:()=>n('ct')?pl(n('ct'),'person').replace('persons','people'):'',at:go('contacts'),steps:[
+  {s:'[data-ct=new]',t:'Add a person',b:'Their name, how to reach them, what to remember, and a day to follow up.'}]},
  {id:'syl',t:'Add your syllabus',d:'It fills your calendar, and shows what changed when a new one comes out.',st:()=>n('sy')?pl(n('sy'),'copy').replace('copys','copies'):'',at:go('syllabus'),steps:[
   {s:'#v-syllabus .hero, #v-syllabus h1, #v-syllabus h2',t:'Your syllabi live here',b:'Use the newest one from your school’s course page. Upload the file or type it in. Typed is usually closer to right.'},
-  {s:'#v-syllabus [data-sy]',t:'You check everything first',b:'It shows every date it found so you can fix them before they go on your calendar. When you add a newer syllabus, it shows only what changed, and you say yes or no to each one.'}]},
+  {s:'#v-syllabus [data-y]',t:'You check everything first',b:'It shows every date it found so you can fix them before they go on your calendar. When you add a newer syllabus, it shows only what changed, and you say yes or no to each one.'}]},
  {id:'hist',t:'Go back to an older version',d:'Everything you write is saved as you type, and old versions are kept.',st:()=>'',at:go('history'),steps:[
   {s:'#v-history .hero, #v-history h1, #v-history h2',t:'Everything that changed',b:'What you added, changed, moved or deleted, by day. Open one to read the old version or bring it back.'},
   {s:'#v-history',t:'Nothing is deleted by accident',b:'Before a note, brief or draft is deleted or moved, you are asked to confirm. If you cut a big piece out, a bar offers to put it back.'}]},
@@ -125,7 +138,7 @@ function stop(){if(!R)return;cancelAnimationFrame(R.f);R.o.remove();if(R.sb)A().
 const spot=s=>[...document.querySelectorAll(s)].find(e=>{const r=e.getBoundingClientRect();return r.width>4&&r.height>4&&getComputedStyle(e).visibility!=='hidden'});
 function step(i){const c=R.c,s=c.steps[i];R.i=i;let a=null;for(let k=i;k>=0&&!a;k--)a=c.steps[k].at;a=a||c.at;if(R.place!==a){R.place=a;a()}
   R.el=null;for(const q of s.s.split(',')){R.el=spot(q);if(R.el)break}
-  if(R.el&&!R.el.closest('#side,#tabs')){const r=R.el.getBoundingClientRect(),big=r.height>innerHeight*.35;R.el.scrollIntoView({block:big?'start':'center',behavior:'instant'});if(big)scrollBy(0,-90)}
+  if(R.el&&!R.el.closest('#side,#tabs')){const r=R.el.getBoundingClientRect(),big=r.height>innerHeight*.35||innerWidth<=640;R.el.scrollIntoView({block:big?'start':'center',behavior:'instant'});if(big)scrollBy(0,-90)}
   const last=i===c.steps.length-1,ci=ALL.indexOf(c),nx=R.all&&last?ALL.slice(ci+1).find(x=>!(T().seen||{})[x.id]):null,k=R.o.querySelector('.tcard');
   k.innerHTML=`<div class="tk"><span>${esc(c.t)}, ${i+1} of ${c.steps.length}</span><button data-g="x" aria-label="Close the walkthrough">×</button></div><h3 id="tourT">${esc(s.t)}</h3><p>${esc(typeof s.b==='function'?s.b():s.b)}</p>${R.el?'':'<p class="sub">This shows up once you have added something here.</p>'}<div class="row">${i?'<button data-g="b">Back</button>':''}<button class="pri" data-g="n">${!last?'Next':nx?'Next: '+esc(nx.t):'Done'}</button>${last?'<button data-g="t">Try it now</button>':''}</div>`;
   R.nx=nx;k.focus({preventScroll:true});place()}
@@ -136,7 +149,7 @@ function place(){if(!R)return;const r0=R.o.querySelector('.ring'),k=R.o.querySel
     const w=k.offsetWidth,h=k.offsetHeight,g=14;let x,y;
     if(innerWidth<=640){x=10;y=innerHeight-y2>=h+g+8?y2+g:y1>=h+g+8?y1-h-g:y1>innerHeight/2?10:innerHeight-h-86}
     else if(innerHeight-y2>=h+g+8){x=Math.min(Math.max(12,x1),innerWidth-w-12);y=y2+g}else if(y1>=h+g+8){x=Math.min(Math.max(12,x1),innerWidth-w-12);y=y1-h-g}else if(innerWidth-x2>=w+g+12){x=x2+g;y=Math.max(12,Math.min(y1,innerHeight-h-12))}else if(x1>=w+g+12){x=x1-w-g;y=Math.max(12,Math.min(y1,innerHeight-h-12))}else{x=innerWidth-w-24;y=innerHeight-h-24}
-    k.style.left=x+'px';k.style.top=y+'px'}
+    y=Math.max(8,Math.min(y,innerHeight-h-8));k.style.left=x+'px';k.style.top=y+'px'}
   else{r0.hidden=true;k.style.left=Math.max(10,(innerWidth-k.offsetWidth)/2)+'px';k.style.top=Math.max(20,(innerHeight-k.offsetHeight)/2)+'px'}
   R.f=requestAnimationFrame(place)}
 function done(c){const s=Object.assign({},T().seen,{[c.id]:1}),o={seen:s,at:c.id};if(ALL.every(x=>s[x.id])&&!T().fin){o.off=1;o.fin=1}save(o)}

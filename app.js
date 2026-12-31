@@ -1751,7 +1751,7 @@ function nav(){
   const sb=window.WEB&&WEB.pages&&WEB.pages.sd&&SY.app&&WEB.pages.sd.badge()?'<span class="n" aria-label="New">!</span>':'',due=dueCount(),n=due?`<span class="n">${due>99?'99+':due}</span>`:'';
   if(window.MENU&&window.WEB&&LIBON()){MENU.draw({nav:NAV,ic:IC,gr:GROUPS,due,sb:!!sb,sync:Sync.text()});return}
   $('side').innerHTML=(window.WEB?'<div class="brand">Study Desk<small>For law school</small></div>':'<div class="brand">2L_Fall26<small>Law school study desk</small></div>')+`<div class="sbc">${SB()==='sm'?`<button data-sb="" title="Make the menu bigger" aria-label="Make the menu bigger">${sbi('more')}</button>`:`<button data-sb="sm" title="Show only the icons">${sbi('less')}Smaller</button>`}<button data-sb="off" title="Hide the menu" aria-label="Hide the menu">${sbi('hide')}${SB()==='sm'?'':'Hide'}</button></div>`+(LIBON()?`<button data-find title="Find anything">${ic('find')}<span class="lb">Find anything</span></button>`:'')+GROUPS.map(([g,ks])=>{const it=ks.map(k=>NAV.find(x=>x[0]===k)).filter(Boolean);return it.length?(g?`<h6>${g}</h6>`:'')+it.map(([k,l])=>`<button data-v="${k}" class="h-${k}" title="${l}" aria-current="${view===k}">${ic(k)}<span class="lb">${l}</span>${k==='cards'?n:k==='calendar'?sb:''}</button>`).join(''):''}).join('')+'<div class="syncstat">'+esc(Sync.text())+'</div>';
-  const T5=LIBON()?[['today','Today'],['calendar','Calendar'],['notes','Notes'],['cards','Cards'],['settings','More']]:[['today','Today'],['calendar','Calendar'],['cards','Cards'],['practice','Practice'],['settings','More']],at=['briefs','cabinet','links'].includes(view)?'notes':view==='book'?'today':T5.some(x=>x[0]===view)?view:'settings';
+  const T5=LIBON()?[['today','Today'],['calendar','Calendar'],['notes','Notes'],['cards','Cards'],['settings','More']]:[['today','Today'],['calendar','Calendar'],['cards','Cards'],['practice','Practice'],['settings','More']],at=['briefs','outlines','cabinet','links'].includes(view)?'notes':view==='book'?'today':T5.some(x=>x[0]===view)?view:'settings';
   $('tabs').innerHTML=T5.map(([k,l])=>`<button data-v="${k}" aria-current="${at===k}">${ic(k==='settings'?'more':k)}${l}${k==='cards'?n:k==='calendar'?sb:''}</button>`).join('');
 }
 function go(v,hist){
@@ -1783,7 +1783,7 @@ const DRAW={};
   const af=NAV.findIndex(x=>x[0]===p.after);if(!p.hid)NAV.splice(af<0?NAV.length:af+1,0,[p.k,p.l]);IC[p.k]=p.ic;DRAW[p.k]=p.draw;const s=document.createElement('section');s.className='view';s.id='v-'+p.k;s.hidden=true;$('content').append(s);
   s.addEventListener('click',p.click||(e=>{const b=e.target.closest('[data-m]');if(b)WEB.pages.click(b.dataset.m,b)}));s.addEventListener('input',p.input||WEB.pages.input);s.addEventListener('change',p.input||WEB.pages.input);
 });
-const GROUPS=[['',['today','calendar','syllabus','record','handbook']],['Your work',['notes','briefs','cabinet','links','history']],['Study',['cards','practice','games','progress']],['Test and write',['exam','write','rules']],['You',['guide','files','account','owner','settings']]];
+const GROUPS=[['',['today','important','calendar','syllabus','plan','shutdown','record','handbook']],['Your work',['notes','briefs','outlines','cabinet','links','contacts','history']],['Study',['cards','practice','games','progress']],['Test and write',['exam','write','rules']],['You',['guide','files','account','owner','settings']]];
 const LIBON=()=>!!PAGE('notes');
 const PAGE=k=>((window.WEB&&WEB.pages||{}).views||[]).find(p=>p.k===k);
 function draw(){look();nav();if(view==='practice'){LB.render();return}const f=DRAW[view];if(f){const el=$('v-'+view),sx=[...el.querySelectorAll('.books')].map(b=>b.scrollLeft);el.innerHTML=f();if(view==='today')el.querySelectorAll('.books').forEach((b,i)=>{const n=b.querySelector('.sem.now');b.scrollLeft=sx[i]!=null?sx[i]:n?n.offsetLeft-b.offsetLeft-16:0});const pg=PAGE(view);if(pg&&pg.after2)pg.after2();if(view==='calendar'&&cal.v==='blocks')TBX().after()}if(view==='progress')tipBind();if(view==='today'&&window.HOME&&LIBON()&&SY.app)HOME.after()}
@@ -2045,7 +2045,7 @@ function calClick(e){
   if(k.startsWith('sd-')){SDX().click(k.slice(3),b);return}
   if(k.startsWith('tb-')){TBX().click(k.slice(3),b);return}
   if(k==='tdx')tdTick(id,b.checked);
-  else if(k==='tde')tdForm(tdOf(id));
+  else if(k==='tde'){const x=tdOf(id);if(x&&x.im&&D.im[x.im])IMP.form({id:x.im});else if(x&&/^a_im_/.test(x.id))IMP.go(/_week_/.test(x.id)?'week':/^a_im_t/.test(x.id)?'test':'open');else if(x&&x.go)go(x.go);else tdForm(x)}
   else if(k==='tdf'){tdF=b.dataset.v;draw()}
   else if(k==='tdc'){tdD.cls=b.dataset.c;draw();const q=$('v-calendar').querySelector('.tdq');q.scrollIntoView({block:'center'});q.focus()}
   else if(k==='tda')setPrefs({autoRem:b.checked?1:0}),draw();
@@ -2177,8 +2177,10 @@ function autoTodos(){
     L.forEach(([n,w,at])=>{let d=plus(e.date,-n);if(d<t){if(e.type!=='reading')return;d=t}const id='a_'+e.id+'_'+n;if(!D.td[id])o.push({id,auto:1,ev:e.id,t:e.rm&&!['exam','due','reading'].includes(e.type)?w:w+e.title,cls:e.cls||'',d,at:at||''})})});
   return o;
 }
-const todos=()=>Object.values(D.td).filter(x=>!x.gone).concat(autoTodos());
-const tdOf=id=>D.td[id]||autoTodos().find(x=>x.id===id);
+/* important notes, planning check-ins and contacts add their own reminders to the same list */
+const moreTd=()=>!window.WEB?[]:[window.IMP,window.PLAN,window.CONT].flatMap(m=>{try{return m?m.todos():[]}catch(e){console.error(e);return[]}});
+const todos=()=>Object.values(D.td).filter(x=>!x.gone).concat(autoTodos(),moreTd());
+const tdOf=id=>D.td[id]||autoTodos().concat(moreTd()).find(x=>x.id===id);
 const tdSort=(a,b)=>{const k=x=>(x.d||'9999')+(x.at||'99');return k(a)<k(b)?-1:k(a)>k(b)?1:(a.ts||0)-(b.ts||0)};
 const openTd=()=>todos().filter(x=>!x.done).sort(tdSort);
 const tdOn=d=>todos().filter(x=>x.d===d).sort(tdSort);
@@ -2187,7 +2189,7 @@ const dayWord=d=>{const n=gap(today(),d);return n===0?'Today':n===1?'Tomorrow':n
 function tdRow(x,o){
   o=o||{};const late=!x.done&&x.d&&x.d<today(),bits=[];
   if(x.d&&!o.noDate)bits.push(`<span class="${late?'late':''}">${dayWord(x.d)}${x.at?', '+clock(x.at):''}</span>`);else if(x.at)bits.push(clock(x.at));
-  if(x.cls&&!o.noCls)bits.push(esc(nm(x.cls)));if(x.top)bits.push(`<span class="topic">${esc(x.top)}</span>`);if(x.rep)bits.push(x.rep==='day'?'Every day':'Every week');if(x.auto)bits.push('From your calendar');
+  if(x.cls&&!o.noCls)bits.push(esc(nm(x.cls)));if(x.top)bits.push(`<span class="topic">${esc(x.top)}</span>`);if(x.rep)bits.push(x.rep==='day'?'Every day':'Every week');if(x.auto)bits.push(x.src||'From your calendar');
   return `<div class="swr" data-sw="td"><div class="li td${x.done?' done':''}" style="--c:${tdColor(x)}"><input type="checkbox" class="rb" data-k="tdx" data-id="${esc(x.id)}" ${x.done?'checked':''} aria-label="Done: ${esc(x.t)}"><button class="tx" data-k="tde" data-id="${esc(x.id)}"><b>${esc(x.t)}</b><small>${bits.join(' · ')}</small>${x.n?`<small>${esc(x.n)}</small>`:''}</button></div></div>`;
 }
 let tdD={t:'',cls:null},tdF='open';
@@ -2204,7 +2206,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('submit',e=>{
   if(!e.target.matches('.tdadd'))return;e.preventDefault();if(!tdD.t.trim()){e.target.querySelector('.tdq').focus();return}
   const g=tdGuess(),id=nid();put('td',id,g);tdD={t:'',cls:null};draw();const q=$('v-'+view).querySelector('.tdq');if(q&&!(window.MENU&&$('msh')&&$('msh').open))q.focus({preventScroll:true});
-  toast((g.cls?'Added to '+g.cls:'Added')+(g.d?', '+dayWord(g.d)+(g.at?' at '+clock(g.at):''):''),'Undo',()=>{drop('td',id);draw()});
+  toast((g.cls?'Added to '+nm(g.cls):'Added')+(g.d?', '+dayWord(g.d)+(g.at?' at '+clock(g.at):''):''),'Undo',()=>{drop('td',id);draw()});
 });
 function tdTick(id,on){
   const x=tdOf(id);if(!x)return;const was=Object.assign({},x),fresh=!D.td[id];
@@ -2233,11 +2235,11 @@ function todoPanel(only){
 /* a timed reminder shows on screen when its minute comes, once per device */
 let rung={};try{rung=JSON.parse(localStorage.getItem('lb_rung')||'{}')}catch(e){}
 function ring(){
-  const n=NOW(),t=today(),hm=pad(n.getHours())+':'+pad(n.getMinutes());
+  const n=NOW(),t=today(),hm=pad(n.getHours())+':'+pad(n.getMinutes()),hush=window.OFF&&OFF.quiet();/* while school is shut down nothing rings; what came in is listed when it opens again */
   todos().forEach(x=>{if(x.done||x.gone||!x.at||x.d!==t||x.at>hm||mins(hm)-mins(x.at)>60||rung[x.id]===t+x.at)return;
     rung[x.id]=t+x.at;for(const k in rung)if(!tdOf(k))delete rung[k];try{localStorage.setItem('lb_rung',JSON.stringify(rung))}catch(e){}
-    toast('Reminder: '+x.t,'Done',()=>tdTick(x.id,true));
-    try{if('Notification' in window&&Notification.permission==='granted')new Notification(x.t,{body:x.cls||'Study Desk',tag:x.id})}catch(e){}});
+    if(hush)return;toast('Reminder: '+x.t,'Done',()=>tdTick(x.id,true));
+    try{if('Notification' in window&&Notification.permission==='granted')new Notification(x.t,{body:nm(x.cls)||'Study Desk',tag:x.id})}catch(e){}});
 }
 setInterval(ring,20000);setTimeout(ring,4000);
 
@@ -2417,7 +2419,7 @@ $('v-games').addEventListener('click',e=>{const b=e.target.closest('[data-g]');i
 const frame=(t,b,f)=>{$('over').innerHTML=`<div class="full"><div class="fh"><button class="ib" data-x aria-label="Close">×</button><b style="flex:1">${t}</b><span id="gS"></span></div>${b}${f||''}</div>`;$('over').querySelector('[data-x]').onclick=closeGame};
 let gT=0;function closeGame(){clearInterval(gT);$('over').innerHTML='';draw()}
 /* typing: the full Black Letter Typing page, in its own frame. Its history is saved with everything else. */
-function typing(){frame('Black Letter Typing','<iframe id="tyf" src="typing.html?v=mybwn3e9" title="Black Letter Typing"></iframe>')}
+function typing(){frame('Black Letter Typing','<iframe id="tyf" src="typing.html?v=myc07afr" title="Black Letter Typing"></iframe>')}
 function sendTyping(){const f=$('tyf');if(!f||!f.contentWindow)return;const names={};
   f.contentWindow.postMessage({blt:'load',state:(D.blt.state||{}).s||null,rules:allCards().filter(c=>(c.r||c.mine)&&c.b.length<900).map(c=>({id:'x-'+c.id,subj:names[c.cls]||c.cls,title:c.t.slice(0,90),text:c.b.replace(/\*\*/g,'')}))},'*')}
 addEventListener('message',e=>{const f=$('tyf');if(!f||e.source!==f.contentWindow||!e.data)return;if(e.data.blt==='ready')sendTyping();else if(e.data.blt==='save'){const s=e.data.state,o=((D.blt.state||{}).s||{}).days||{},t=today();const add=((s.days||{})[t]||0)-(o[t]||0);if(add>0)bump({min:add/60,type:1});if(s.history&&s.history.length>600)s.history=s.history.slice(-600);put('blt','state',{s},true)}});
@@ -2579,7 +2581,7 @@ addEventListener('wheel',e=>{
 $('dlg').addEventListener('input',()=>{$('dlg').dataset.dirty=1});
 
 /* ---------- start ---------- */
-window.APP={byName,clsPick,semTag,rooms:ROOMS,look,redraw:()=>{if($('dlg').open||$('msh')&&$('msh').open)nav();else draw()},now:NOW,taskRow,tdAdd,calClick,timer:timerForm,todoPanel,weakPanel,tomorrow,upcoming,dueCount,evColor,xtra,timeForm,xKeep,xPick,xRead,xWire,mins:tmM,setSb,sb:SB,get D(){return D},loaded:()=>!!SY.app,tasksOn,tdOn,tdTick,bump,calTo:d=>{cal.d=d},ics,calView:(v,d)=>{cal.v=v;cal.d=d||cal.d;cal.sem=null;go('calendar')},saveClass,sems,spell,put,drop,view:()=>view,draw,today,plus,clock,allCards,classes,saveFile,backupFile,addClass:n=>{saveClass(n,{on:true,gone:false,sem:nowTerm().name});draw()},nm,ttl,color,past,semL,bySem,term,nowTerm,clsOpts,tally,gold,emb,emSvg,patOf,tdRow,openTd,evRow,cdRow,nice,nid,go,study,dialog,shut,sure,classForm,evForm,on,prefs,setPrefs,openLib:n=>{lib={cls:n,sec:'',q:'',n:40};go('cards')},newCard:(cls,t,b,sec)=>{cardForm(null,cls);$('cT').value=t||'';$('cB').value=b||'';$('cS').value=sec||''}};if(window.WEB)WEB.pages.watch();
+window.TOAST=toast;window.APP={readTodo,cfOpt,CF,byName,clsPick,semTag,rooms:ROOMS,look,redraw:()=>{if($('dlg').open||$('msh')&&$('msh').open)nav();else draw()},now:NOW,taskRow,tdAdd,calClick,timer:timerForm,todoPanel,weakPanel,tomorrow,upcoming,dueCount,evColor,xtra,timeForm,xKeep,xPick,xRead,xWire,mins:tmM,setSb,sb:SB,get D(){return D},loaded:()=>!!SY.app,tasksOn,tdOn,tdTick,bump,calTo:d=>{cal.d=d},ics,calView:(v,d)=>{cal.v=v;cal.d=d||cal.d;cal.sem=null;go('calendar')},saveClass,sems,spell,put,drop,view:()=>view,draw,today,plus,clock,allCards,classes,saveFile,backupFile,addClass:n=>{saveClass(n,{on:true,gone:false,sem:nowTerm().name});draw()},nm,ttl,color,past,semL,bySem,term,nowTerm,clsOpts,tally,gold,emb,emSvg,patOf,tdRow,openTd,evRow,cdRow,nice,nid,go,study,dialog,shut,sure,classForm,evForm,on,prefs,setPrefs,openLib:n=>{lib={cls:n,sec:'',q:'',n:40};go('cards')},newCard:(cls,t,b,sec)=>{cardForm(null,cls);$('cT').value=t||'';$('cB').value=b||'';$('cS').value=sec||''}};if(window.WEB)WEB.pages.watch();
 window.addClassFor=(n,p,d)=>{saveClass(n,{prof:p.replace(/^Prof(s|essor)?\.?\s+/i,'')});if(d&&!Object.values(D.ev).some(e=>e.type==='exam'&&e.cls===n&&e.date===d))put('ev',nid(),{type:'exam',title:n+' final',cls:n,date:d,days:[]})};
 window.LBextra=()=>prefs().classes.filter(c=>!c.gone&&!past(c)).map(c=>c.n);window.clsName=nm;
 const hot=typeof claude!=='undefined'&&claude.hot;
