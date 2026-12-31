@@ -2,8 +2,8 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
 <title>Study Desk for law school</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Besley:wght@500;600;700&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=myb4m6rz">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Condensed:wght@400;500;600&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css?v=myb4zr80">
 <style>
 :root{--gold:#f3c14b}
 body{min-height:100dvh;display:grid;grid-template-columns:1.35fr 1fr}
@@ -33,8 +33,8 @@ body{min-height:100dvh;display:grid;grid-template-columns:1.35fr 1fr}
 .vol:hover,.vol:focus-visible{transform:translateX(9px)}.vol,.vol:hover,.vol[aria-pressed=true]{box-shadow:none}.vol[aria-pressed=true]{transform:translateX(12px) scale(1.03);box-shadow:0 0 0 2px var(--gold)}.vol:active{transform:translateX(12px)}.door{padding-top:28px}.foot{margin-top:26px}}
 @media(max-height:760px) and (min-width:901px){.lib{--k:.82}.vol{height:calc(var(--h)*var(--k,1))}.vol b{font-size:17px}}
 @media(prefers-reduced-motion:reduce){.vol{transition:none}}
-</style></head><body>
-<div class="say"><div class="seal"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22.500"/><circle cx="24" cy="24" r="19"/><path d="M24 12v23M18.500 35h11M14 16.500h20M24 12.500v0M14 16.500l-4 9.500h8zM34 16.500l-4 9.500h8zM10 26a4 3 0 0 0 8 0M30 26a4 3 0 0 0 8 0"/></svg><div>Study Desk<small>The student’s hub for law school</small></div></div>
+</style><link rel="stylesheet" href="front.css?v=myb4zr80"></head><body>
+<div class="say"><div class="room"></div><div class="seal"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22.500"/><circle cx="24" cy="24" r="19"/><path d="M24 12v23M18.500 35h11M14 16.500h20M24 12.500v0M14 16.500l-4 9.500h8zM34 16.500l-4 9.500h8zM10 26a4 3 0 0 0 8 0M30 26a4 3 0 0 0 8 0"/></svg><div>Study Desk<small>The student’s hub for law school</small></div></div>
 <div class="mid" id="mid" aria-live="polite"></div>
 <div class="lib" role="group" aria-label="First-year books"></div><div class="shelf0"></div></div>
 <div class="door"><form id="f" novalidate><h2 id="h"></h2><p class="sub" id="s" style="margin:0"></p>
@@ -45,9 +45,11 @@ body{min-height:100dvh;display:grid;grid-template-columns:1.35fr 1fr}
 <button class="pri" id="go"></button><div class="row" style="justify-content:space-between"><button type="button" class="link" id="a"></button><button type="button" class="link" id="b">Forgot password</button></div></form>
 <div class="foot"><button type="button" class="link" data-i="in">What’s inside</button><button type="button" class="link" data-i="pr">Privacy</button></div></div>
 <dialog id="info"></dialog>
-<script src="supabase.js?v=myb4m6rz"></script><script src="config.js?v=myb4m6rz"></script>
+<script src="room.js?v=myb4zr80"></script><script src="supabase.js?v=myb4zr80"></script><script src="config.js?v=myb4zr80"></script>
 <script>
 const $=i=>document.getElementById(i);
+/* The front door shows the same reading room. Claret until you are inside and your own colour loads; the windows match the hour. */
+(function(){try{const R=document.documentElement,H=new Date().getHours();R.dataset.room=localStorage.getItem('desk_room')||'claret';R.dataset.tod=H<5?'night':H<12?'morning':H<17?'afternoon':H<21?'evening':'night';const r=document.querySelector('.room');if(r&&typeof ROOM==='function')r.innerHTML=ROOM()}catch(e){}})();
 if(!DESK.url){$('f').innerHTML='<h2>Opening soon</h2><p class="sub">Sign-ups are being set up. Check back shortly.</p>'}
 const sb=supabase.createClient(DESK.url||'https://example.invalid',DESK.key||'none'),here=location.href.split(/[?#]/)[0];
 /* Only lines with a source we could check. */
@@ -61,7 +63,7 @@ const Q=[
 const B=[['Contracts','#1f4a94',300,10,76,'Which promises will a court make you keep?'],['Torts','#a3361a',268,9,68,'Someone got hurt. Who has to pay for it, and why?'],['Civil Procedure','#1a633f',330,11,86,'How does a lawsuit move from the first filing to the final judgment?'],['Property','#7440b5',284,9,72,'Who owns it, who can use it, and who can keep others out?'],['Constitutional Law','#8b1c30',346,12,93,'What may the government do, and what stops it?'],['Criminal Law','#0c6170',306,10,80,'What makes an act a crime, and what does the state have to prove?'],['Legal Research and Writing','#76470f',322,13,99,'Find the law, then explain it so a judge agrees with you.']];
 let qi=Math.floor(Date.now()/864e5)%Q.length,open=-1;const mid=$('mid'),lib=document.querySelector('.lib');
 const quote=()=>{mid.innerHTML=`<button type="button" aria-label="Show another quote"><q>“${Q[qi][0]}”</q><cite>${Q[qi][1]}</cite><span class="nx">Tap for another</span></button>`;mid.firstChild.onclick=()=>{qi=(qi+1)%Q.length;quote();mid.firstChild.focus({preventScroll:true})}};
-lib.innerHTML=B.map(([n,c,h,w,m],i)=>`<button type="button" class="vol" data-b="${i}" aria-pressed="false" aria-label="${n}" style="--c:${c};--h:${h}px;--w:${w};--m:${m}%"><i></i><b>${n.replace('Research and','Research <br>and')}</b><i></i></button>`).join('');
+lib.innerHTML=B.map(([n,c,h,w,m],i)=>`<button type="button" class="vol" data-b="${i}" aria-pressed="false" aria-label="${n}" style="--i:${i};--c:${c};--h:${h}px;--w:${w};--m:${m}%"><i></i><b>${n.replace('Research and','Research <br>and')}</b><i></i></button>`).join('');
 const pull=i=>{open=i===open?-1:i;lib.querySelectorAll('.vol').forEach((v,k)=>v.setAttribute('aria-pressed',k===open));if(open<0)return quote();
   const b=B[open];mid.innerHTML=`<div class="about"><h3>${b[0]}</h3><p>${b[5]}</p><div class="row"><button type="button" id="want">Start with this class</button><button type="button" id="putback">Put it back</button></div></div>`;
   $('putback').onclick=()=>pull(open);$('want').onclick=()=>{try{localStorage.setItem('desk_want',b[0])}catch(e){}if(DESK.url){show('up');$('s').textContent=b[0]+' will be on your shelf when you get in. '+$('s').textContent}$('e').focus();$('f').scrollIntoView({behavior:'smooth',block:'center'})}};
