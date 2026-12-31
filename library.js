@@ -7,7 +7,7 @@ const all=k=>k==='fl'?Object.values(D().fl).filter(f=>!f.del):Object.values(D()[
 const ago=t=>{const s=(Date.now()-t)/1000;return s<90?'just now':s<3600?Math.round(s/60)+' min ago':s<86400?Math.round(s/3600)+' h ago':new Date(t).toLocaleDateString([],{month:'short',day:'numeric'})};
 const chip=c=>`<span class="cchip" style="--c:${col(c)}">${esc(nm(c))}</span>`;
 const redraw=()=>A().draw(),tidy=s=>String(s||'').replace(/\s+/g,' ').trim();
-const live=()=>A().bySem(A().classes()).filter(c=>c.on);
+const live=()=>A().byName(A().classes()).filter(c=>c.on);
 /* the class meeting now, or the last one worked on, so a new note starts in the right place */
 function likely(){const t=A().today(),h=siteNow().toTimeString().slice(0,5),e=A().on(t).find(e=>e.type==='class'&&e.start&&e.start<=h&&(e.end2||'23:59')>=h);if(e)return e.cls;const l=all('nt').concat(all('cb')).sort((a,b)=>b.ts-a.ts)[0];return l&&D()&&A().classes().some(c=>c.n===l.cls&&!A().past(c))?l.cls:(live().find(c=>!A().past(c))||{}).n||''}
 const filt=(cur,id)=>`<select id="${id}" aria-label="Class">${A().clsOpts(cur,'All classes')}</select>`;

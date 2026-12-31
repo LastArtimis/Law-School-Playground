@@ -426,10 +426,13 @@ const RULES=[
 ["p10","Prof. Resp.","Misconduct (Model Rule 8.4(c))","It is professional misconduct for a lawyer to engage in conduct involving dishonesty, fraud, deceit or misrepresentation."],
 ["p11","Prof. Resp.","Attorney-client privilege","The attorney-client privilege protects confidential communications between a lawyer and a client made for the purpose of obtaining or providing legal advice."]
 ].map(([id,subj,title,text])=>({id:"b-"+id,subj,title,text,builtin:true}));
+/* the site around this game knows the class names; alone, the short forms are spelled out here */
+const CN=n=>{try{if(parent!==window&&parent.APP)return parent.APP.nm(n)}catch(e){}return({"Civ Pro":"Civil Procedure I","Crim":"Criminal Law","Prof. Resp.":"Professional Responsibility"})[n]||n};
+const byCN=l=>l.slice().sort((a,b)=>CN(a).localeCompare(CN(b)));
 const SUBJ=["Torts","Civ Pro","Contracts","Crim","Prof. Resp."];
 const MYCLASSES=["Torts","Rules & Reasoning: Advanced Torts","Civ Pro I","Professional Responsibility","Contracts","Criminal Law","Other"];
 const SOURCES=[
-["Law terms",[["mix","All law terms"],["torts","Torts terms"],["civpro","Civ Pro terms"],["contracts","Contracts terms"],["crim","Criminal law terms"],["pr","Professional Responsibility terms"],["irac","IRAC words and transitions"]]],
+["Law terms",[["mix","All law terms"],["civpro","Civil Procedure terms"],["contracts","Contracts terms"],["crim","Criminal Law terms"],["pr","Professional Responsibility terms"],["torts","Torts terms"],["irac","IRAC words and transitions"]]],
 ["Exam writing",[["sent","Exam sentences"],["rules","Rule statements"],["mem","Memorize a rule"]]],
 ["Foundations",[["home","Home row"],["top","Home and top rows"],["bottom","Bottom row"],["nums","Numbers, rule cites and symbols"],["cites","Case citations"]]],
 ["From your mistakes",[["weakkeys","My weak keys"],["weakwords","My missed words"]]]];
@@ -635,14 +638,14 @@ if(FRAMED){
     (e.data.rules||[]).forEach(r=>{if(!RULES.some(x=>x.id===r.id)){RULES.push({...r,builtin:true});if(!SUBJ.includes(r.subj))SUBJ.push(r.subj)}});
     const o=e.data.state;if(o&&Array.isArray(o.history)&&(o.ts||0)>(S.ts||0)&&!(T&&T.started&&!T.done)){Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,{...clone(DEF),...o,settings:{...clone(DEF).settings,...(o.settings||{})}});Object.assign(st,S.settings);S.settings=st;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(x){}boot()}
     else if(S.history.length&&(!o||(S.ts||0)>(o.ts||0)))parent.postMessage({blt:"save",state:S},"*");
-    seg($("#rFilter"),[["All","All"],["Mine","Mine"],...SUBJ.map(s=>[s,s])],()=>rFilter,v=>{rFilter=v;renderRules()});fillRulePick();if(view==="rules")renderRules()});
+    seg($("#rFilter"),[["All","All"],["Mine","Mine"],...byCN(SUBJ).map(s=>[s,CN(s)])],()=>rFilter,v=>{rFilter=v;renderRules()});fillRulePick();if(view==="rules")renderRules()});
 }
 
 /* ---------- toolbar ---------- */
 const srcSel=$("#src");
 srcSel.innerHTML=SOURCES.map(([g,items])=>`<optgroup label="${esc(g)}">${items.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join("")}</optgroup>`).join("");
 let paintLen,paintMode,paintLvl;
-function fillRulePick(){const sel=$("#rulePick");const groups=[["My rules",S.mine],...SUBJ.map(s=>[s,RULES.filter(r=>r.subj===s)])].filter(g=>g[1].length);sel.innerHTML=groups.map(([g,rs])=>`<optgroup label="${esc(g)}">${rs.map(r=>`<option value="${esc(r.id)}">${esc(r.title)}${S.mastery[r.id]?" ("+S.mastery[r.id]+"/4)":""}</option>`).join("")}</optgroup>`).join("");if(!ruleById(st.rule))st.rule=allRules()[0].id;sel.value=st.rule}
+function fillRulePick(){const sel=$("#rulePick");const groups=[["My rules",S.mine],...byCN(SUBJ).map(s=>[CN(s),RULES.filter(r=>r.subj===s)])].filter(g=>g[1].length);sel.innerHTML=groups.map(([g,rs])=>`<optgroup label="${esc(g)}">${rs.map(r=>`<option value="${esc(r.id)}">${esc(r.title)}${S.mastery[r.id]?" ("+S.mastery[r.id]+"/4)":""}</option>`).join("")}</optgroup>`).join("");if(!ruleById(st.rule))st.rule=allRules()[0].id;sel.value=st.rule}
 function syncToolbar(){srcSel.value=st.src;const mem=st.src==="mem";$("#lenCtl").hidden=mem||(st.src==="rules"&&false);$("#modeCtl").hidden=mem;$("#ruleCtl").hidden=!mem;$("#lvlCtl").hidden=!mem;if(mem)fillRulePick();paintLen&&paintLen();paintMode&&paintMode();paintLvl&&paintLvl()}
 srcSel.onchange=()=>{st.src=srcSel.value;save();syncToolbar();newTest()};
 paintLen=seg($("#len"),LENS,()=>st.len,v=>{st.len=v;save();newTest()});
@@ -670,8 +673,10 @@ document.querySelector("nav").onclick=e=>{const b=e.target.closest("button");if(
 
 /* ---------- rules view ---------- */
 let rFilter="All";
-const subjOpts=MYCLASSES.map(c=>`<option>${esc(c)}</option>`).join("");$("#fSubj").innerHTML=subjOpts;$("#bSubj").innerHTML=subjOpts;
-seg($("#rFilter"),[["All","All"],["Mine","Mine"],...SUBJ.map(s=>[s,s])],()=>rFilter,v=>{rFilter=v;renderRules()});
+function subjFill(){let o="";try{if(parent!==window&&parent.APP)o=parent.APP.clsOpts("")}catch(e){}if(!o)o=MYCLASSES.map(c=>`<option>${esc(c)}</option>`).join("");else o+="<option>Other</option>";["#fSubj","#bSubj"].forEach(i=>{const e=$(i),v=e.value;e.innerHTML=o;if(v)subjSet(e,v)})}
+function subjSet(e,v){if(![...e.options].some(o=>o.value===v))e.add(new Option(CN(v),v));e.value=v}
+subjFill();["#fSubj","#bSubj"].forEach(i=>$(i).addEventListener("focus",subjFill));
+seg($("#rFilter"),[["All","All"],["Mine","Mine"],...byCN(SUBJ).map(s=>[s,CN(s)])],()=>rFilter,v=>{rFilter=v;renderRules()});
 $("#rSearch").oninput=()=>renderRules();
 let editing=null,delArm=null;
 function renderRules(){
@@ -681,11 +686,11 @@ function renderRules(){
   $("#addSum").textContent=S.mine.length?`Add your own rules (${S.mine.length} saved)`:"Add your own rules";
   const list=$("#ruleList");
   if(!rs.length){list.innerHTML=`<div class="panel empty" style="grid-column:1/-1">${rFilter==="Mine"&&!q?"You have not added any rules yet. Open “Add your own rules” above and paste your professors' rule statements.":"No rules match that search."}</div>`;return}
-  list.innerHTML=rs.map(r=>{const m=S.mastery[r.id]||0;return `<article class="panel rule" data-id="${esc(r.id)}"><div class="rmeta"><span class="tag${r.builtin?"":" mine"}">${esc(r.subj)}</span><span class="pips" title="Memory level ${m} of 4">${[1,2,3,4].map(i=>`<i class="${i<=m?"on":""}"></i>`).join("")}</span><span>${m?["","Typed","First letters","Blanks","From memory"][m]:"Not started"}</span></div><h4>${esc(r.title)}</h4><p>${esc(r.text)}</p><div class="racts"><button class="btn sm pri" data-a="mem">Memorize${m&&m<4?" (level "+(m+1)+")":""}</button><button class="btn sm" data-a="type">Type it</button>${r.builtin?"":`<button class="btn sm" data-a="edit">Edit</button><button class="btn sm warn" data-a="del">${delArm===r.id?"Confirm delete":"Delete"}</button>`}</div></article>`}).join("");
+  list.innerHTML=rs.map(r=>{const m=S.mastery[r.id]||0;return `<article class="panel rule" data-id="${esc(r.id)}"><div class="rmeta"><span class="tag${r.builtin?"":" mine"}">${esc(CN(r.subj))}</span><span class="pips" title="Memory level ${m} of 4">${[1,2,3,4].map(i=>`<i class="${i<=m?"on":""}"></i>`).join("")}</span><span>${m?["","Typed","First letters","Blanks","From memory"][m]:"Not started"}</span></div><h4>${esc(r.title)}</h4><p>${esc(r.text)}</p><div class="racts"><button class="btn sm pri" data-a="mem">Memorize${m&&m<4?" (level "+(m+1)+")":""}</button><button class="btn sm" data-a="type">Type it</button>${r.builtin?"":`<button class="btn sm" data-a="edit">Edit</button><button class="btn sm warn" data-a="del">${delArm===r.id?"Confirm delete":"Delete"}</button>`}</div></article>`}).join("");
 }
 $("#ruleList").onclick=e=>{const b=e.target.closest("button");if(!b)return;const id=b.closest(".rule").dataset.id;const r=ruleById(id);if(!r)return;const a=b.dataset.a;
   if(a==="mem"||a==="type"){st.src="mem";st.rule=id;st.lvl=a==="type"?1:Math.min(4,(S.mastery[id]||0)+1);save();syncToolbar();go("type");newTest()}
-  else if(a==="edit"){editing=id;$("#fTitle").value=r.title;$("#fSubj").value=r.subj;$("#fText").value=r.text;$("#formH").textContent="Edit rule";$("#fSave").textContent="Save changes";$("#fCancel").hidden=false;$("#addBox").open=true;$("#addBox").scrollIntoView({behavior:"smooth",block:"start"});$("#fTitle").focus()}
+  else if(a==="edit"){editing=id;$("#fTitle").value=r.title;subjSet($("#fSubj"),r.subj);$("#fText").value=r.text;$("#formH").textContent="Edit rule";$("#fSave").textContent="Save changes";$("#fCancel").hidden=false;$("#addBox").open=true;$("#addBox").scrollIntoView({behavior:"smooth",block:"start"});$("#fTitle").focus()}
   else if(a==="del"){if(delArm===id){S.mine=S.mine.filter(x=>x.id!==id);delete S.mastery[id];delArm=null;save();toast("Rule deleted");}else{delArm=id;setTimeout(()=>{if(delArm===id){delArm=null;renderRules()}},4000)}renderRules()}};
 function resetForm(){editing=null;$("#ruleForm").reset();$("#formH").textContent="One rule";$("#fSave").textContent="Save rule";$("#fCancel").hidden=true}
 $("#fCancel").onclick=resetForm;

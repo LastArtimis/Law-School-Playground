@@ -124,7 +124,7 @@ const tag=x=>`<span class="wrk k-${x.k}">${esc(x.n)}</span>`;
 const nice=t=>new Date(t).toLocaleDateString([],{month:'short',day:'numeric'});
 
 function home(){
-  const dr=drafts(),hs=styles(),cl=A().classes(),now=cl.filter(c=>!A().past(c)).concat(cl.filter(c=>A().past(c)&&(wr().pref[c.n]||hs.some(s=>s.cls===c.n&&s.ready))));
+  const dr=drafts(),hs=styles(),cl=A().byName(A().classes()),now=cl.filter(c=>!A().past(c)).concat(cl.filter(c=>A().past(c)&&(wr().pref[c.n]||hs.some(s=>s.cls===c.n&&s.ready))));
   return hero('Writing hub','Pick what you are writing. You get the structure that fits it, how to write each part, and a place to practice.')+
   `<h3 class="wrh">What are you writing?</h3><div class="wrg">${UO.map(k=>`<button class="wrc" data-wr="use" data-id="${k}" style="--c:${U[k].c}"><b>${U[k].t}</b><span>${U[k].s}</span><em>${U[k].f?'IRAC or CRAC':U[k].ps===PAPER||U[k].ps===NOTE?'An argument in parts':'Sections, with CREAC inside'}</em></button>`).join('')}</div>
   <details class="panel wrd"><summary>Not sure which one you have?</summary><p>Look at the syllabus or the assignment.</p><ul><li>It gives you a story and a clock: <b>a timed exam</b>.</li><li>It gives you a story and a day or more: <b>a take-home exam</b>.</li><li>You choose your own topic and turn in pages: <b>a paper</b>.</li><li>A journal will edit it or publish it: <b>a law review piece</b>.</li><li>It asks what a court would probably do: <b>a memo</b>.</li><li>It asks you to argue for one side: <b>a motion or brief</b>.</li></ul><p>If it still is not clear, ask the professor: “Do you want this written like an exam answer or like a paper?”</p></details>

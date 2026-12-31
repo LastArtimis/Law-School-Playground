@@ -4,7 +4,7 @@
 <meta name="description" content="Flash cards, notes, case briefs, exam practice and a study calendar for law students."><meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#171412" media="(prefers-color-scheme: dark)"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="site.webmanifest"><meta name="apple-mobile-web-app-title" content="Study Desk">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Condensed:wght@400;500;600&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=mybwd9dp">
+<link rel="stylesheet" href="app.css?v=mybwn3e9">
 <style>
 :root{--gold:#f3c14b}
 body{min-height:100dvh;display:grid;grid-template-columns:1.35fr 1fr}
@@ -34,7 +34,7 @@ body{min-height:100dvh;display:grid;grid-template-columns:1.35fr 1fr}
 .vol:hover,.vol:focus-visible{transform:translateX(9px)}.vol,.vol:hover,.vol[aria-pressed=true]{box-shadow:none}.vol[aria-pressed=true]{transform:translateX(12px) scale(1.03);box-shadow:0 0 0 2px var(--gold)}.vol:active{transform:translateX(12px)}.door{padding-top:28px}.foot{margin-top:26px}}
 @media(max-height:760px) and (min-width:901px){.lib{--k:.82}.vol{height:calc(var(--h)*var(--k,1))}.vol b{font-size:17px}}
 @media(prefers-reduced-motion:reduce){.vol{transition:none}}
-</style><link rel="stylesheet" href="front.css?v=mybwd9dp"></head><body>
+</style><link rel="stylesheet" href="front.css?v=mybwn3e9"></head><body>
 <div class="say" role="region" aria-label="About Study Desk"><div class="room"></div><div class="seal"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22.500"/><circle cx="24" cy="24" r="19"/><path d="M24 12v23M18.500 35h11M14 16.500h20M24 12.500v0M14 16.500l-4 9.500h8zM34 16.500l-4 9.500h8zM10 26a4 3 0 0 0 8 0M30 26a4 3 0 0 0 8 0"/></svg><div>Study Desk<small>The student’s hub for law school</small></div></div>
 <div class="mid" id="mid" aria-live="polite"></div>
 <div class="lib" role="group" aria-label="First-year books"></div><div class="shelf0"></div></div>
@@ -47,7 +47,7 @@ body{min-height:100dvh;display:grid;grid-template-columns:1.35fr 1fr}
 <button class="pri" id="go"></button><div class="row" style="justify-content:space-between"><button type="button" class="link" id="a"></button><button type="button" class="link" id="b">Forgot password</button></div></form>
 <div class="foot"><button type="button" class="link" data-i="in">What’s inside</button><a class="link" href="legal.html#terms">Terms</a><a class="link" href="legal.html#privacy">Privacy</a><a class="link" href="legal.html#ai">Built with AI</a></div><p class="lgs">A study aid only. It can be wrong and is not legal advice. You use it at your own risk under the Terms.</p></div>
 <dialog id="info"></dialog>
-<script src="room.js?v=mybwd9dp"></script><script src="supabase.js?v=mybwd9dp"></script><script src="config.js?v=mybwd9dp"></script>
+<script src="room.js?v=mybwn3e9"></script><script src="supabase.js?v=mybwn3e9"></script><script src="config.js?v=mybwn3e9"></script>
 <script>
 const $=i=>document.getElementById(i);
 /* The front door shows the same reading room. Claret until you are inside and your own colour loads; the windows match the hour. */
@@ -59,7 +59,7 @@ const Q=[
 ['He who is not courageous enough to take risks will accomplish nothing in life.','Muhammad Ali'],
 ['I hated every minute of it. But I said to myself, “Suffer now, and live the rest of your life as a champion.”','Muhammad Ali'],
 ['We are what we repeatedly do. Excellence, then, is not an act but a habit.','Will Durant'],
-['If there is no struggle, there is no progress.','Frederick Douglass'],
+['If there is no struggle there is no progress.','Frederick Douglass'],
 ['Fight for the things that you care about, but do it in a way that will lead others to join you.','Justice Ruth Bader Ginsburg'],
 ['Amateurs wait for inspiration, the rest of us get up every day and go to work.','Stephen King, quoting Philip Roth']];
 const B=[['Contracts','#1f4a94',300,10,76,'Which promises will a court make you keep?'],['Torts','#a3361a',268,9,68,'Someone got hurt. Who has to pay for it, and why?'],['Civil Procedure','#1a633f',330,11,86,'How does a lawsuit move from the first filing to the final judgment?'],['Property','#7440b5',284,9,72,'Who owns it, who can use it, and who can keep others out?'],['Constitutional Law','#8b1c30',346,12,93,'What may the government do, and what stops it?'],['Criminal Law','#0c6170',306,10,80,'What makes an act a crime, and what does the state have to prove?'],['Legal Research and Writing','#76470f',322,13,99,'Find the law, then explain it so a judge agrees with you.']];

@@ -1055,3 +1055,6 @@ button:not(.book):not(.tx):not(:disabled):active{transform:scale(.97)}
 @media(max-width:860px){.sybar{bottom:calc(66px + env(safe-area-inset-bottom,0px))}}
 @media(max-width:560px){.sya{grid-template-columns:1fr 1fr}.sya input[type=time]{grid-column:1/-1}.sybar .row button{flex:1 1 auto}}
 @media(max-width:640px){.sybar:has([type=checkbox]){position:static;box-shadow:none}}
+
+/* one class menu, the same on every page */
+.cpk{display:inline-flex;align-items:center;gap:10px;margin:0 0 14px;max-width:100%;font-weight:600;font-size:14px}.cpk select{margin:0;min-width:0;width:auto;max-width:min(320px,70vw);min-height:44px}.calbar .cpk{margin:0}#classes{display:block;overflow:visible}
