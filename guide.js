@@ -49,6 +49,7 @@ const C=[
   {s:'.tdls,#v-calendar .emp,.tdp',t:'Sorted for you',b:'To-dos are grouped and colored by class. Tick one when it is done, or swipe it to the right on a phone.'}]},
  {id:'notes',t:'Take class notes',d:'They save as you type.',st:()=>n('nt')?pl(n('nt'),'note'):'',at:go('notes'),steps:[
   {s:'[data-m=nnew]',t:'Start a note',b:'Pick the class and write. Headings, bold, highlights and lists are along the top. There is no save button because it saves by itself.'},
+  {s:'.etb,[data-m=nnew]',t:'Write like a regular document',b:'Undo and redo are the two arrows at the top left. Select words to format them, link them or make a flash card. On a computer you can also right click. The plus sign adds a table, a chart or a checklist.'},
   {s:'[data-m=nup]',t:'Bring in old notes',b:'Upload a Word file and it becomes a note you can edit.'},
   {s:'#nQ',t:'Search them all',b:'It looks inside every note, not only the titles.'}]},
  {id:'briefs',t:'Brief your cases',d:'Your own template, in your own order.',st:()=>n('cb')?pl(n('cb'),'brief'):'',at:go('briefs'),steps:[

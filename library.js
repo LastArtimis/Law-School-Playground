@@ -18,48 +18,54 @@ const P={notes:'<path d="M6 3.500h9l4 4V20.500H6zM15 3.500v4h4M9 12h7M9 16h7"/>'
 const ICO=Object.fromEntries(Object.entries(P).map(([k,v])=>[k,svg(v)]));
 
 /* ---------- safe formatted text: only these tags survive, with no attributes except web links ---------- */
-const OKT=new Set('H2 H3 H4 P DIV BR UL OL LI B STRONG I EM U MARK BLOCKQUOTE A TABLE TBODY THEAD TR TD TH HR'.split(' ')),GONE=new Set('SCRIPT STYLE TITLE HEAD META LINK IFRAME OBJECT SVG MATH TEMPLATE NOSCRIPT TEXTAREA SELECT BUTTON INPUT'.split(' '));
+const OKT=new Set('H2 H3 H4 P DIV BR UL OL LI B STRONG I EM U MARK BLOCKQUOTE A TABLE TR TD TH HR S'.split(' ')),GONE=new Set('SCRIPT STYLE TITLE HEAD META LINK IFRAME OBJECT SVG MATH TEMPLATE NOSCRIPT TEXTAREA SELECT BUTTON INPUT'.split(' '));
 function clean(h){
   const doc=new DOMParser().parseFromString('<body>'+String(h||'')+'</body>','text/html');
   const go=n=>{let o='';n.childNodes.forEach(c=>{
     if(c.nodeType===3){o+=esc(c.nodeValue);return}if(c.nodeType!==1)return;let t=c.tagName.toUpperCase();if(GONE.has(t))return;let x=go(c);
-    if(t==='H1')t='H2';if(t==='H5'||t==='H6')t='H4';
-    if(t==='SPAN'||t==='FONT'){const s=c.style;if(/^(bold|[6-9]00)$/.test(s.fontWeight)&&x.trim())x='<b>'+x+'</b>';if(s.fontStyle==='italic'&&x.trim())x='<i>'+x+'</i>';if(/underline/.test(s.textDecoration)&&x.trim())x='<u>'+x+'</u>';const b=s.backgroundColor;if(b&&!/^(transparent|white|initial|inherit|rgba\(0, 0, 0, 0\)|rgb\(255, 255, 255\))$/.test(b)&&x.trim())x='<mark>'+x+'</mark>';o+=x;return}
+    if(t==='FIGURE'&&c.hasAttribute('data-ch')){try{o+=`<figure class="ech" data-ch="${esc(JSON.stringify(window.Editor.chart(c.getAttribute('data-ch'))))}"></figure>`}catch(e){}return}if(t==='STRIKE'||t==='DEL')t='S';if(t==='H1')t='H2';if(t==='H5'||t==='H6')t='H4';
+    if(t==='SPAN'||t==='FONT'){const s=c.style;if(/^(bold|[6-9]00)$/.test(s.fontWeight)&&x.trim())x='<b>'+x+'</b>';if(s.fontStyle==='italic'&&x.trim())x='<i>'+x+'</i>';if(/underline/.test(s.textDecoration)&&x.trim())x='<u>'+x+'</u>';if(/line-through/.test(s.textDecoration)&&x.trim())x='<s>'+x+'</s>';const b=s.backgroundColor;if(b&&!/^(transparent|white|initial|inherit|rgba\(0, 0, 0, 0\)|rgb\(255, 255, 255\))$/.test(b)&&x.trim())x='<mark>'+x+'</mark>';o+=x;return}
     if(t==='B'&&/normal|400/.test(c.style.fontWeight)){o+=x;return}
     if(!OKT.has(t)){o+=x;return}
     if(t==='BR'||t==='HR'){o+='<'+t.toLowerCase()+'>';return}
-    if(t==='A'){const u=c.getAttribute('href')||'';o+=/^https?:\/\//i.test(u)?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${x}</a>`:x;return}
-    t=t.toLowerCase();o+=`<${t}>${x}</${t}>`});return o};
+    if(t==='A'){const u=c.getAttribute('href')||'';o+=/^(https?:\/\/|mailto:)/i.test(u)?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${x}</a>`:x;return}
+    if(t==='TABLE'){if(!/<t[dh][ >]/.test(x))o+=x;else o+='<table><tbody>'+x+'</tbody></table>';return}
+    const k=c.className||'',cl=t==='MARK'&&/^[gbp]$/.test(k)?k:t==='UL'&&k==='ck'?k:[t==='LI'&&/\bdn\b/.test(k)&&'dn',/^(P|DIV|H2|H3|H4|LI|BLOCKQUOTE)$/.test(t)&&(/\btc\b/.test(k)||c.style.textAlign==='center')&&'tc'].filter(Boolean).join(' ');
+    t=t.toLowerCase();o+=`<${t}${cl?` class="${cl}"`:''}>${x}</${t}>`});return o};
   return go(doc.body)}
-const words=h=>{const d=document.createElement('div');d.innerHTML=clean(h).replace(/<(\/?(p|div|li|h\d|tr|br|td|blockquote))[ >]/g,' <$1>');return tidy(d.textContent)};
+const words=h=>{const d=document.createElement('div');d.innerHTML=clean(h).replace(/<figure[^>]*data-ch="([^"]*)"><\/figure>/g,(m,j)=>{try{const t=document.createElement('textarea');t.innerHTML=j;const c=JSON.parse(t.value);return ' '+esc([c.t].concat(c.r.map(x=>x[0])).join(' '))+' '}catch(e){return' '}}).replace(/<(\/?(p|div|li|h\d|tr|br|td|blockquote))[ >]/g,' <$1>');return tidy(d.textContent)};
 const memo=new Map();const text=n=>{const k=n.id+n.ts;let m=memo.get(n.id);if(!m||m.k!==k){m={k,x:words(n.h)};memo.set(n.id,m)}return m.x};
 /* formatted text to the simple blocks the Word, PDF and Google Doc writers use */
 function blocks(h){const d=document.createElement('div');d.innerHTML=clean(h);const o=[];
-  const inl=n=>{let s='';n.childNodes.forEach(c=>{if(c.nodeType===3)s+=c.nodeValue;else if(c.tagName==='BR')s+='\n';else if(/^(UL|OL)$/.test(c.tagName))return;else{const x=inl(c);s+=/^(B|STRONG|MARK)$/.test(c.tagName)&&x.trim()&&!/\*\*/.test(x)?'**'+x.trim()+'**'+(/\s$/.test(x)?' ':''):x}});return s};
+  const inl=n=>{let s='';n.childNodes.forEach(c=>{if(c.nodeType===3)s+=c.nodeValue;else if(c.tagName==='BR')s+='\n';else if(c.tagName==='A'&&c.textContent.trim())s+='\uE000'+c.getAttribute('href')+'\uE001'+c.textContent+'\uE002';else if(/^(UL|OL)$/.test(c.tagName))return;else{const x=inl(c);s+=/^(B|STRONG|MARK)$/.test(c.tagName)&&x.trim()&&!/\*\*|\uE000/.test(x)?'**'+x.trim()+'**'+(/\s$/.test(x)?' ':''):x}});return s};
   const push=(k,s)=>s.split('\n').forEach(x=>{if(tidy(x))o.push({k,x:tidy(x)})});
   const go=n=>{let buf='';const fl=()=>{push('p',buf);buf=''};n.childNodes.forEach(c=>{
     if(c.nodeType===3){buf+=c.nodeValue;return}const t=c.tagName;
     if(/^H[234]$/.test(t)){fl();push(t==='H2'?'h2':'h3',inl(c).replace(/\*\*/g,''))}
-    else if(/^(UL|OL)$/.test(t)){fl();[...c.children].forEach(li=>{push('li',inl(li));li.querySelectorAll(':scope>ul,:scope>ol').forEach(u=>go({childNodes:[u]}))})}
-    else if(t==='TR'){fl();push('p',[...c.children].map(x=>tidy(inl(x))).join('  |  '))}
-    else if(/^(P|DIV|BLOCKQUOTE|TABLE|TBODY|THEAD)$/.test(t)){fl();go(c)}
+    else if(/^(UL|OL)$/.test(t)){fl();[...c.children].forEach(li=>{{const m=o.length;push('li',(t==='UL'&&c.className==='ck'?(/\bdn\b/.test(li.className)?'☑ ':'☐ '):'')+inl(li));if(t==='OL'&&o[m])o[m].n=[...c.children].indexOf(li)+1}li.querySelectorAll(':scope>ul,:scope>ol').forEach(u=>go({childNodes:[u]}))})}
+    else if(t==='TABLE'){fl();const w=[...c.rows].map(r=>[...r.cells].map(x=>tidy(inl(x))));if(w.length)o.push({k:'tb',x:w.map(r=>r.join('  |  ')).join('\n')||'table',rows:w,hd:!!c.rows[0].querySelector('th')})}
+    else if(t==='FIGURE'){fl();try{const g=window.Editor.chart(c.getAttribute('data-ch')),v=x=>g.u==='$'?'$'+x:x+g.u,w=g.r.map(x=>[x[0],v(x[1])]);if(g.t)push('h3',g.t);o.push({k:'tb',x:w.map(r=>r.join('  |  ')).join('\n'),rows:w})}catch(e){}}
+    else if(t==='HR'){fl();o.push({k:'p',x:'———'})}
+    else if(/^(P|DIV|BLOCKQUOTE)$/.test(t)){fl();go(c)}
     else if(t==='BR')fl();else{const w=document.createElement('div');w.append(c.cloneNode(true));buf+=inl(w)}});fl()};
   go(d);return o}
 
 /* ---------- reading a Word or text file, on this device only ---------- */
-async function readDoc(f){
+async function readDoc(f,rich){
   if(f.size>3e7)throw 'big';
   if(!/\.docx$/i.test(f.name))return (await f.text()).split(/\r?\n/).map(x=>{const h=x.match(/^#+\s+(.*)/),l=x.match(/^\s*[-•*]\s+(.*)/);return h?{k:'h3',x:esc(h[1])}:l?{k:'li',x:esc(l[1])}:{k:'p',x:esc(x)}});
   const b=new Uint8Array(await f.arrayBuffer()),v=new DataView(b.buffer);let e=b.length-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw 'bad';
-  let p=v.getUint32(e+16,true),n=v.getUint16(e+10,true),xml='';
+  let p=v.getUint32(e+16,true),n=v.getUint16(e+10,true),xml='',rels='';
   while(n--){const m=v.getUint16(p+10,true),cs=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),off=v.getUint32(p+42,true),name=new TextDecoder().decode(b.subarray(p+46,p+46+nl));
-    if(name==='word/document.xml'){const s=off+30+v.getUint16(off+26,true)+v.getUint16(off+28,true),raw=b.subarray(s,s+cs);xml=m?await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text():new TextDecoder().decode(raw);break}p+=46+nl+xl+cl}
-  if(!xml)throw 'bad';const doc=new DOMParser().parseFromString(xml,'application/xml'),W='http://schemas.openxmlformats.org/wordprocessingml/2006/main',o=[];
-  for(const q of doc.getElementsByTagNameNS(W,'p')){const one=(n,t)=>n&&n.getElementsByTagNameNS(W,t)[0],pr=[...q.children].find(c=>c.localName==='pPr'),st=one(pr,'pStyle'),sv=st?st.getAttributeNS(W,'val')||'':'';let s='',plain=0,bold=0;
-    for(const r of q.getElementsByTagNameNS(W,'r')){let t='';for(const c of r.children)t+=c.localName==='t'?c.textContent:c.localName==='tab'?' ':c.localName==='br'?'\n':'';if(!t)continue;const rp=[...r.children].find(c=>c.localName==='rPr'),is=k=>{const x=one(rp,k);return!!x&&!/^(0|false|none)$/.test(x.getAttributeNS(W,'val')||'')};let x=esc(t).replace(/\n/g,'<br>');if(t.trim()){if(is('b')){x='<b>'+x+'</b>';bold+=t.length}else plain+=t.length;if(is('i'))x='<i>'+x+'</i>';if(is('u'))x='<u>'+x+'</u>';if(is('highlight'))x='<mark>'+x+'</mark>'}s+=x}
-    s=s.replace(/<\/(b|i|u|mark)>(\s*)<\1>/g,'$2');const bul=/^(<[biu]>)?\s*[•▪◦·]\s*/;if(bul.test(s)){o.push({k:'li',x:s.replace(bul,'$1')});continue}o.push({k:/^(Heading|Title)/i.test(sv)||bold&&!plain&&bold<90&&!one(pr,'numPr')?(/^(Title|Heading1)/i.test(sv)?'h2':'h3'):one(pr,'numPr')||/list/i.test(sv)?'li':'p',x:s})}
-  return o}
-const toHtml=l=>{let o='',u=false;l.forEach(b=>{if((b.k==='li')!==u){u=!u;o+=u?'<ul>':'</ul>'}if(!b.x.trim()&&b.k==='p')return;o+=b.k==='li'?`<li>${b.x}</li>`:b.k==='p'?`<p>${b.x}</p>`:`<${b.k}>${b.x.replace(/<\/?b>/g,'')}</${b.k}>`});return clean(o+(u?'</ul>':''))};
+    if(name==='word/document.xml'||name==='word/_rels/document.xml.rels'){const s=off+30+v.getUint16(off+26,true)+v.getUint16(off+28,true),raw=b.subarray(s,s+cs);const tx=m?await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text():new TextDecoder().decode(raw);if(/rels$/.test(name))rels=tx;else xml=tx}p+=46+nl+xl+cl}
+  if(!xml)throw 'bad';const doc=new DOMParser().parseFromString(xml,'application/xml'),W='http://schemas.openxmlformats.org/wordprocessingml/2006/main',out=[],RL={};let o=out;if(rich&&rels)for(const x of new DOMParser().parseFromString(rels,'application/xml').getElementsByTagName('Relationship'))if(/hyperlink$/.test(x.getAttribute('Type')||''))RL[x.getAttribute('Id')]=x.getAttribute('Target')||'';
+  const tabs=new Map();
+  for(const q of doc.getElementsByTagNameNS(W,'p')){if(rich){let c=null,t=null,x=q.parentNode;while(x&&x.nodeType===1){if(!c&&x.localName==='tc')c=x;if(x.localName==='tbl')t=x;x=x.parentNode}o=out;if(t){if(!tabs.has(t)){const R=[...t.children].filter(x=>x.localName==='tr').map(r=>[...r.children].filter(x=>x.localName==='tc').map(c=>({c,l:[]})));tabs.set(t,R);out.push({k:'tb',x:'table',R})}const ce=[].concat(...tabs.get(t)).find(z=>z.c===c||z.c.contains(q));if(!ce)continue;o=ce.l}}
+    const one=(n,t)=>n&&n.getElementsByTagNameNS(W,t)[0],pr=[...q.children].find(c=>c.localName==='pPr'),st=one(pr,'pStyle'),sv=st?st.getAttributeNS(W,'val')||'':'';let s='',plain=0,bold=0;
+    for(const r of q.getElementsByTagNameNS(W,'r')){let t='';for(const c of r.children)t+=c.localName==='t'?c.textContent:c.localName==='tab'?' ':c.localName==='br'?'\n':'';if(!t)continue;const rp=[...r.children].find(c=>c.localName==='rPr'),is=k=>{const x=one(rp,k);return!!x&&!/^(0|false|none)$/.test(x.getAttributeNS(W,'val')||'')};let x=esc(t).replace(/\n/g,'<br>');if(t.trim()){if(is('b')){x='<b>'+x+'</b>';bold+=t.length}else plain+=t.length;if(is('i'))x='<i>'+x+'</i>';if(is('u'))x='<u>'+x+'</u>';if(is('highlight'))x='<mark>'+x+'</mark>';if(rich){if(is('strike'))x='<s>'+x+'</s>';const h=r.parentNode,u=h.localName==='hyperlink'&&RL[h.getAttribute('r:id')||''];if(u)x=`<a href="${esc(u)}">${x}</a>`}}s+=x}
+    s=s.replace(/<\/(b|i|u|mark|s)>(\s*)<\1>/g,'$2');const bul=/^(<[biu]>)?\s*[•▪◦·]\s*/;if(bul.test(s)){o.push({k:'li',x:s.replace(bul,'$1')});continue}o.push({k:/^(Heading|Title)/i.test(sv)||bold&&!plain&&bold<90&&!one(pr,'numPr')?(/^(Title|Heading1)/i.test(sv)?'h2':'h3'):one(pr,'numPr')||/list/i.test(sv)?'li':'p',x:s})}
+  return out}
+const toHtml=l=>{let o='',u=false;l.forEach(b=>{if((b.k==='li')!==u){u=!u;o+=u?'<ul>':'</ul>'}if(b.k==='tb'){o+='<table>'+b.R.map((r,i)=>'<tr>'+r.map(c=>{const g=i?'td':'th';return`<${g}>${c.l.map(x=>x.x).filter(x=>x.trim()).join('<br>')||'<br>'}</${g}>`}).join('')+'</tr>').join('')+'</table>';return}if(!b.x.trim()&&b.k==='p')return;o+=b.k==='li'?`<li>${b.x}</li>`:b.k==='p'?`<p>${b.x}</p>`:`<${b.k}>${b.x.replace(/<\/?b>/g,'')}</${b.k}>`});return clean(o+(u?'</ul>':''))};
 function pickFile(accept,multi,f){const i=document.createElement('input');i.type='file';i.accept=accept;i.multiple=!!multi;i.onchange=()=>f([...i.files]);i.click()}
 const oops=e=>toast(e==='big'?'That file is too big to turn into a note. Put it in Files instead.':'That file could not be read. Word (.docx) and text files work here.');
 
@@ -75,25 +81,15 @@ function notesView(){
   `<div class="split${n?' has':''}"><div class="lside"><div class="lbar"><input id="nQ" type="search" placeholder="Search your notes" aria-label="Search your notes" value="${esc(N.q)}">${filt(N.cls,'nF')}</div><div class="nlist" id="nL">${noteRows(l)}</div></div><div class="lmain">${n?noteEd(n):blank('notes','Pick a note, or start a new one.')}</div></div>`}
 const noteRows=l=>l.map(nRow).join('')||`<p class="emp">${all('nt').length?'No notes match.':'Your notes will be listed here.'}</p>`;
 const blank=(k,t,b)=>`<div class="blank h-${k}"><p>${t}</p>${b||''}</div>`;
-const TB=[['h','Heading','H'],['b','Bold','<b>B</b>'],['i','Italic','<i>I</i>'],['m','Highlight','<mark>ab</mark>'],['ul','Bullets','•'],['ol','Numbered list','1.'],['q','Quote','“ ”'],['un','Undo','↶']];
+const ED=window.Editor({clean,words:b=>words(b.innerHTML),save:()=>keepBody(),card:t=>{const n=D().nt[N.id];keepBody();A().newCard(n.cls,'',t,n.top||'')}});
 function noteEd(n){return `<div class="paper" style="--c:${col(n.cls)}"><div class="pbar"><button class="sm bk" data-m="nback">All notes</button><select data-n="cls" aria-label="Class">${A().clsOpts(n.cls,'No class')}</select><input data-n="top" placeholder="Topic" aria-label="Topic" value="${esc(n.top||'')}"><input type="date" data-n="d" aria-label="Date" value="${esc(n.d||'')}"></div>
   <input class="ptitle" data-n="t" placeholder="Title" aria-label="Title" value="${esc(n.t||'')}">
-  <div class="tools" role="toolbar" aria-label="Formatting">${TB.map(([k,l,x])=>`<button data-f="${k}" title="${l}" aria-label="${l}">${x}</button>`).join('')}<button data-f="card" class="wide">Make a flash card</button></div>
-  <div class="pbody" id="nB" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note" data-ph="Start typing. Select any words and press Make a flash card to study them later.">${clean(n.h)}</div></div>
-  <div class="row"><button class="sm" data-m="npin">${n.pin?'Unpin':'Pin to top'}</button><button class="sm" data-m="save" data-id="docx">Word file</button><button class="sm" data-m="save" data-id="pdf">PDF</button><button class="sm" data-m="save" data-id="gdoc">Copy for Google Docs</button><button class="sm danger" data-m="ndel">Delete</button></div>`}
+  ${ED.bar()}
+  <div class="pbody" id="nB" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note" data-ph="Start typing. Select any words to format them, link them or make a flash card.">${clean(n.h)}</div></div>
+  <div class="row eft"><button class="sm" data-m="npin">${n.pin?'Unpin':'Pin to top'}</button><button class="sm" data-m="save" data-id="docx">Word file</button><button class="sm" data-m="save" data-id="pdf">PDF</button><button class="sm" data-m="save" data-id="gdoc">Copy for Google Docs</button><button class="sm danger" data-m="ndel">Delete</button><span id="eWc"></span></div>`}
 function setNote(o){const n=D().nt[N.id];if(n)A().put('nt',n.id,Object.assign({},n,o),true)}
 function newNote(cls,o){const id=nid();A().put('nt',id,Object.assign({cls:cls||N.cls||likely(),t:'',top:'',d:A().today(),h:''},o));N.id=id;N.q='';A().go('notes');if(!o)setTimeout(()=>{const t=document.querySelector('#v-notes .ptitle');if(t)t.focus()},50);window.logStudy({write:.05})}
 function keepBody(){const b=$('nB');if(!b)return;const h=clean(b.innerHTML);if(h.length>700000){toast('This note is very long. Start a second note so it keeps saving.');return}setNote({h});const r=document.querySelector('#nL .nrow.on');if(r){const n=D().nt[N.id];r.querySelector('b').textContent=(n.pin?'★ ':'')+noteT(n);r.querySelector('span').textContent=bit(text(n),'')}}
-/* list and heading commands can throw the caret back to the start of the line, so it is put back by counting letters */
-function hold(b,f){const s=getSelection();if(!s.isCollapsed||!b.contains(s.anchorNode))return f();const r=document.createRange();r.setStart(b,0);r.setEnd(s.anchorNode,s.anchorOffset);let n=r.toString().length;f();if(!n)return;const w=document.createTreeWalker(b,4);let t,last;while(t=w.nextNode()){last=t;if(n<=t.length){s.collapse(t,n);return}n-=t.length}if(last)s.collapse(last,last.length)}
-function fmt(k){const b=$('nB');if(!b)return;const s=getSelection();if(!s.rangeCount||!b.contains(s.anchorNode)){b.focus()}
-  const x=(c,v)=>document.execCommand(c,false,v),up=t=>{let e=getSelection().anchorNode;while(e&&e!==b){if(e.tagName===t)return e;e=e.parentNode}return null};
-  if(['ul','ol','h','q'].includes(k))hold(b,()=>{if(k==='ul')x('insertUnorderedList');else if(k==='ol')x('insertOrderedList');else if(k==='h')x('formatBlock',up('H3')?'P':'H3');else x('formatBlock',up('BLOCKQUOTE')?'P':'BLOCKQUOTE')});
-  else if(k==='b')x('bold');else if(k==='i')x('italic');else if(k==='un')x('undo');
-  else if(k==='m'){const m=up('MARK');if(m){m.replaceWith(...m.childNodes);b.normalize()}else if(!getSelection().isCollapsed){const r=getSelection().getRangeAt(0),d=document.createElement('div');d.append(r.cloneContents());x('insertHTML','<mark>'+clean(d.innerHTML).replace(/<\/?(p|div|li|ul|ol|h\d|mark)>/g,m=>/^<\/(p|div|li|h)/.test(m)?' ':'')+'</mark>')}else toast('Select some words first')}
-  else if(k==='card'){const t=tidy(String(getSelection())),n=D().nt[N.id];if(!t||!b.contains(getSelection().anchorNode)){toast('Select the words for the back of the card first');return}keepBody();A().newCard(n.cls,'',t,n.top||'');return}
-  keepBody()}
-
 /* ====================================================================== CASE BRIEFS */
 const SEC={facts:['Facts','What happened, in the order it happened. Mark the facts the court relied on.'],proc:['Procedural history','Who sued, what each court did, and how it got here.'],issue:['Issue','The legal question, with the key facts in it.'],hold:['Holding','The court’s answer, yes or no, and why in one line.'],rule:['Rule of the case','The rule you would carry into an exam.'],reason:['Reasoning','How the court got from the rule to the answer.'],disp:['Disposition','Affirmed, reversed, or sent back.'],comm:['Comments','Questions, and what the professor stressed.'],parties:['Parties','Who they are and which side they are on.'],relief:['Relief sought','What each side wants.'],theory:['Legal theories','The claims and defenses.'],dicta:['Dictum','What the court said but did not need to decide.'],sep:['Concurrence and dissent','Who disagreed and why.'],prof:['Why my professor assigned it','How it fits with the cases around it.'],cls:['In class','Hypotheticals and changes of facts.'],anal:['Analysis','Apply the rule to the facts.'],concl:['Conclusion','']};
 const PRE=[['full','Standard brief',['rule','facts','proc','issue','hold','reason','disp','comm']],['firac','Short brief (FIRAC)',['facts','issue','rule','anal','concl']],['deep','Deep brief',['parties','relief','proc','theory','facts','issue','hold','reason','dicta','sep','rule','prof','cls']]].map(([id,n,s])=>({id,n,secs:s.map(k=>({id:k,h:SEC[k][0],hint:SEC[k][1]}))}));
@@ -240,7 +236,7 @@ const swap=(l,i,j)=>{const a=l.slice(),x=a.splice(i,1)[0];a.splice(j,0,x);return
 function act(m,b){const id=b.dataset.id,i=+b.dataset.i,n=D().nt[N.id],c=curB(),t=B.tpl;({
   to:()=>A().go(id),nnew:()=>newNote(),nopen:()=>{N.id=id;A().go('notes')},nback:()=>{N.id='';redraw()},npin:()=>{A().put('nt',n.id,Object.assign({},n,{pin:n.pin?0:1}));redraw()},
   ndel:()=>{if(!A().sure(b,'Tap again to delete'))return;const o=n;A().drop('nt',n.id);N.id='';redraw();toast('Note deleted','Undo',()=>{A().put('nt',o.id,o);N.id=o.id;redraw()})},
-  nup:()=>pickFile('.docx,.txt,.md',1,async l=>{const w=[];for(const f of l)try{newNote('',{t:f.name.replace(/\.\w+$/,''),h:toHtml(await readDoc(f))});w.push(N.id)}catch(e){oops(e);return}toast(pl(l.length,'note')+' added','Wrong file? Delete',()=>{w.forEach(i=>A().drop('nt',i));N.id='';redraw();toast(w.length>1?'Notes deleted':'Note deleted')})}),
+  nup:()=>pickFile('.docx,.txt,.md',1,async l=>{const w=[];for(const f of l)try{newNote('',{t:f.name.replace(/\.\w+$/,''),h:toHtml(await readDoc(f,1))});w.push(N.id)}catch(e){oops(e);return}toast(pl(l.length,'note')+' added','Wrong file? Delete',()=>{w.forEach(i=>A().drop('nt',i));N.id='';redraw();toast(w.length>1?'Notes deleted':'Note deleted')})}),
   bnew:()=>newBrief(),bopen:()=>{B.id=id;B.tpl=null;B.read=false;A().go('briefs')},bback:()=>{B.id='';redraw()},bmode:()=>{B.read=!!id;redraw()},bstar:()=>{setB({star:c.star?0:1},1);redraw()},
   bdel:()=>{if(!A().sure(b,'Tap again to delete'))return;const o=c;A().drop('cb',o.id);B.id='';redraw();toast('Brief deleted','Undo',()=>{A().put('cb',o.id,o);redraw()})},
   bcard:()=>{const r=ruleOf(c);if(!r){toast('Write the rule first');return}A().newCard(c.cls,'What is the rule from '+bT(c)+'?',r,c.top||'Cases')},
@@ -258,13 +254,13 @@ function act(m,b){const id=b.dataset.id,i=+b.dataset.i,n=D().nt[N.id],c=curB(),t
 }[m]||(()=>{}))()}
 const lines=x=>String(x).split('\n').map(tidy).filter(Boolean).map(t=>/^[•*-]\s/.test(t)?{k:'li',x:t.slice(2)}:{k:'p',x:t});
 const briefBlocks=b=>(b.secs||[]).filter(s=>s.x.trim()).flatMap(s=>[{k:'h3',x:s.h}].concat(lines(s.x)));
-function click(e){const f=e.target.closest('[data-f]');if(f){fmt(f.dataset.f);return}const a=e.target.closest('.pbody a');if(a&&(e.ctrlKey||e.metaKey||!a.closest('[contenteditable=true]')))return;const b=e.target.closest('[data-m]');if(b)act(b.dataset.m,b)}
+function click(e){const f=e.target.closest('[data-f]');if(f){if(!f.closest('#eBub,#eMenu'))ED.fmt(f.dataset.f,f);return}const b=e.target.closest('[data-m]');if(b)act(b.dataset.m,b)}
 const grow=t=>{t.style.height='auto';t.style.height=Math.max(64,t.scrollHeight+2)+'px'};
 function input(e){const t=e.target,d=t.dataset,ch=e.type==='change',keep=(id,f)=>{const p=t.selectionStart;f();const x=$(id);if(x&&document.activeElement!==x){x.focus();x.setSelectionRange(p,p)}};
   /* a redraw makes the box being typed in report one last change, after things may have moved. Every edit already arrived as an input, so late ones are dropped */
   if(ch&&(/^(TEXTAREA)$/.test(t.tagName)||t.tagName==='INPUT'&&t.type!=='date'))return;
-  if(t.id==='nB')keepBody();
-  else if(d.n){if(!ch)setNote({[d.n]:t.value});if(ch&&(d.n==='cls'||d.n==='d')){t.blur();redraw()}else if(d.n==='t'){const r=document.querySelector('#nL .nrow.on b');if(r)r.textContent=t.value||'Untitled note'}}
+  if(t.id==='nB'||t.id==='eSt')return;
+  if(d.n){if(!ch)setNote({[d.n]:t.value});if(ch&&(d.n==='cls'||d.n==='d')){t.blur();redraw()}else if(d.n==='t'){const r=document.querySelector('#nL .nrow.on b');if(r)r.textContent=t.value||'Untitled note'}}
   else if(d.b2==='tpl'){if(ch){const x=TP().l.find(x=>x.id===t.value);setB({tpl:x.id,secs:reTpl(curB(),x)},1);t.blur();redraw()}}
   else if(d.b2){if(!ch)setB({[d.b2]:t.value});if(ch&&d.b2==='cls'){t.blur();redraw()}}
   else if(d.s2!=null){const s=curB().secs.slice();s[+d.s2]=Object.assign({},s[+d.s2],{x:t.value});setB({secs:s});grow(t)}
@@ -272,8 +268,6 @@ function input(e){const t=e.target,d=t.dataset,ch=e.type==='change',keep=(id,f)=
   else if(t.id==='tA'&&ch&&t.value){const s=SEC[t.value];B.tpl.secs.push(s?{id:t.value,h:s[0],hint:s[1]}:{id:nid(),h:'New part',hint:''});t.blur();redraw();const l=document.querySelectorAll('[data-th]');if(!s)l[l.length-1].select()}
   else if(t.id==='nQ'){N.q=t.value;$('nL').innerHTML=noteRows(noteList())}else if(t.id==='bQ'){B.q=t.value;$('bL').innerHTML=cases(briefList())}else if(t.id==='fQ'){keep('fQ',()=>{F.q=t.value;redraw()})}
   else if(ch&&t.id==='nF'){N.cls=t.value;N.id='';t.blur();redraw()}else if(ch&&t.id==='bF'){B.cls=t.value;t.blur();redraw()}}
-/* pasted text keeps headings, bold and lists, and loses everything else */
-document.addEventListener('paste',e=>{if(!e.target.closest||!e.target.closest('#nB'))return;const d=e.clipboardData,h=d.getData('text/html');if(!h)return;e.preventDefault();document.execCommand('insertHTML',false,clean(h))});
 document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('[data-f]'))e.preventDefault()});
 /* dragging a template part by its handle */
 document.addEventListener('pointerdown',e=>{const g=e.target.closest&&e.target.closest('[data-grip]');if(!g||!B.tpl)return;e.preventDefault();e.stopPropagation();const row=g.closest('.tr'),L=$('tL');row.classList.add('drag');
@@ -281,7 +275,7 @@ document.addEventListener('pointerdown',e=>{const g=e.target.closest&&e.target.c
   addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)},true);
 ['dragover','drop'].forEach(k=>addEventListener(k,e=>{if(!e.dataTransfer||![...e.dataTransfer.types].includes('Files'))return;e.preventDefault();const v=A()&&A().view();if(k==='drop'&&(v==='cabinet'||v==='book'))upload([...e.dataTransfer.files],v==='book'?K:null)}));
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-q]');if(!b)return;const q=b.dataset.q;if(q==='links')A().go('links');else if(q==='fupq'){F.cls='*';F.ar=0;A().go('cabinet')}else if(q==='nnew')newNote();else newBrief()});
-const page=(k,l,draw,x)=>Object.assign({k,l,ic:P[k],draw,open(){},click,input,after2(){if(k==='briefs')document.querySelectorAll('.bsec textarea').forEach(grow)}},x);
+const page=(k,l,draw,x)=>Object.assign({k,l,ic:P[k],draw,open(){},click,input,after2(){ED.away();if(k==='notes')ED.attach($('nB'),N.id);if(k==='briefs')document.querySelectorAll('.bsec textarea').forEach(grow)}},x);
 const SETS={
   notes:{l:'Notes',n:c=>all('nt').filter(x=>!c||x.cls===c).length,u:'note',make:c=>all('nt').filter(x=>!c||x.cls===c).sort((a,b)=>(a.cls||'').localeCompare(b.cls||'')||(a.d||'').localeCompare(b.d||'')).flatMap(n=>[{k:'h2',x:noteT(n)},{k:'meta',x:[nm(n.cls),n.top,n.d&&A().nice(n.d)].filter(Boolean).join(' · ')}].concat(blocks(n.h).map(b=>b.k==='h2'?{k:'h3',x:b.x}:b)))},
   briefs:{l:'Case briefs',n:c=>all('cb').filter(x=>!c||x.cls===c).length,u:'brief',make:c=>all('cb').filter(x=>!c||x.cls===c).sort((a,b)=>bT(a).localeCompare(bT(b))).flatMap(b=>[{k:'h2',x:bT(b)},{k:'meta',x:[nm(b.cls),b.cite,b.court,b.yr].filter(Boolean).join(' · ')}].concat(briefBlocks(b)))}};
