@@ -873,7 +873,7 @@ function buildDistractors(correct,cls,n){
 
 $('loadSeed').onclick=function(){importSeed()};
 $('search').oninput=render;$('filter').onchange=render;$('topic').onchange=render;
-$('shuffle').onclick=function(){order={};cards.forEach(function(c){order[c.id]=Math.random()});revealed={};picks={};submitted={};render()};
+$('shuffle').onclick=function(){order={};cards.forEach(function(c){order[c.id]=Math.random()});revealed={};picks={};submitted={};render();if(window.toast)toast('Questions shuffled')};
 lsLoad();rlsLoad();
 
 store.onSnapshot(ingest);runStore.onSnapshot(ingestRuns);
@@ -1741,12 +1741,27 @@ function nav(){
   const T5=LIBON()?[['today','Today'],['calendar','Calendar'],['notes','Notes'],['cards','Cards'],['settings','More']]:[['today','Today'],['calendar','Calendar'],['cards','Cards'],['practice','Practice'],['settings','More']],at=['briefs','cabinet','links'].includes(view)?'notes':view==='book'?'today':T5.some(x=>x[0]===view)?view:'settings';
   $('tabs').innerHTML=T5.map(([k,l])=>`<button data-v="${k}" aria-current="${at===k}">${ic(k==='settings'?'more':k)}${l}${k==='cards'?n:k==='calendar'?sb:''}</button>`).join('');
 }
-function go(v){
+function go(v,hist){
   if(v==='write'&&!PAGE('write')){openHub();return}if(v==='rules'){openRB();return}
   if(!$('v-'+v))v='today';
   view=v;document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);if(PAGE(v))PAGE(v).open();draw();scrollTo(0,0);
-  try{history.replaceState(null,'','#'+(v==='settings'?'more':v))}catch(e){}
+  const h=$('v-'+v).querySelector('h2');if(h){h.setAttribute('role','heading');h.setAttribute('aria-level','1')}
+  try{const u='#'+(v==='settings'?'more':v);history[hist===undefined&&went&&location.hash!==u?'pushState':'replaceState'](null,'',u);went=1}catch(e){}
 }
+/* The phone's or browser's Back button. It closes what is open first, then goes to the page before; it never leaves an exam or throws away typing. */
+let went=0;
+function backOne(){const seen=e=>e&&e.offsetWidth;
+  if($('dlg').open){if($('dlg').dataset.dirty)toast('Save or cancel this first.');else shut();return true}
+  if(document.querySelector('dialog[open]'))return true;
+  const x=$('xroom');if(x&&!x.hidden){toast('You are in an exam. Use the buttons on the page to leave.');return true}
+  const r=$('rbook');if(seen(r)){$('rbClose').click();return true}
+  const m=document.querySelector('.modal.on');if(m){const b=[...m.querySelectorAll('button')].find(b=>/^(cancel|close|done|quit|×|✕|x)/i.test((b.ariaLabel||b.textContent).trim()));b?b.click():m.classList.remove('on');return true}
+  const w=$('ws');if(seen(w)){$('wsClose').click();return true}
+  if(ST){closeStudy();return true}
+  const g=$('over').querySelector('[data-x]');if(g){g.click();return true}
+  const b=[...$('v-'+view).querySelectorAll('[data-m=nback],[data-m=bback],[data-m=tback],[data-m=hback],.wrb [data-wr]')].find(seen);if(b){b.click();return true}
+  return false}
+addEventListener('popstate',()=>{const h=location.hash.slice(1),v=h==='more'?'settings':h,cur='#'+(view==='settings'?'more':view);if(backOne()){try{history.pushState(null,'',cur)}catch(e){}return}if(v&&v!==view&&$('v-'+v))go(v,0)});
 window.goView=go;
 $('sbs').innerHTML=sbi('menu')+'Show menu';$('sbs').onclick=()=>{setSb('');const b=$('side').querySelector('[data-v][aria-current=true]');if(b)b.focus()};
 ['side','tabs'].forEach(i=>$(i).onclick=e=>{const z=e.target.closest('[data-sb]');if(z){setSb(z.dataset.sb);(z.dataset.sb==='off'?$('sbs'):$('side').querySelector('[data-sb]')).focus();return}if(e.target.closest('[data-find]')){WEB.pages.find();return}const b=e.target.closest('[data-v]');if(b)go(b.dataset.v)});
@@ -2387,7 +2402,7 @@ $('v-games').addEventListener('click',e=>{const b=e.target.closest('[data-g]');i
 const frame=(t,b,f)=>{$('over').innerHTML=`<div class="full"><div class="fh"><button class="ib" data-x aria-label="Close">×</button><b style="flex:1">${t}</b><span id="gS"></span></div>${b}${f||''}</div>`;$('over').querySelector('[data-x]').onclick=closeGame};
 let gT=0;function closeGame(){clearInterval(gT);$('over').innerHTML='';draw()}
 /* typing: the full Black Letter Typing page, in its own frame. Its history is saved with everything else. */
-function typing(){frame('Black Letter Typing','<iframe id="tyf" src="typing.html?v=mybqxi8w" title="Black Letter Typing"></iframe>')}
+function typing(){frame('Black Letter Typing','<iframe id="tyf" src="typing.html?v=mybrfkto" title="Black Letter Typing"></iframe>')}
 function sendTyping(){const f=$('tyf');if(!f||!f.contentWindow)return;const names={};
   f.contentWindow.postMessage({blt:'load',state:(D.blt.state||{}).s||null,rules:allCards().filter(c=>(c.r||c.mine)&&c.b.length<900).map(c=>({id:'x-'+c.id,subj:names[c.cls]||c.cls,title:c.t.slice(0,90),text:c.b.replace(/\*\*/g,'')}))},'*')}
 addEventListener('message',e=>{const f=$('tyf');if(!f||e.source!==f.contentWindow||!e.data)return;if(e.data.blt==='ready')sendTyping();else if(e.data.blt==='save'){const s=e.data.state,o=((D.blt.state||{}).s||{}).days||{},t=today();const add=((s.days||{})[t]||0)-(o[t]||0);if(add>0)bump({min:add/60,type:1});if(s.history&&s.history.length>600)s.history=s.history.slice(-600);put('blt','state',{s},true)}});
@@ -2558,7 +2573,7 @@ function boot(d){
   d=d||{};if(d.cal)cal=d.cal;const h=location.hash.slice(1);go(d.view||(h==='more'?'settings':h&&$('v-'+h)?h:'today'));
   if(d.dlg){const a=d.dlg.a||[];({card:()=>cardForm(null,a[0]),paste:()=>pasteForm(a[0]),ai:()=>aiForm(a[0]),ev:()=>evForm(D.ev[a[0]]||null,a[1]),plan:()=>D.ev[a[0]]&&planForm(D.ev[a[0]])}[d.dlg.k]||(()=>{}))();for(const k in d.v||{}){const e=$(k);if(e){if(e.type==='checkbox')e.checked=d.v[k];else e.value=d.v[k];e.dispatchEvent(new Event('change'))}}}
 }
-addEventListener('hashchange',()=>{const h=location.hash.slice(1),v=h==='more'?'settings':h;if(v&&v!==view&&$('v-'+v))go(v)});
+$('skip').onclick=()=>{const h=$('v-'+view).querySelector('h2');if(h){h.tabIndex=-1;h.focus()}};
 let shown=today();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(shown!==today()){shown=today();cal.d=shown}later()}else lsNow()});
 Sync.start();
 if(hot&&hot.ready)hot.ready(boot);else boot();

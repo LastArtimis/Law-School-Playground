@@ -596,6 +596,9 @@ input.rb{appearance:none;width:24px;height:24px;border:2.5px solid var(--c);bord
 @media(prefers-reduced-motion:reduce){#rbbody section.rbhit h2{animation:none}}
 .rbopen #savedpill{top:auto;bottom:max(16px,env(safe-area-inset-bottom))}
 
+#skip{position:fixed;left:12px;top:-80px;z-index:50}#skip:focus{top:12px}
+.mc.out{opacity:1}.mc.out .no{color:var(--mute)}.mc.out .e,.mc.out .dots{opacity:.55}
+
 #rbbody mark{background:#ffe066}#rbbody mark.cur{background:#ff9f1a}
 
 /* ---- the Notes editor ---- */
