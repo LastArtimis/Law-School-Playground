@@ -35,7 +35,7 @@ const fin=x=>x.st==='done';
 /* what a transcript prints for each class. Earned and points follow the grade until the student types their own */
 const set=v=>v!==''&&v!=null,ernOf=x=>set(x.er)?+x.er:!x.gr||!(+x.cr>=0)||x.cr===''?'':x.gr==='P'||cfg().scale[x.gr]>0?+x.cr:0,ptsOf=x=>set(x.pts)?+x.pts:x.gr in cfg().scale&&+x.cr>0?+(x.cr*cfg().scale[x.gr]).toFixed(3):x.gr?0:'';
 const d3=v=>v===''||v==null?'':(+v).toFixed(3).replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'');
-function calc(l,hope){const c=cfg(),S=c.scale,g=x=>fin(x)||x.gr?x.gr:hope?x.ex:'',each=x=>set(x.pts)&&x.gr&&g(x)===x.gr?+x.pts/+x.cr:S[g(x)],ok=l.filter(x=>!x.pos&&+x.cr>0&&g(x)in S).sort((a,b)=>a.k-b.k),by=new Map();
+function calc(l,hope,mode){const c=mode?Object.assign(cfg(),{retake:mode}):cfg(),S=c.scale,g=x=>fin(x)||x.gr?x.gr:hope?x.ex:'',each=x=>set(x.pts)&&x.gr&&g(x)===x.gr?+x.pts/+x.cr:S[g(x)],ok=l.filter(x=>!x.pos&&+x.cr>0&&g(x)in S).sort((a,b)=>a.k-b.k),by=new Map();
   ok.forEach(x=>{const k=key(x.t);if(!by.has(k))by.set(k,[]);by.get(k).push(x)});let cr=0,pt=0;
   by.forEach(v=>{const last=v[v.length-1];if(c.retake==='both')v.forEach(x=>{cr+=+x.cr;pt+=+x.cr*each(x)});else if(c.retake==='last'){cr+=+last.cr;pt+=+last.cr*each(last)}else{cr+=+last.cr;pt+=+last.cr*v.reduce((n,x)=>n+each(x),0)/v.length}});
   const got=new Map();l.filter(x=>!x.pos&&+x.cr>0&&g(x)&&(set(x.er)&&x.gr?+x.er>0:g(x)==='P'||S[g(x)]>0)).forEach(x=>got.set(key(x.t),set(x.er)&&x.gr?+x.er:+x.cr));
