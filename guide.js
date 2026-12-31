@@ -59,6 +59,7 @@ const C=[
   {s:'[data-m=tpl]',t:'Change the template',b:'Rename parts, drag them into a new order, add or remove some. Each class can have its own.'},
   {s:'#v-briefs input[type=search]',t:'Your case library',b:'Every brief is kept here. Search by case name, rule or fact.'}]},
  {id:'files',t:'Keep your files and links',d:'A drawer for each class, and one press to Westlaw or Lexis.',st:()=>n('fl')?pl(n('fl'),'file'):'',at:go('cabinet'),steps:[
+  {s:'.drawer[data-id="!"]',t:'Deleted the wrong file?',b:'It waits in Recently deleted for 30 days. Open that drawer and press Put back.'},
   {s:'[data-m=fup]',t:'Upload files',b:'Casebook pages, slides, handouts, old exams. Up to 50 MB each, and only you can open them.'},
   {s:'.drawers',t:'One drawer for each class',b:'Open a drawer to see what is in it. Each class has a spot at the top for its outlines.'},
   {s:'.cabseg',t:'Past semesters',b:'When a semester ends, its classes move here by themselves. You can bring one back any time.'},
