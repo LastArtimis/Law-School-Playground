@@ -73,6 +73,8 @@ const C=[
   {s:'#v-progress .g2 .panel',t:'Weakest topics first',b:'Once you have answered some questions, press Drill beside a topic to work on that one.'},
   {s:'#v-progress [data-p=add]',t:'Log a grade or score',b:'Midterms, finals and quizzes. A course grade also goes into your GPA.'}]}]],
 ['Exams and writing',[
+ {id:'rules',t:'Look up a rule',d:'Civil Procedure, Evidence and Professional Responsibility, word for word.',st:()=>'',at:go('today'),steps:[
+  {s:'[data-v=rules],[data-v=settings]',t:'Open Rule books',b:'On a phone it is under More. Switch between the three books at the top, search any words, and press “Add to my list” on the rules you need to know. Find anything searches them too.'}]},
  {id:'exam',t:'Walk through a real exam',d:'Your professor’s format, a real clock and your accommodations.',st:()=>n('sit')?pl(n('sit'),'exam')+' taken':'',at:go('exam'),steps:[
   {s:'#v-exam [data-x=new]',t:'Set up an exam',b:'Paste what your professor said about it. It builds the parts and the timing from that.'},
   {s:'#v-exam .g2>div:last-child .panel',t:'Your accommodations',b:'Set extra time, breaks, larger text or read aloud once, and every practice exam uses them.'}]},

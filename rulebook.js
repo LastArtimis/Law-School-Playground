@@ -1,0 +1,45 @@
+/* Rule books: the full official text of each set of rules, one search box, and the student's own list of rules to know.
+   The text is public law, kept in rules-*.json beside this file and loaded only when a book is opened.
+   Saved in app-rb: {last, fre:[rule numbers], pr:[...], civ:[...]}. Rules flagged in an imported class pack start the Civil Procedure list. */
+window.RuleBooks=function(){
+'use strict';
+const A=()=>window.APP,$=i=>document.getElementById(i),V=(window.DESK||{}).v||'',esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const BOOKS=[['civ','Civil Procedure','Civ Pro'],['fre','Evidence','Evidence'],['pr','Professional Responsibility','PR']],NAME=k=>BOOKS.find(b=>b[0]===k)[1];
+const got={},wait={};let bk='civ',only=false,q='',marks=[],mi=-1,shown='',back=null;
+const pack=()=>(window.PACK||{}).rb||[],st=()=>A()&&A().D.app.rb||{},list=k=>st()[k]||(k==='civ'?pack().filter(r=>r.x).map(r=>r.n):[]);
+/* a saved book opens at once; the pack only adds the class's extra statutes */
+function load(k){return wait[k]||(wait[k]=fetch('rules-'+k+'.json?v='+V).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{if(k==='civ')d.rules=d.rules.concat(pack().filter(r=>r.g!=='FRCP').map(r=>({n:r.n,t:r.t,b:r.b,g:r.g})));return got[k]=d}).catch(e=>{delete wait[k];throw e}))}
+function lvl(line,p){const m=line.match(/^\(([a-zA-Z]+|\d+)\)/);if(!m)return p;const k=m[1];if(/^\d+$/.test(k))return 1;if(/^[A-Z]+$/.test(k))return 2;if(/^(i|ii|iii|iv|v|vi|vii|viii|ix|x|xi|xii)$/.test(k)&&(p>=2||k.length>1))return 3;return /^[a-z]$/.test(k)?0:p}
+const text=(b,re)=>{let p=0;return b.split('\n').map(l=>{const f=l.match(/^~(\d) /);if(f){p=+f[1];l=l.slice(3)}else p=lvl(l,p);if(l[0]==='•')return `<p class="l${p+1}">${hl(l,re)}</p>`;return `<p class="l${p}">${hl(l,re)}</p>`}).join('')},hl=(s,re)=>{if(!re)return esc(s);let o='',i=0;s.replace(re,(m,...a)=>{const at=a[a.length-2];o+=esc(s.slice(i,at))+'<mark>'+esc(m)+'</mark>';i=at+m.length});return o+esc(s.slice(i))};
+const rx=s=>s?new RegExp(s.trim().replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\s+/g,'\\s+').replace(/['’]/g,"['’]").replace(/["“”]/g,'["“”]'),'gi'):null;
+const short=n=>n.replace(/^Rule /,'');
+function shell(){const r=$('rbook');r.setAttribute('role','dialog');r.setAttribute('aria-label','Rule books');
+  r.innerHTML=`<div class="rbtop"><div class="rbrow"><button id="rbClose">Close</button><div class="seg2" role="group" aria-label="Which rule book">${BOOKS.map(([k,l,s])=>`<button data-rb="book" data-id="${k}" aria-pressed="false" aria-label="${l}"><span class="lg">${l}</span><span class="sh">${s}</span></button>`).join('')}</div></div>
+  <div class="rbrow"><input id="rbQ" type="search" placeholder="Search the rules" aria-label="Search the words of the rules"><span class="rbf" hidden><button data-rb="prev" aria-label="Previous match">▲</button><button data-rb="next" aria-label="Next match">▼</button></span><select id="rbJump" aria-label="Jump to a rule"></select><button data-rb="only" aria-pressed="false">My list</button><span class="rbcount" id="rbCount" role="status"></span></div></div><div class="rbmain"><nav id="rbNav" aria-label="Rules"></nav><div id="rbbody" tabindex="-1"></div></div>`;
+  $('rbClose').onclick=close;$('rbQ').placeholder='Search the rules';let t=0;
+  $('rbQ').oninput=()=>{clearTimeout(t);t=setTimeout(()=>{const v=$('rbQ').value.trim();q=v.length>1?v:'';draw();if(marks.length)step(1)},300)};
+  $('rbQ').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();step(e.shiftKey?-1:1)}};
+  $('rbJump').onchange=e=>{const v=e.target.value;e.target.value='';if(v!=='')jump(+v)};
+  r.onclick=e=>{const b=e.target.closest('[data-rb]');if(!b)return;const id=b.dataset.id;({book:()=>{q=$('rbQ').value.trim();if(q.length<2)q='';only=false;show(id)},prev:()=>step(-1),next:()=>step(1),only:()=>{only=!only;draw();$('rbbody').scrollTop=0},go:()=>jump(+id),star:()=>star(id,b),retry:()=>show(bk)})[b.dataset.rb]()}}
+function star(n,b){const l=list(bk),on=l.includes(n),v=on?l.filter(x=>x!==n):l.concat(n);A().put('app','rb',Object.assign({},st(),{[bk]:v}));b.setAttribute('aria-pressed',!on);b.textContent=on?'Add to my list':'On my list';b.closest('section').classList.toggle('mine',!on);nav();cnt()}
+const cnt=()=>{const o=$('rbook').querySelector('[data-rb=only]');o.setAttribute('aria-pressed',only);o.textContent='My list ('+list(bk).length+')'};
+const rows=()=>{const l=list(bk);return got[bk].rules.map((r,i)=>[r,i]).filter(([r])=>!only||l.includes(r.n))};
+function nav(){const l=list(bk);let g='';$('rbNav').innerHTML=rows().map(([r,i])=>{const h=r.g!==g?`<h4>${esc(g=r.g)}</h4>`:'';return h+`<button data-rb="go" data-id="${i}"${l.includes(r.n)?' class="mine"':''}><b>${esc(short(r.n))}</b>${esc(r.t)}</button>`}).join('');
+  $('rbJump').innerHTML='<option value="">Jump to a rule</option>'+rows().map(([r,i])=>`<option value="${i}">${esc(short(r.n)+' '+r.t.slice(0,60))}</option>`).join('')}
+function draw(){const d=got[bk],l=list(bk),re=rx(q),v=rows();let g='',h=`<div class="rbpage"><header><h1>${esc(d.name)}</h1><p>${esc(d.about)}</p><p><a href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">${esc(d.src)}</a></p>${st()[bk+'st']?`<p><a href="${esc(st()[bk+'st'].u)}" target="_blank" rel="noopener noreferrer">${esc(st()[bk+'st'].t)}</a></p>`:''}${d.more?`<details><summary>${esc(d.more.t)}</summary><p>${esc(d.more.b)}</p>${(d.more.l||[]).map(([t,u])=>`<p><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a></p>`).join('')}</details>`:''}</header>`;
+  h+=v.map(([r,i])=>{const G=r.g!==g?`<div class="rbg">${esc(g=r.g)}</div>`:'',on=l.includes(r.n),c=r.c?`<details class="rbc"${re&&re.test(r.c)?' open':''}><summary>Official comments</summary>${r.c.split('\n').map(x=>`<p>${hl(x,re)}</p>`).join('')}</details>`:'';if(re)re.lastIndex=0;
+    return G+`<section id="rb${i}"${on?' class="mine"':''}><h2>${hl(r.n+'. '+r.t,re)}</h2><button class="rbs" data-rb="star" data-id="${esc(r.n)}" aria-pressed="${on}">${on?'On my list':'Add to my list'}</button>${r.note?`<p class="rbn${r.df||r.nu?' df':''}">${esc(r.note)}${r.nu?` <a href="${esc(r.nu)}" target="_blank" rel="noopener noreferrer">${esc(r.nt||'Read it')}</a>`:''}</p>`:''}${text(r.b,re)}${c}</section>`}).join('')||'<p class="emp">Your list is empty. Press “Add to my list” beside any rule you need to know.</p>';
+  $('rbbody').innerHTML=h+'</div>';marks=[...$('rbbody').querySelectorAll('mark')];mi=-1;$('rbCount').textContent=q?(marks.length?marks.length+' found':'Nothing found'):'';$('rbook').querySelector('.rbf').hidden=!marks.length;nav();cnt();shown=bk}
+function step(d){if(!marks.length)return;if(mi>=0)marks[mi].classList.remove('cur');mi=(mi+d+marks.length)%marks.length;const m=marks[mi];m.classList.add('cur');const c=m.closest('details');if(c)c.open=true;m.scrollIntoView({block:'center'});$('rbCount').textContent=(mi+1)+' of '+marks.length}
+function jump(i){const e=$('rb'+i);if(e){e.scrollIntoView({block:'start'});e.classList.remove('rbhit');void e.offsetWidth;e.classList.add('rbhit')}}
+async function show(k,n){bk=k;$('rbook').querySelectorAll('[data-rb=book]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===k));
+  if(!got[k]){$('rbbody').innerHTML='<p class="emp">Opening the rule book.</p>';$('rbNav').innerHTML='';$('rbCount').textContent='';try{await load(k)}catch(e){if(bk===k)$('rbbody').innerHTML='<p class="emp">The rule book did not load. Check your connection.</p><div class="row" style="justify-content:center"><button data-rb="retry">Try again</button></div>';return}if(bk!==k)return}
+  draw();$('rbbody').scrollTop=0;if(n){const i=got[k].rules.findIndex(r=>r.n===n);if(i>=0){if(!$('rb'+i)){only=false;draw()}jump(i)}}else if(q&&marks.length)step(1);if(A()&&st().last!==k)A().put('app','rb',Object.assign({},st(),{last:k}))}
+function close(){$('rbook').classList.remove('on');document.documentElement.classList.remove('rbopen');if(back&&back.isConnected)back.focus();back=null}
+function open(k,n){if(!$('rbNav'))shell();back=document.activeElement;$('rbook').classList.add('on');document.documentElement.classList.add('rbopen');if(n){q='';$('rbQ').value=''}show(k||st().last||'civ',n);$('rbClose').focus()}
+/* which rule book fits a class, from its name */
+const forCls=n=>{const s=String(n||'').toLowerCase();return/\bevidence\b/.test(s)?'fre':/professional resp|legal ethics|\bethics\b/.test(s)?'pr':/civ(il)? ?pro/.test(s)?'civ':''};
+/* Find anything: rule numbers and titles first, then the words */
+const hits=s=>{const o=[],b=s.toLowerCase().replace(/^(rule|fre|frcp)\s+/,'');for(const w of [r=>short(r.n).toLowerCase()===b,r=>(r.n+' '+r.t).toLowerCase().includes(s),r=>s.length>3&&r.b.toLowerCase().includes(s)])for(const [k] of BOOKS)(got[k]?got[k].rules:[]).forEach(r=>{if(o.length<8&&!o.some(x=>x[0]===k&&x[1]===r)&&w(r))o.push([k,r])});return o.map(([k,r])=>[r.n+'. '+r.t,NAME(k),()=>open(k,r.n)])};
+window.openRB=(k,n)=>open(typeof k==='string'?k:'',n);
+return{open,forCls,hits,name:NAME,ready:()=>Promise.all(BOOKS.map(b=>load(b[0]).catch(()=>0)))}};
