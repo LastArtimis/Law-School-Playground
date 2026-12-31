@@ -895,6 +895,32 @@ button:not(.book):not(.tx):not(:disabled):active{transform:scale(.97)}
 /* the reading-room vignette and starlit wash belong to the Reading Room only; other scenes bring their own light */
 html #v-today .room:not([data-scene=room]):not([data-scene])::before,html #v-today .room:not([data-scene=room])::after{content:none;display:none}
 html #v-today .room:not([data-scene=room]) .stars{opacity:1}
+html #v-today .room:not([data-scene=room])>svg{height:104%}
+
+/* Legibility over a chosen scene. Light scenes flip the home text to dark on pale cards; dark scenes keep the light text but give controls solid chips and a soft shade at the foot so they read over any bright patch (e.g. snow). Checked for 4.5:1 at phone, tablet and computer. */
+html[data-scene-tone=light] #v-today .shelf h2,html[data-scene-tone=light] #v-today .shelf .top p{color:#1b1510;text-shadow:none}
+html[data-scene-tone=light] #v-today .shelf .stats b{color:#1b1510}
+html[data-scene-tone=light] #v-today .shelf .stats span,html[data-scene-tone=light] #v-today .goldn{color:#4a4033}
+html[data-scene-tone=light] #v-today .shelf .stats>div{border-right-color:#00000022}
+html[data-scene-tone=light] #v-today .shelf .row button,html[data-scene-tone=light] #v-today .hwt .row button,html[data-scene-tone=light] #v-today .sm{background:#ffffffd4;border-color:#00000026;color:#1b1510}
+html[data-scene-tone=light] #v-today .shelf .row button:hover{background:#fff;border-color:#00000059}
+html[data-scene-tone=light] #v-today .shelf .row button.start{background:#1b1510;color:#fff;border-color:#1b1510}
+html[data-scene-tone=light] #v-today .shelf .row button.start:hover{background:#2c2118}
+html[data-scene-tone=light] #v-today .shelfend{background:color-mix(in srgb,#fff 80%,transparent);box-shadow:inset 0 1px #00000014}
+html[data-scene-tone=light] #v-today .hwt{color:#1b1510}
+html[data-scene-tone=light] #v-today .hwt .kd,html[data-scene-tone=light] #v-today .hwt .kz,html[data-scene-tone=light] #v-today .hwt .cbig,html[data-scene-tone=light] #v-today .hwt .cth,html[data-scene-tone=light] #v-today .hwt .cth b{text-shadow:none;color:#1b1510}
+html[data-scene-tone=light] #v-today .hwt .cth small,html[data-scene-tone=light] #v-today .hwt .gsm{text-shadow:none;color:#4a4033}
+html[data-scene-tone=light] #v-today .hwt .hw{background:color-mix(in srgb,#fff 76%,transparent);border-color:#0000001a;box-shadow:0 18px 44px -16px #0003,inset 0 1px #ffffff}
+html[data-scene-tone=light] #v-today .hwt .cbar i{background:var(--accent)}
+html[data-scene-tone=light] #v-today .hwt .kan>circle:first-child{fill:#00000010}
+
+html[data-scene-tone=dark] #v-today .shelf .row button,html[data-scene-tone=dark] #v-today .hwt .row button,html[data-scene-tone=dark] #v-today .sm{background:#000000a6;border-color:#ffffff66;color:#fff}
+html[data-scene-tone=dark] #v-today .hwt .hw{background:color-mix(in srgb,var(--room) 78%,#000000c0)}
+html[data-scene-tone=dark] #v-today .shelf .row button:hover{background:#000000d0;border-color:#fff}
+html[data-scene-tone=dark] #v-today>.shelf::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,#000000cc 0%,#000000ab 34%,#0000 66%),linear-gradient(0deg,#000000a6 0%,#0000 42%)}
+@media(max-width:1000px){html[data-scene-tone=dark] #v-today>.shelf::after{background:linear-gradient(0deg,#000000a6 0%,#0000 42%),linear-gradient(#000000a8,#000000a8)}}
+@media(max-width:1000px){html[data-scene-tone=dark] #v-today>.shelf:has(.room[data-scene=cabin])::after,html[data-scene-tone=dark] #v-today>.shelf:has(.room[data-scene=rain])::after{background:linear-gradient(0deg,#000000a6 0%,#0000 42%),linear-gradient(#00000052,#00000052)}}
+html[data-scene-tone=dark] #v-today .shelf .stats span,html[data-scene-tone=dark] #v-today .goldn{color:#f3ece6}
 
 /* live weather over a scene: falling snow, rain, and a drifting aurora. Turns on only when the app sets data-live, and stops for anyone who prefers less motion. */
 .wx{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none}
