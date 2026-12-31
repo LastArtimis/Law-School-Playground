@@ -889,3 +889,14 @@ button:not(.book):not(.tx):not(:disabled):active{transform:scale(.97)}
 
 /* long rule-book descriptions must wrap, not clip, in the narrow class-page tiles */
 .ktiles span{min-width:0;overflow-wrap:anywhere}
+
+/* when the app shows the student's own picture or a plain wash on the home page, the room drawing steps aside */
+[data-homebg=own] #v-today .room>svg,[data-homebg=plain] #v-today .room>svg{display:none}
+
+/* quotes on Today */
+.qtd{position:relative;margin:26px 0 8px;min-height:190px;display:grid}
+.qtn{display:grid;justify-items:center;align-content:center;gap:6px;width:100%;padding:26px 20px 22px;border:0;background:none;color:var(--ink);text-align:center;cursor:pointer;border-radius:12px;font:inherit;white-space:normal;height:auto}
+.qtn q{font-family:var(--disp);font-size:clamp(23px,3.1vw,38px);line-height:1.28;max-width:30em;quotes:"“" "”";text-wrap:balance;overflow-wrap:anywhere;margin-bottom:8px}
+.qtb{font-weight:600;font-size:16px}.qts{font-size:14px;color:var(--mute)}.qtx{margin-top:10px;font-size:14px;text-decoration:underline;text-underline-offset:4px}
+.qtp{position:absolute;left:0;bottom:8px;min-height:44px;padding:0 14px;border:0;background:none;color:var(--mute);font-size:14px}
+@media(max-width:700px){.qtd{min-height:230px}.qtn{padding-bottom:54px}}

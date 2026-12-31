@@ -4,7 +4,17 @@
 'use strict';
 const root=document.documentElement,$=i=>document.getElementById(i),calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches||root.dataset.still==='1';
 const EO='cubic-bezier(.23,1,.32,1)';
-const tod=()=>{const h=new Date().getHours();root.dataset.tod=h<5?'night':h<12?'morning':h<17?'afternoon':h<21?'evening':'night'};tod();setInterval(tod,6e5);
+/* Time of day for the room. "Automatic" follows the real hour (in the chosen time zone, via window.siteNow when the app provides it); the student can also lock it to a part of the day. The drawing is coloured by CSS keyed on data-tod, so changing it recolours at once. */
+const TODS=[['auto','Automatic'],['morning','Morning'],['afternoon','Afternoon'],['evening','Evening'],['night','Night']];
+const todPref=()=>{try{return localStorage.getItem('desk_tod')||'auto'}catch(e){return 'auto'}};
+const byHour=d=>{const h=d.getHours();return h<5?'night':h<12?'morning':h<17?'afternoon':h<21?'evening':'night'};
+const tod=()=>{const p=todPref(),now=(typeof window.siteNow==='function'?window.siteNow():new Date());root.dataset.tod=(p==='auto'?byHour(now):p)};tod();setInterval(tod,6e5);
+/* the app's home settings call these: a list of choices, the current one, and set(), which recolours and repaints at once */
+window.roomScene={options:()=>TODS.map(([id,label])=>({id,label})),get:todPref,set(id){if(!TODS.some(t=>t[0]===id))return;try{localStorage.setItem('desk_tod',id)}catch(e){}tod();paintRoom()}};
+/* the app draws the student's own picture, or a plain wash, in place of the room when it sets data-homebg; get out of the way cleanly then */
+const homebgHidden=()=>{const b=root.dataset.homebg;return b==='own'||b==='plain'};
+function paintRoom(r){r=r||document.querySelector('#v-today .room');if(!r)return;if(homebgHidden()){if(r.querySelector('svg'))r.innerHTML=''}else if(!r.querySelector('svg')&&typeof ROOM==='function')r.innerHTML=ROOM()}
+new MutationObserver(()=>paintRoom()).observe(root,{attributes:true,attributeFilter:['data-homebg']});
 let ghost=null,shown='',arrived=false,opening=false;
 const drop=()=>{if(ghost){ghost.remove();ghost=null}};
 
@@ -14,8 +24,9 @@ function marker(){const s=$('side'),b=s.querySelector('[data-v][aria-current=tru
   if(last&&last.y!==y&&!calm()&&b.animate)try{b.animate([{transform:`translateY(${last.y-y}px) scaleY(${last.h/h})`},{transform:'none'}],{duration:320,easing:EO,pseudoElement:'::before'})}catch(e){}
   last={y,h}}
 /* the picture and the lamp go in every time the desk is drawn; the lamp is lit once there is study time today */
-function room(){const s=document.querySelector('#v-today .shelf');if(!s||s.querySelector('.room')||!s.querySelector('.books'))return;const r=document.createElement('div');r.className='room';r.innerHTML=ROOM();s.prepend(r);
-  const l=document.createElement('div'),m=parseInt((s.querySelectorAll('.stats b')[1]||{}).textContent,10);l.className='lamp'+(m>0?' lit':'');l.innerHTML=LAMP;s.insertBefore(l,s.querySelector('.shelfend'));rows()}
+function room(){const s=document.querySelector('#v-today .shelf');if(!s||!s.querySelector('.books'))return;
+  let r=s.querySelector('.room');if(!r){r=document.createElement('div');r.className='room';s.prepend(r)}paintRoom(r);
+  if(!s.querySelector('.lamp')){const l=document.createElement('div'),m=parseInt((s.querySelectorAll('.stats b')[1]||{}).textContent,10);l.className='lamp'+(m>0?' lit':'');l.innerHTML=LAMP;s.insertBefore(l,s.querySelector('.shelfend'))}rows()}
 function rows(){let y=-1;document.querySelectorAll('#v-today .books').forEach(b=>{b.classList.remove('cont');if(b.offsetTop===y)b.classList.add('cont');y=b.offsetTop});const l=document.querySelector('.lamp'),b=[...document.querySelectorAll('#v-today .books')].pop();if(l&&b){l.style.display='';if(Math.abs(l.offsetTop+l.offsetHeight-b.offsetTop-b.offsetHeight)>4)l.style.display='none'}}
 addEventListener('resize',rows);
 
