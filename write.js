@@ -287,5 +287,5 @@ function input(e){const t=e.target,k=t.dataset.wi,w=t.dataset.we;
 document.addEventListener('focusin',e=>{const t=e.target;if(t.dataset&&t.dataset.we==='p'&&at.v==='edit'&&+t.dataset.s!==(at.s||0)){at.s=+t.dataset.s;const x=$('wrK'),d=D().wd[at.id];if(x&&d)x.innerHTML=checkBox(d)}});
 document.addEventListener('toggle',e=>{const t=e.target;if(t.dataset&&t.dataset.o)open[t.dataset.o]=t.open},true);
 return{view:{k:'write',l:'Writing hub',hid:1,ic:'<path d="M14.500 5.500l4 4L8 20H4v-4zM12.500 7.500l4 4"/>',after2:()=>root().querySelectorAll('.wrpt textarea,.mel textarea').forEach(grow),draw:()=>({home,use:useView,fmt:fmtView,cmp:cmpView,drill:drillView,new:newView,edit:editView,way:()=>back()+Methods.way()}[at.v])(),open(){stop();flush();at={v:'home'};open={}},click,input},
-  t:{F,U,prefOf,checks,begin:o=>{A().go('write');begin(o)},to:o=>{A().go('write');to(o)}},
+  t:{F,U,cur:()=>at.v==="edit"&&D().wd[at.id]?at.id:"",prefOf,checks,begin:o=>{A().go('write');begin(o)},to:o=>{A().go('write');to(o)}},
   set:{l:'Writing drafts',n:c=>drafts().filter(d=>!c||d.cls===c).length,u:'draft',make:c=>drafts().filter(d=>!c||d.cls===c).flatMap(d=>[{k:'h2',x:d.t},{k:'meta',x:[d.cls&&A().nm(d.cls),fmtName(d),pl(total(d),'word')].filter(Boolean).join(' · ')}].concat(blocks(d).map(b=>b.k==='h2'?{k:'h3',x:b.x}:b),Methods.planBlocks(d)))}}};

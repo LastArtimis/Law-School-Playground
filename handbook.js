@@ -13,9 +13,9 @@ const idb=(m,f)=>new Promise((ok,no)=>{const o=indexedDB.open('desk_hb',1);o.onu
 const bucket=()=>sb.storage.from('files');
 
 /* ---------- reading ---------- */
-async function readPdf(buf,say){const M=await import(new URL('pdf.min.mjs?v=4.10.38',document.baseURI).href);M.GlobalWorkerOptions.workerSrc=new URL('pdf.worker.min.mjs?v=4.10.38',document.baseURI).href;
+async function readPdf(buf,say,raw){const M=await import(new URL('pdf.min.mjs?v=4.10.38',document.baseURI).href);M.GlobalWorkerOptions.workerSrc=new URL('pdf.worker.min.mjs?v=4.10.38',document.baseURI).href;
   const task=M.getDocument({data:new Uint8Array(buf),isEvalSupported:false,disableFontFace:true}),d=await task.promise,o=[];
-  try{for(let i=1;i<=d.numPages;i++){const g=await d.getPage(i),c=await g.getTextContent();o.push({n:i,l:C.linesOf(c.items.filter(x=>x.str).map(x=>[x.str,x.transform[4],x.transform[5],x.height]))});g.cleanup();if(i%20===0)say('Reading page '+i+' of '+d.numPages)}}finally{task.destroy()}
+  try{for(let i=1;i<=d.numPages;i++){const g=await d.getPage(i),c=await g.getTextContent();{const q=c.items.filter(x=>x.str).map(x=>[x.str,x.transform[4],x.transform[5],x.height,x.width]),r=[];if(raw)q.filter(x=>x[0].trim()).forEach(x=>{let z=r.find(z=>Math.abs(z.y-x[2])<3);if(!z)r.push(z={y:x[2],p:[]});z.p.push(x)});o.push(Object.assign({n:i,l:C.linesOf(q)},raw?{raw:r.sort((a,b)=>b.y-a.y)}:{}))}g.cleanup();if(i%20===0)say('Reading page '+i+' of '+d.numPages)}}finally{task.destroy()}
   return o}
 const plain=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent};
 async function readFile(f,say){if(/\.pdf$/i.test(f.name)||f.type==='application/pdf')return readPdf(await f.arrayBuffer(),say);

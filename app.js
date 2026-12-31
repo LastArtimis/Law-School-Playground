@@ -1637,7 +1637,7 @@ const DECK=window.PACK?PACK.deck||[]:JSON.parse($('deckData').textContent);
 
 /* ---------- saved data: every kind of record keeps a copy on the device and one in the account ---------- */
 const LSK='lb_app_v2';
-let D={app:{},ev:{},pl:{},fc:{},srs:{},log:{},gr:{},blt:{},ex:{},sit:{},td:{},nt:{},cb:{},ln:{},fl:{},pc:{},tb:{},wd:{}},SY={};
+let D={app:{},ev:{},pl:{},fc:{},srs:{},log:{},gr:{},blt:{},ex:{},sit:{},td:{},nt:{},cb:{},ln:{},fl:{},pc:{},tb:{},wd:{},ol:{},rb:{},hl:{},lk:{},sy:{},im:{},ct:{},ci:{}},SY={};
 try{const o=JSON.parse(localStorage.getItem(LSK)||'null');if(o){Object.assign(D,o.D||{});SY=o.SY||{}}}catch(e){}
 let lsT=0;
 function lsNow(){clearTimeout(lsT);try{localStorage.setItem(LSK,JSON.stringify({D,SY}))}catch(e){}}
@@ -1645,9 +1645,9 @@ function ls(){clearTimeout(lsT);lsT=setTimeout(lsNow,250)}
 addEventListener('pagehide',lsNow);
 const col={};
 const wT={};
-function put(k,id,o,lazy){o.id=id;o.ts=Date.now();D[k][id]=o;ls();
+function put(k,id,o,lazy){o.id=id;o.ts=Date.now();D[k][id]=o;ls();if(window.HIST)HIST.saw(k,id,o);
   if(lazy){clearTimeout(wT[k+id]);wT[k+id]=setTimeout(()=>col[k].doc(id).set(D[k][id]),1500)}else{clearTimeout(wT[k+id]);col[k].doc(id).set(o)}}
-function drop(k,id){delete D[k][id];clearTimeout(wT[k+id]);ls();col[k].doc(id).delete()}
+function drop(k,id){if(window.HIST)HIST.gone(k,id,D[k][id]);delete D[k][id];clearTimeout(wT[k+id]);ls();col[k].doc(id).delete()}
 function mergeIn(k,loc,rem){
   if(k==='srs'){const c=Object.assign({},rem.c);for(const i in loc.c)if(!c[i]||(loc.c[i].t||0)>(c[i].t||0))c[i]=loc.c[i];return{id:rem.id,ts:Math.max(loc.ts||0,rem.ts||0),c}}
   if(k==='log'){const d=JSON.parse(JSON.stringify(rem.d||{}));for(const x in loc.d){d[x]=d[x]||{};for(const f in loc.d[x])d[x][f]=Math.max(d[x][f]||0,loc.d[x][f])}return{id:rem.id,ts:Math.max(loc.ts||0,rem.ts||0),d}}
@@ -1658,7 +1658,7 @@ Object.keys(D).forEach(k=>{col[k]=Sync.sub(k);col[k].onSnapshot(docs=>{
   docs.forEach(r=>{if(!r||!r.id)return;const l=D[k][r.id];next[r.id]=l?mergeIn(k,l,r):r;SY[k][r.id]=1;
     if(l&&JSON.stringify(next[r.id])!==JSON.stringify(r)&&(l.ts||0)>(r.ts||0))col[k].doc(r.id).set(next[r.id])});
   for(const id in D[k])if(!next[id]&&!SY[k][id]){next[id]=D[k][id];col[k].doc(id).set(D[k][id])}
-  D[k]=next;ls();if(k==='blt')sendTyping();later()})});
+  D[k]=next;if(window.HIST)HIST.loaded(k);ls();if(k==='blt')sendTyping();later()})});
 let laterT=0;function later(){clearTimeout(laterT);laterT=setTimeout(()=>{if($('dlg').open||ST)return;if(G||$('v-'+view).querySelector('[data-sure],[data-arm]')){later();return}/* a button waiting for its second tap keeps waiting; redrawing under a finger would end the swipe */const a=document.activeElement;if(a&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))&&$('v-'+view).contains(a)){laterT=setTimeout(later,1500);return}/* this redraw is ours, not theirs, so whatever they opened stays open */const f=()=>[...$('v-'+view).querySelectorAll('details')],o=f().map(x=>x.open);draw();const n=f();if(n.length===o.length)n.forEach((x,i)=>{if(x.open!==o[i])x.open=o[i]})},120)}
 
 /* ---------- preferences and classes ---------- */
@@ -1772,7 +1772,7 @@ const DRAW={};
   const af=NAV.findIndex(x=>x[0]===p.after);if(!p.hid)NAV.splice(af<0?NAV.length:af+1,0,[p.k,p.l]);IC[p.k]=p.ic;DRAW[p.k]=p.draw;const s=document.createElement('section');s.className='view';s.id='v-'+p.k;s.hidden=true;$('content').append(s);
   s.addEventListener('click',p.click||(e=>{const b=e.target.closest('[data-m]');if(b)WEB.pages.click(b.dataset.m,b)}));s.addEventListener('input',p.input||WEB.pages.input);s.addEventListener('change',p.input||WEB.pages.input);
 });
-const GROUPS=[['',['today','calendar','record','handbook']],['Your work',['notes','briefs','cabinet','links']],['Study',['cards','practice','games','progress']],['Test and write',['exam','write','rules']],['You',['guide','files','account','owner','settings']]];
+const GROUPS=[['',['today','calendar','syllabus','record','handbook']],['Your work',['notes','briefs','cabinet','links','history']],['Study',['cards','practice','games','progress']],['Test and write',['exam','write','rules']],['You',['guide','files','account','owner','settings']]];
 const LIBON=()=>!!PAGE('notes');
 const PAGE=k=>((window.WEB&&WEB.pages||{}).views||[]).find(p=>p.k===k);
 function draw(){look();nav();if(view==='practice'){LB.render();return}const f=DRAW[view];if(f){const el=$('v-'+view),sx=[...el.querySelectorAll('.books')].map(b=>b.scrollLeft);el.innerHTML=f();if(view==='today')el.querySelectorAll('.books').forEach((b,i)=>{const n=b.querySelector('.sem.now');b.scrollLeft=sx[i]!=null?sx[i]:n?n.offsetLeft-b.offsetLeft-16:0});const pg=PAGE(view);if(pg&&pg.after2)pg.after2();if(view==='calendar'&&cal.v==='blocks')TBX().after()}if(view==='progress')tipBind();if(view==='today'&&window.HOME&&LIBON()&&SY.app)HOME.after()}
@@ -2405,7 +2405,7 @@ $('v-games').addEventListener('click',e=>{const b=e.target.closest('[data-g]');i
 const frame=(t,b,f)=>{$('over').innerHTML=`<div class="full"><div class="fh"><button class="ib" data-x aria-label="Close">×</button><b style="flex:1">${t}</b><span id="gS"></span></div>${b}${f||''}</div>`;$('over').querySelector('[data-x]').onclick=closeGame};
 let gT=0;function closeGame(){clearInterval(gT);$('over').innerHTML='';draw()}
 /* typing: the full Black Letter Typing page, in its own frame. Its history is saved with everything else. */
-function typing(){frame('Black Letter Typing','<iframe id="tyf" src="typing.html?v=mybuw0tu" title="Black Letter Typing"></iframe>')}
+function typing(){frame('Black Letter Typing','<iframe id="tyf" src="typing.html?v=mybwd9dp" title="Black Letter Typing"></iframe>')}
 function sendTyping(){const f=$('tyf');if(!f||!f.contentWindow)return;const names={};
   f.contentWindow.postMessage({blt:'load',state:(D.blt.state||{}).s||null,rules:allCards().filter(c=>(c.r||c.mine)&&c.b.length<900).map(c=>({id:'x-'+c.id,subj:names[c.cls]||c.cls,title:c.t.slice(0,90),text:c.b.replace(/\*\*/g,'')}))},'*')}
 addEventListener('message',e=>{const f=$('tyf');if(!f||e.source!==f.contentWindow||!e.data)return;if(e.data.blt==='ready')sendTyping();else if(e.data.blt==='save'){const s=e.data.state,o=((D.blt.state||{}).s||{}).days||{},t=today();const add=((s.days||{})[t]||0)-(o[t]||0);if(add>0)bump({min:add/60,type:1});if(s.history&&s.history.length>600)s.history=s.history.slice(-600);put('blt','state',{s},true)}});
@@ -2470,7 +2470,7 @@ DRAW.settings=function(){
   return `<div class="vh"><div><h2>More</h2></div></div><div class="moregrid">${(LIBON()?[['find','Find anything']]:[]).concat(GROUPS.flatMap(g=>g[1]).map(k=>NAV.find(x=>x[0]===k)).filter(x=>x&&!['today','calendar','settings'].includes(x[0]))).map(([k,l])=>`<button data-m="${k}">${ic(k)}${l}</button>`).join('')}</div>
   <div class="g2"><div><div class="panel"><h3>Your classes</h3><p class="sub">Switched-on classes are on your shelf and in the daily cards.</p>${bySem(classes()).map(c=>`<div class="cl"><input type="color" value="${c.color}" data-co="${esc(c.n)}" aria-label="Color for ${esc(c.n)}"><div><b>${esc(nm(c.n))}</b><small>${esc([c.prof,semL(c)&&semL(c)+' ('+c.sem+')'].filter(Boolean).join(' · '))}</small></div><div class="row" style="margin:0;align-items:center"><button class="sm" data-ce="${esc(c.n)}">Edit</button><input type="checkbox" data-cn="${esc(c.n)}" ${c.on?'checked':''} aria-label="${esc(c.n)} on"></div></div>`).join('')}<div class="row"><button data-m="cls">Add a class</button></div></div></div>
   <div>${window.HOME&&LIBON()?HOME.settings():''}<div class="panel"><h3>Colors</h3><p class="sub">Pick your reading room. You can change it any time.</p><div class="looks">${ROOMS.map(([k,l,sw])=>`<button data-room="${k}" aria-pressed="${(p.room||'claret')===k}"><i style="background:linear-gradient(150deg,${sw},color-mix(in srgb,${sw} 60%,#000))"></i>${l}</button>`).join('')}</div></div><div class="panel"><h3>Study habits</h3>${num('y1','Started law school in fall',['',...Array.from({length:7},(_,i)=>NOW().getFullYear()-6+i)].map(y=>[y||0,y||'Work it out from my classes']))}${num('newDay','New flash cards a day',[5,10,15,20,30,40].map(n=>[n,n]))}${num('goal','Daily study goal',[15,30,45,60,90,120,180].map(n=>[n,dur(n)]))}${num('swipe','Swiping',[[1,'On'],[0,'Off, buttons only']])}${num('maxDay','Most study to plan in one day',[120,180,240,300,360,480].map(n=>[n,dur(n)]))}</div>
-  <div class="panel"><h3>Saving and backup</h3><p class="syncstat">${esc(Sync.text())}</p><div class="row"><button data-m="bk">Save a backup file</button><button data-m="rs">Restore a backup</button></div><input type="file" id="bkf" accept=".json,application/json" hidden></div>${window.legalPanel?legalPanel():''}</div></div>`;
+  <div class="panel"><h3>Saving, history and downloads</h3><p class="syncstat">${esc(Sync.text())}</p><p class="sub">Go back to an earlier day, bring back something you deleted, or download by day, month or class.</p><div class="row">${window.HIST&&LIBON()?'<button class="pri" data-m="history">Saves and history</button><button data-m="files">Download my work</button>':''}<button data-m="bk">Save a backup file</button><button data-m="rs">Restore a backup</button></div><input type="file" id="bkf" accept=".json,application/json" hidden></div>${window.legalPanel?legalPanel():''}</div></div>`;
 };
 $('v-settings').addEventListener('change',e=>{const d=e.target.dataset;if(d.pf){setPrefs({[d.pf]:+e.target.value});toast('Saved')}else if(d.co){saveClass(d.co,{color:e.target.value})}else if(d.cn){saveClass(d.cn,{on:e.target.checked});nav()}else if(e.target.id==='bkf'&&e.target.files[0])restore(e.target.files[0])});
 $('v-settings').addEventListener('click',e=>{const mb=e.target.closest('[data-plp],[data-pld],[data-act]');if(mb&&window.MENU&&MENU.settingsClick(mb))return;const b=e.target.closest('[data-m],[data-ce],button[data-look],button[data-room]');if(!b)return;if(b.dataset.room){setPrefs({room:b.dataset.room});look();draw();return}if(b.dataset.look){setPrefs({look:b.dataset.look});look();draw();return}if(b.dataset.ce){classForm(classes().find(c=>c.n===b.dataset.ce));return}const m=b.dataset.m;if(m==='cls')classForm();else if(m==='bk')backupFile();else if(m==='rs')$('bkf').click();else if(m==='find')WEB.pages.find();else go(m)});

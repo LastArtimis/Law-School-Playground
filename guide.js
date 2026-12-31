@@ -62,6 +62,12 @@ const C=[
   {s:'[data-m=bnew]',t:'Brief a case',b:'It opens with the parts from your template. Below them, brief checks tell you what is still missing, such as a rule that is too broad or a holding that does not match your issue.'},
   {s:'[data-m=tpl]',t:'Change the template',b:'Rename parts, drag them into a new order, add or remove some. Each class can have its own.'},
   {s:'#v-briefs input[type=search]',t:'Your case library',b:'Every brief is kept here. Search by case name, rule or fact.'}]},
+ {id:'syl',t:'Add your syllabus',d:'It fills your calendar, and shows what changed when a new one comes out.',st:()=>n('sy')?pl(n('sy'),'copy').replace('copys','copies'):'',at:go('syllabus'),steps:[
+  {s:'#v-syllabus .hero, #v-syllabus h1, #v-syllabus h2',t:'Your syllabi live here',b:'Use the newest one from your school’s course page. Upload the file or type it in. Typed is usually closer to right.'},
+  {s:'#v-syllabus [data-sy]',t:'You check everything first',b:'It shows every date it found so you can fix them before they go on your calendar. When you add a newer syllabus, it shows only what changed, and you say yes or no to each one.'}]},
+ {id:'hist',t:'Go back to an older version',d:'Everything you write is saved as you type, and old versions are kept.',st:()=>'',at:go('history'),steps:[
+  {s:'#v-history .hero, #v-history h1, #v-history h2',t:'Everything that changed',b:'What you added, changed, moved or deleted, by day. Open one to read the old version or bring it back.'},
+  {s:'#v-history',t:'Nothing is deleted by accident',b:'Before a note, brief or draft is deleted or moved, you are asked to confirm. If you cut a big piece out, a bar offers to put it back.'}]},
  {id:'files',t:'Keep your files and links',d:'A drawer for each class, and one press to Westlaw or Lexis.',st:()=>n('fl')?pl(n('fl'),'file'):'',at:go('cabinet'),steps:[
   {s:'.drawer[data-id="!"]',t:'Deleted the wrong file?',b:'It waits in Recently deleted for 30 days. Open that drawer and press Put back.'},
   {s:'[data-m=fup]',t:'Upload files',b:'Casebook pages, slides, handouts, old exams. Up to 50 MB each, and only you can open them.'},
