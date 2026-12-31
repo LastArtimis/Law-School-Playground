@@ -1,1 +1,1 @@
-window.DESK={"url":"https://suzzeankyxoqkmfbsqqa.supabase.co","key":"sb_publishable_PXninyO4qSpycGY3lsGkjw_pRaBozci","v":"myawwhs7"};
+window.DESK={"url":"https://suzzeankyxoqkmfbsqqa.supabase.co","key":"sb_publishable_PXninyO4qSpycGY3lsGkjw_pRaBozci","v":"myax8ga5"};

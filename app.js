@@ -2058,11 +2058,11 @@ function semForm(){
   $('dlg').querySelector('[data-ok]').onclick=()=>{const l=[...$('sR').children].map(r=>({name:r.querySelector('.sN').value.trim(),start:r.querySelector('.sS').value,end:r.querySelector('.sE').value})).filter(x=>x.name&&x.start&&x.end>x.start);setPrefs({sems:l});cal.sem=null;shut();draw()};
 }
 async function ics(only){only=typeof only==='function'?only:null;
-  const f=(d,t)=>d.replace(/-/g,'')+(t?'T'+t.replace(':','')+'00':''),x=s=>String(s||'').replace(/([\\;,])/g,'\\$1').replace(/\n/g,'\\n'),L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Study desk//EN'],st=f(today(),'00:00');
-  const add=(id,t,d,e,al)=>{L.push('BEGIN:VEVENT','UID:'+id+'@studydesk','DTSTAMP:'+st,'SUMMARY:'+x(t));if(e.start){L.push('DTSTART:'+f(d,e.start),'DTEND:'+f(d,e.end2||pad(Math.min(23,+e.start.slice(0,2)+1))+e.start.slice(2)))}else L.push('DTSTART;VALUE=DATE:'+f(d),'DTEND;VALUE=DATE:'+f(plus(e.end||d,1)));if(e.loc)L.push('LOCATION:'+x(e.loc));if(al)L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+x(t),'TRIGGER:'+(e.start?'PT0S':'PT9H'),'END:VALARM');L.push('END:VEVENT')};
+  const f=(d,t)=>d.replace(/-/g,'')+(t?'T'+t.replace(':','')+'00':''),x=s=>String(s||'').replace(/([\\;,])/g,'\\$1').replace(/\n/g,'\\n'),U=(d,t)=>new Date(d+'T'+t).toISOString().replace(/[-:]|\.\d+/g,''),L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Study desk//EN'],st=f(today(),'00:00');
+  const add=(id,t,d,e,al)=>{L.push('BEGIN:VEVENT','UID:'+id+'@studydesk','DTSTAMP:'+st,'SUMMARY:'+x(t));if(e.start&&e.utc)L.push('DTSTART:'+U(d,e.start),'DURATION:PT1H');else if(e.start){L.push('DTSTART:'+f(d,e.start),'DTEND:'+f(d,e.end2||pad(Math.min(23,+e.start.slice(0,2)+1))+e.start.slice(2)))}else L.push('DTSTART;VALUE=DATE:'+f(d),'DTEND;VALUE=DATE:'+f(plus(e.end||d,1)));if(e.loc)L.push('LOCATION:'+x(e.loc));if(al)L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+x(t),'TRIGGER:'+(e.start?'PT0S':'PT9H'),'END:VALARM');L.push('END:VEVENT')};
   Object.values(D.ev).forEach(e=>{if(only&&(!only(e)||(e.end||e.date)<today()))return;if((e.days||[]).length){const last=e.until||plus(e.date,180);for(let d=e.date,i=0;d<=last&&i<400;d=plus(d,1),i++)if(on(d).includes(e))add(e.id+d,e.title,d,Object.assign({},e,{end:''}))}else add(e.id,e.title,e.date,e)});
   if(!only)Object.values(D.pl).forEach(p=>p.tasks.forEach(t=>{if(!t.done&&t.d>=today())add(t.id,'Study: '+t.t+' ('+t.m+' min)',t.d,{})}));
-  openTd().forEach(t=>{if(only&&!(t.ev&&D.ev[t.ev]&&only(D.ev[t.ev])))return;if(t.d&&t.d>=today())for(let i=0,d=t.d;i<(t.rep==='day'?60:t.rep?20:1);i++,d=plus(d,t.rep==='day'?1:7))add('td'+t.id+i,(t.cls&&!t.t.includes(t.cls)?t.cls+': ':'')+t.t,d,{start:t.at||''},1)});
+  openTd().forEach(t=>{if(only&&!(t.ev&&D.ev[t.ev]&&only(D.ev[t.ev])))return;if(t.d&&t.d>=today())for(let i=0,d=t.d;i<(t.rep==='day'?60:t.rep?20:1);i++,d=plus(d,t.rep==='day'?1:7))add('td'+t.id+i,(t.cls&&!t.t.includes(t.cls)?t.cls+': ':'')+t.t,d,{start:t.at||'',utc:t.ev&&D.ev[t.ev]&&D.ev[t.ev].utc},1)});
   if(TBX()&&!only)TBX().dates(today(),56).forEach(([b,d,s,e],i)=>add('tb'+b.id+d,b.t,d,{start:s,end2:e}));
   L.push('END:VCALENDAR');await saveFile(only?'school-dates.ics':'study-calendar.ics',L.join('\r\n'),'text/calendar');
 }
@@ -2331,7 +2331,7 @@ $('v-games').addEventListener('click',e=>{const b=e.target.closest('[data-g]');i
 const frame=(t,b,f)=>{$('over').innerHTML=`<div class="full"><div class="fh"><button class="ib" data-x aria-label="Close">×</button><b style="flex:1">${t}</b><span id="gS"></span></div>${b}${f||''}</div>`;$('over').querySelector('[data-x]').onclick=closeGame};
 let gT=0;function closeGame(){clearInterval(gT);$('over').innerHTML='';draw()}
 /* typing: the full Black Letter Typing page, in its own frame. Its history is saved with everything else. */
-function typing(){frame('Black Letter Typing','<iframe id="tyf" src="typing.html?v=myawwhs7" title="Black Letter Typing"></iframe>')}
+function typing(){frame('Black Letter Typing','<iframe id="tyf" src="typing.html?v=myax8ga5" title="Black Letter Typing"></iframe>')}
 function sendTyping(){const f=$('tyf');if(!f||!f.contentWindow)return;const names={};
   f.contentWindow.postMessage({blt:'load',state:(D.blt.state||{}).s||null,rules:allCards().filter(c=>(c.r||c.mine)&&c.b.length<900).map(c=>({id:'x-'+c.id,subj:names[c.cls]||c.cls,title:c.t.slice(0,90),text:c.b.replace(/\*\*/g,'')}))},'*')}
 addEventListener('message',e=>{const f=$('tyf');if(!f||e.source!==f.contentWindow||!e.data)return;if(e.data.blt==='ready')sendTyping();else if(e.data.blt==='save'){const s=e.data.state,o=((D.blt.state||{}).s||{}).days||{},t=today();const add=((s.days||{})[t]||0)-(o[t]||0);if(add>0)bump({min:add/60,type:1});if(s.history&&s.history.length>600)s.history=s.history.slice(-600);put('blt','state',{s},true)}});

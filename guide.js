@@ -16,6 +16,8 @@ const C=[
   {s:'#side [data-find],#tabs [data-v=settings]',t:'Find anything',b:()=>phone()?'Press More, then Find anything. It searches your notes, briefs, files, links and cards at once.':'Search your notes, briefs, files, links and cards at once.'}]},
  {id:'classes',t:'Add your classes',d:'Past, current and possible ones, with grades and your GPA.',st:()=>{const c=A().classes().filter(c=>c.on).length;return c?pl(c,'class').replace('classs','classes')+' on your shelf':''},at:go('record'),steps:[
   {s:'#v-record [data-m=radd]',t:'Add a class',b:'Put in the name, professor, semester and class times. It goes on your bookshelf and in your calendar.'},
+  {s:'#v-record [data-m=rprog]',t:'Say how you are enrolled',b:'Full-Time Day, Part-Time Day, or Part-Time Evening. Your credit limits, handbook rules and registration notices follow it. You can change it any time.'},
+  {s:'#v-record [data-m=rtr]',t:'Have your transcript?',b:'Use the PDF or a picture of your unofficial transcript to fill in your classes and grades. You check it against the real one before anything is added.'},
   {s:'#v-record [data-m=rin]',t:'Already have a spreadsheet?',b:'Copy the rows from Google Sheets or Excel and paste them here. You check them before anything is saved.'},
   {s:'#v-record .rt,#v-record .blank',t:'Type right in the sheet',b:'Change any box and it saves. Pick a grade when it comes in, and set Status to Thinking or Wait-listed for classes you might take.'},
   {s:'#v-record .gtiles',t:'Your GPA',b:'It works itself out from your grades and credits. Press GPA rules to match how your school counts.'},

@@ -534,4 +534,12 @@ input.rb{appearance:none;width:24px;height:24px;border:2.5px solid var(--c);bord
 /* big monitors: use the middle of the screen */
 @media(min-width:1500px){.view{max-width:min(1400px,86vw);margin-inline:auto}}
 
+/* ---- transcript ---- */
+.trg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}.trp{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;margin:0}.trp button{display:block;width:100%;padding:0;border:1px solid var(--line);background:#fff;border-radius:8px;overflow:hidden;margin-bottom:10px;cursor:zoom-in}.trp img{display:block;width:100%}
+.trr{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px 14px;margin-bottom:10px}.trr.q{background:color-mix(in srgb,var(--gold) 18%,var(--card));border-color:var(--gold)}.trr small{display:block;color:var(--mute);font-size:14px;overflow-wrap:anywhere}.trr em{display:inline-block;font-style:normal;font-weight:700;font-size:14px;margin-top:4px}.trf{display:grid;grid-template-columns:1fr 80px 1.5fr;gap:10px;margin-top:8px}.trf label{margin:0;font-size:13.5px;color:var(--mute);min-width:0}.trf select,.trf input{width:100%;margin-top:3px;min-width:0}
+.trn{margin:12px 0 0;font-size:14.5px;line-height:1.5;color:var(--mute)}.trn b{color:var(--ink)}.trbig{overflow:auto;max-height:70vh;background:#fff;border-radius:8px}.trbig img{display:block;width:max(100%,900px)}
+@media(max-width:860px){.trg{grid-template-columns:minmax(0,1fr)}.trp{position:static;max-height:46vh}}
+.enr{display:flex;gap:14px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-top:12px}.enr span{display:block;font-size:14.5px;color:var(--mute);font-weight:600}.enr b{font:600 19px var(--disp)}.enr small{display:block;color:var(--mute);font-size:14px}.prg{align-items:flex-start}.prg small{display:block;color:var(--mute);line-height:1.45}
+#dlg label.prg{display:flex;align-items:flex-start;gap:12px;margin:0;padding:12px 4px;font-weight:400}#dlg label.prg input{margin:2px 0 0}#dlg label.prg b{display:block;font-size:17px;font-weight:600}#dlg label.prg small{font-weight:400;font-size:14.5px}.panel+.hbn{margin-top:14px}
+
 #rbbody mark{background:#ffe066}#rbbody mark.cur{background:#ff9f1a}

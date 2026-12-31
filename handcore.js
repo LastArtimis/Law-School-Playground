@@ -52,6 +52,7 @@ function rules(P){
   const mg=re=>S.map(s=>[s,s.t.match(/grade of\s+(?:at least\s+)?(?:an?\s+)?[“"]?([A-D][+\-–−]?)(?![A-Za-z])[”"]?\s*(?:or (?:higher|better|above))?/i)||s.t.match(/(?:minimum|at least)\s+(?:grade of\s+)?(?:an?\s+)?[“"]?([A-D][+\-–−]?)(?![A-Za-z])/)]).find(([s,m])=>m&&re.test(s.t)&&!/transfer|tax/i.test(s.h+s.t));
   const q1=mg(/required (course|class)/i),q2=mg(/elective/i);if(q1)R.reqMin=Object.assign({v:q1[1][1].replace(/[–−]/,'-')},cite(q1[0]));if(q2&&q2!==q1)R.elMin=Object.assign({v:q2[1][1].replace(/[–−]/,'-')},cite(q2[0]));
   /* how many credits in a semester */
+  S.forEach(s=>{const m=s.t.match(/summer\b.{0,40}course load\s*(?:maximum)?\s*is (\d{1,2}) credits for full[- ]?time.{0,20}?(\d{1,2}) credits for part/i);if(m&&!(R.load||{}).sum){R.load=R.load||{};R.load.sum=Object.assign({ft:+m[1],pt:+m[2]},cite(s))}});
   S.forEach(s=>{const m=s.t.match(/\b(\d{1,2})\s*(?:and|to|-|–)\s*(\d{1,2})\s*(?:credit|semester|hours)/i);if(!m||!/minimum and maximum|course load|semester load/i.test(s.t)||+m[2]>24||+m[1]>=+m[2])return;const k=/part[- ]time|evening/i.test(s.t)&&!/full[- ]time/i.test(s.t)?'pt':'ft';R.load=R.load||{};if(!R.load[k])R.load[k]=Object.assign({min:+m[1],max:+m[2]},cite(s))});
   /* every line drawn at a GPA */
   const add=o=>{if(!R.lines.some(x=>x.k===o.k&&x.v===o.v&&(x.n||0)===(o.n||0)&&(x.div||'')===(o.div||'')&&(x.cr||0)===(o.cr||0)&&(o.k!=='other'&&o.k!=='must'||x.q===o.q)))R.lines.push(o)};
