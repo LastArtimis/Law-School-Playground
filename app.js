@@ -1727,9 +1727,14 @@ const ic=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+IC[k]+'</svg>';
 const RULES=!window.PACK||!!(PACK.rb||[]).length;
 let NAV=[['today','Today'],['calendar','Calendar'],['cards','Flash cards'],['practice','Practice'],['write','Writing hub'],['games','Games'],['progress','Progress'],['rules','Federal Rules'],['settings','Settings']].filter(x=>x[0]!=='rules'||RULES);
 let view='today';
+/* the left menu: full, small (icons only) or hidden. Each device remembers its own */
+const SB=()=>document.documentElement.dataset.side||'';
+function setSb(v,quiet){document.documentElement.dataset.side=v;if(!quiet)try{localStorage.setItem('desk_side',v)}catch(e){}nav();dispatchEvent(new Event('resize'))}
+try{document.documentElement.dataset.side=['sm','off'].includes(localStorage.getItem('desk_side'))?localStorage.getItem('desk_side'):''}catch(e){}
+const SBI={less:'<path d="M14 6l-6 6 6 6M19 6l-6 6 6 6"/>',more:'<path d="M10 6l6 6-6 6M5 6l6 6-6 6"/>',hide:'<path d="M4 5h16v14H4zM9 5v14M17 10l-3 2 3 2"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>'},sbi=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+SBI[k]+'</svg>';
 function nav(){
   const sb=window.WEB&&WEB.pages&&WEB.pages.sd&&SY.app&&WEB.pages.sd.badge()?'<span class="n" aria-label="New">!</span>':'',due=dueCount(),n=due?`<span class="n">${due>99?'99+':due}</span>`:'';
-  $('side').innerHTML=(window.WEB?'<div class="brand">Study Desk<small>For law school</small></div>':'<div class="brand">2L_Fall26<small>Law school study desk</small></div>')+(LIBON()?`<button data-find>${ic('find')}Find anything</button>`:'')+GROUPS.map(([g,ks])=>{const it=ks.map(k=>NAV.find(x=>x[0]===k)).filter(Boolean);return it.length?(g?`<h6>${g}</h6>`:'')+it.map(([k,l])=>`<button data-v="${k}" class="h-${k}" aria-current="${view===k}">${ic(k)}${l}${k==='cards'?n:k==='calendar'?sb:''}</button>`).join(''):''}).join('')+'<div class="syncstat">'+esc(Sync.text())+'</div>';
+  $('side').innerHTML=(window.WEB?'<div class="brand">Study Desk<small>For law school</small></div>':'<div class="brand">2L_Fall26<small>Law school study desk</small></div>')+`<div class="sbc">${SB()==='sm'?`<button data-sb="" title="Make the menu bigger" aria-label="Make the menu bigger">${sbi('more')}</button>`:`<button data-sb="sm" title="Show only the icons">${sbi('less')}Smaller</button>`}<button data-sb="off" title="Hide the menu" aria-label="Hide the menu">${sbi('hide')}${SB()==='sm'?'':'Hide'}</button></div>`+(LIBON()?`<button data-find title="Find anything">${ic('find')}<span class="lb">Find anything</span></button>`:'')+GROUPS.map(([g,ks])=>{const it=ks.map(k=>NAV.find(x=>x[0]===k)).filter(Boolean);return it.length?(g?`<h6>${g}</h6>`:'')+it.map(([k,l])=>`<button data-v="${k}" class="h-${k}" title="${l}" aria-current="${view===k}">${ic(k)}<span class="lb">${l}</span>${k==='cards'?n:k==='calendar'?sb:''}</button>`).join(''):''}).join('')+'<div class="syncstat">'+esc(Sync.text())+'</div>';
   const T5=LIBON()?[['today','Today'],['calendar','Calendar'],['notes','Notes'],['cards','Cards'],['settings','More']]:[['today','Today'],['calendar','Calendar'],['cards','Cards'],['practice','Practice'],['settings','More']],at=['briefs','cabinet','links'].includes(view)?'notes':view==='book'?'today':T5.some(x=>x[0]===view)?view:'settings';
   $('tabs').innerHTML=T5.map(([k,l])=>`<button data-v="${k}" aria-current="${at===k}">${ic(k==='settings'?'more':k)}${l}${k==='cards'?n:k==='calendar'?sb:''}</button>`).join('');
 }
@@ -1740,7 +1745,8 @@ function go(v){
   try{history.replaceState(null,'','#'+(v==='settings'?'more':v))}catch(e){}
 }
 window.goView=go;
-['side','tabs'].forEach(i=>$(i).onclick=e=>{if(e.target.closest('[data-find]')){WEB.pages.find();return}const b=e.target.closest('[data-v]');if(b)go(b.dataset.v)});
+$('sbs').innerHTML=sbi('menu')+'Show menu';$('sbs').onclick=()=>{setSb('');const b=$('side').querySelector('[data-v][aria-current=true]');if(b)b.focus()};
+['side','tabs'].forEach(i=>$(i).onclick=e=>{const z=e.target.closest('[data-sb]');if(z){setSb(z.dataset.sb);(z.dataset.sb==='off'?$('sbs'):$('side').querySelector('[data-sb]')).focus();return}if(e.target.closest('[data-find]')){WEB.pages.find();return}const b=e.target.closest('[data-v]');if(b)go(b.dataset.v)});
 const DRAW={};
 (window.WEB&&WEB.pages?WEB.pages.views:[]).forEach(p=>{
   const af=NAV.findIndex(x=>x[0]===p.after);if(!p.hid)NAV.splice(af<0?NAV.length:af+1,0,[p.k,p.l]);IC[p.k]=p.ic;DRAW[p.k]=p.draw;const s=document.createElement('section');s.className='view';s.id='v-'+p.k;s.hidden=true;$('content').append(s);
@@ -2331,7 +2337,7 @@ $('v-games').addEventListener('click',e=>{const b=e.target.closest('[data-g]');i
 const frame=(t,b,f)=>{$('over').innerHTML=`<div class="full"><div class="fh"><button class="ib" data-x aria-label="Close">×</button><b style="flex:1">${t}</b><span id="gS"></span></div>${b}${f||''}</div>`;$('over').querySelector('[data-x]').onclick=closeGame};
 let gT=0;function closeGame(){clearInterval(gT);$('over').innerHTML='';draw()}
 /* typing: the full Black Letter Typing page, in its own frame. Its history is saved with everything else. */
-function typing(){frame('Black Letter Typing','<iframe id="tyf" src="typing.html?v=myax8ga5" title="Black Letter Typing"></iframe>')}
+function typing(){frame('Black Letter Typing','<iframe id="tyf" src="typing.html?v=myaxoajp" title="Black Letter Typing"></iframe>')}
 function sendTyping(){const f=$('tyf');if(!f||!f.contentWindow)return;const names={};
   f.contentWindow.postMessage({blt:'load',state:(D.blt.state||{}).s||null,rules:allCards().filter(c=>(c.r||c.mine)&&c.b.length<900).map(c=>({id:'x-'+c.id,subj:names[c.cls]||c.cls,title:c.t.slice(0,90),text:c.b.replace(/\*\*/g,'')}))},'*')}
 addEventListener('message',e=>{const f=$('tyf');if(!f||e.source!==f.contentWindow||!e.data)return;if(e.data.blt==='ready')sendTyping();else if(e.data.blt==='save'){const s=e.data.state,o=((D.blt.state||{}).s||{}).days||{},t=today();const add=((s.days||{})[t]||0)-(o[t]||0);if(add>0)bump({min:add/60,type:1});if(s.history&&s.history.length>600)s.history=s.history.slice(-600);put('blt','state',{s},true)}});
@@ -2492,7 +2498,7 @@ addEventListener('wheel',e=>{
 $('dlg').addEventListener('input',()=>{$('dlg').dataset.dirty=1});
 
 /* ---------- start ---------- */
-window.APP={get D(){return D},loaded:()=>!!SY.app,tasksOn,tdOn,tdTick,bump,calTo:d=>{cal.d=d},ics,calView:(v,d)=>{cal.v=v;cal.d=d||cal.d;cal.sem=null;go('calendar')},saveClass,sems,spell,put,drop,view:()=>view,draw,today,plus,clock,allCards,classes,saveFile,backupFile,addClass:n=>{saveClass(n,{on:true,gone:false,sem:nowTerm().name});draw()},nm,ttl,color,past,semL,bySem,term,nowTerm,clsOpts,tally,gold,emb,emSvg,patOf,tdRow,openTd,evRow,cdRow,nice,nid,go,study,dialog,shut,sure,classForm,evForm,on,prefs,setPrefs,openLib:n=>{lib={cls:n,sec:'',q:'',n:40};go('cards')},newCard:(cls,t,b,sec)=>{cardForm(null,cls);$('cT').value=t||'';$('cB').value=b||'';$('cS').value=sec||''}};if(window.WEB)WEB.pages.watch();
+window.APP={setSb,sb:SB,get D(){return D},loaded:()=>!!SY.app,tasksOn,tdOn,tdTick,bump,calTo:d=>{cal.d=d},ics,calView:(v,d)=>{cal.v=v;cal.d=d||cal.d;cal.sem=null;go('calendar')},saveClass,sems,spell,put,drop,view:()=>view,draw,today,plus,clock,allCards,classes,saveFile,backupFile,addClass:n=>{saveClass(n,{on:true,gone:false,sem:nowTerm().name});draw()},nm,ttl,color,past,semL,bySem,term,nowTerm,clsOpts,tally,gold,emb,emSvg,patOf,tdRow,openTd,evRow,cdRow,nice,nid,go,study,dialog,shut,sure,classForm,evForm,on,prefs,setPrefs,openLib:n=>{lib={cls:n,sec:'',q:'',n:40};go('cards')},newCard:(cls,t,b,sec)=>{cardForm(null,cls);$('cT').value=t||'';$('cB').value=b||'';$('cS').value=sec||''}};if(window.WEB)WEB.pages.watch();
 window.addClassFor=(n,p,d)=>{saveClass(n,{prof:p.replace(/^Prof(s|essor)?\.?\s+/i,'')});if(d&&!Object.values(D.ev).some(e=>e.type==='exam'&&e.cls===n&&e.date===d))put('ev',nid(),{type:'exam',title:n+' final',cls:n,date:d,days:[]})};
 window.LBextra=()=>prefs().classes.filter(c=>!c.gone&&!past(c)).map(c=>c.n);window.clsName=nm;
 const hot=typeof claude!=='undefined'&&claude.hot;

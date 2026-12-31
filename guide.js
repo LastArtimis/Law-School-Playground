@@ -10,13 +10,13 @@ const cal=v=>()=>A().calView(v,A().today()),go=v=>()=>A().go(v);
 const C=[
 ['Set up',[
  {id:'around',t:'Find your way around',d:'The menu, your bookshelf and the search.',at:go('today'),steps:[
-  {s:'#side,#tabs',t:'This is your menu',b:()=>phone()?'These five buttons are always here. Everything else is under More.':'Every page is in this list, grouped by what you are doing. It stays here wherever you go.'},
+  {s:'#side,#tabs',t:'This is your menu',b:()=>phone()?'These five buttons are always here. Everything else is under More.':'Every page is in this list, grouped by what you are doing. It stays here wherever you go. Want more room? Press Smaller for icons only, or Hide.'},
   {s:'.shelf .books',t:'Your bookshelf',b:'Each class is a book. Press one to open that class, with its notes, briefs, files, cards and dates together.'},
   {s:'[data-t=five]',t:'No idea where to start?',b:'Press this. It gives you five minutes of cards, then stops.'},
   {s:'#side [data-find],#tabs [data-v=settings]',t:'Find anything',b:()=>phone()?'Press More, then Find anything. It searches your notes, briefs, files, links and cards at once.':'Search your notes, briefs, files, links and cards at once.'}]},
  {id:'classes',t:'Add your classes',d:'Past, current and possible ones, with grades and your GPA.',st:()=>{const c=A().classes().filter(c=>c.on).length;return c?pl(c,'class').replace('classs','classes')+' on your shelf':''},at:go('record'),steps:[
   {s:'#v-record [data-m=radd]',t:'Add a class',b:'Put in the name, professor, semester and class times. It goes on your bookshelf and in your calendar.'},
-  {s:'#v-record [data-m=rprog]',t:'Say how you are enrolled',b:'Full-Time Day, Part-Time Day, or Part-Time Evening. Your credit limits, handbook rules and registration notices follow it. You can change it any time.'},
+  {s:'#v-record [data-m=rprog]',t:'Say how you are enrolled',b:'Full-Time Day, Part-Time Day, or Part-Time Evening. Each semester can have its own type, so a switch, or a plan to switch, is easy to add. Credit limits, handbook rules and registration notices follow it.'},
   {s:'#v-record [data-m=rtr]',t:'Have your transcript?',b:'Use the PDF or a picture of your unofficial transcript to fill in your classes and grades. You check it against the real one before anything is added.'},
   {s:'#v-record [data-m=rin]',t:'Already have a spreadsheet?',b:'Copy the rows from Google Sheets or Excel and paste them here. You check them before anything is saved.'},
   {s:'#v-record .rt,#v-record .blank',t:'Type right in the sheet',b:'Change any box and it saves. Pick a grade when it comes in, and set Status to Thinking or Wait-listed for classes you might take.'},
@@ -96,8 +96,8 @@ function click(e){const b=e.target.closest('[data-m]');if(!b)return;const m=b.da
 
 /* ---------- the card and the ring ---------- */
 let R=null;
-function start(c,all){stop();R={c,i:0,all,prev:null};const o=document.createElement('div');o.id='tour';o.innerHTML='<div class="ring" hidden></div><div class="tcard" role="dialog" aria-modal="false" aria-labelledby="tourT" tabindex="-1"></div>';document.body.append(o);R.o=o;step(0)}
-function stop(){if(!R)return;cancelAnimationFrame(R.f);R.o.remove();R=null}
+function start(c,all){stop();R={c,i:0,all,prev:null,sb:A().sb()};if(R.sb)A().setSb('',1);const o=document.createElement('div');o.id='tour';o.innerHTML='<div class="ring" hidden></div><div class="tcard" role="dialog" aria-modal="false" aria-labelledby="tourT" tabindex="-1"></div>';document.body.append(o);R.o=o;step(0)}
+function stop(){if(!R)return;cancelAnimationFrame(R.f);R.o.remove();if(R.sb)A().setSb(R.sb,1);R=null}
 const spot=s=>[...document.querySelectorAll(s)].find(e=>{const r=e.getBoundingClientRect();return r.width>4&&r.height>4&&getComputedStyle(e).visibility!=='hidden'});
 function step(i){const c=R.c,s=c.steps[i];R.i=i;let a=null;for(let k=i;k>=0&&!a;k--)a=c.steps[k].at;a=a||c.at;if(R.place!==a){R.place=a;a()}
   R.el=null;for(const q of s.s.split(',')){R.el=spot(q);if(R.el)break}

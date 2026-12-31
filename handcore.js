@@ -54,6 +54,10 @@ function rules(P){
   /* how many credits in a semester */
   S.forEach(s=>{const m=s.t.match(/summer\b.{0,40}course load\s*(?:maximum)?\s*is (\d{1,2}) credits for full[- ]?time.{0,20}?(\d{1,2}) credits for part/i);if(m&&!(R.load||{}).sum){R.load=R.load||{};R.load.sum=Object.assign({ft:+m[1],pt:+m[2]},cite(s))}});
   S.forEach(s=>{const m=s.t.match(/\b(\d{1,2})\s*(?:and|to|-|–)\s*(\d{1,2})\s*(?:credit|semester|hours)/i);if(!m||!/minimum and maximum|course load|semester load/i.test(s.t)||+m[2]>24||+m[1]>=+m[2])return;const k=/part[- ]time|evening/i.test(s.t)&&!/full[- ]time/i.test(s.t)?'pt':'ft';R.load=R.load||{};if(!R.load[k])R.load[k]=Object.assign({min:+m[1],max:+m[2]},cite(s))});
+  /* moving between full-time and part-time */
+  const sw=S.map(s=>[s,s.t.match(/switch(?:es)? divisions?.{0,60}remain.{0,30}for (two|three|\d) semesters/i)]).find(x=>x[1]);if(sw)R.swStay=Object.assign({v:{two:2,three:3}[sw[1][1].toLowerCase()]||+sw[1][1]},cite(sw[0]));
+  const sm=S.map(s=>[s,s.t.match(/part[- ]time.{0,60}change divisions? only after completing the first (two|three|four) semesters/i)]).find(x=>x[1]);if(sm)R.swMin=Object.assign({v:{two:2,three:3,four:4}[sm[1][1].toLowerCase()]},cite(sm[0]));
+  const sa=S.find(s=>/(division transfer|transfer (?:between|of) division).{0,30}must be approved/i.test(s.t));if(sa)R.swAsk=cite(sa);
   /* every line drawn at a GPA */
   const add=o=>{if(!R.lines.some(x=>x.k===o.k&&x.v===o.v&&(x.n||0)===(o.n||0)&&(x.div||'')===(o.div||'')&&(x.cr||0)===(o.cr||0)&&(o.k!=='other'&&o.k!=='must'||x.q===o.q)))R.lines.push(o)};
   S.forEach(s=>{const t=s.t;if(!GPA.test(t)||/graduate tax|LL\.?M|transfer/i.test(s.h)||/LL\.\s?M|taxation|estate planning|\bappeals of\b|^transfer students/i.test(t)||/section|curve|faculty member|shall average|enrolled/i.test(t)&&!/dismiss|probation/i.test(t))return;
